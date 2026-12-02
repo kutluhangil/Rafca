@@ -15,12 +15,20 @@ spike/report.md
 # Ortam
 .env
 .env.local
+tunnel.env
+deploy/match/.env
+deploy/match/tunnel.env
+deploy/site/tunnel.env
 *.keystore
 *.jks
 key.properties
 
 # macOS
 .DS_Store
+
+# Python
+__pycache__/
+*.pyc
 
 # Doğrulama araçlarının çıktısı
 .playwright-mcp/

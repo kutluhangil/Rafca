@@ -99,7 +99,7 @@ class _ArchivistWrappedBottomSheetState extends State<ArchivistWrappedBottomShee
       '• Okuma Oranı: %${a.readingProgress.readRatio.toStringAsFixed(0)} Okundu',
       if (a.activeLoansCount > 0) '• Ödünç Verilen: ${a.activeLoansCount} Kitap',
       '',
-      'Kişisel Kitaplık Arşiviniz · https://rafca.app',
+      'Kişisel Kitaplık Arşiviniz · https://rafca.kutluhangil.dev',
       '#Rafça #NocturnalArchivist #ArchivistWrapped',
     ];
     return lines.join('\n');

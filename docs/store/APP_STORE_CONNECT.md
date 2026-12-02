@@ -28,7 +28,8 @@
 
 ### Harici Test Grubu (External Testing)
 - **Grup Adı:** `Rafça Beta Archivists`
-- **Geri Bildirim E-postası:** `beta@rafca.app`
+- **Geri Bildirim E-postası:** `kutluhangul@windowslive.com`
+- **Gizlilik Politikası URL:** `https://rafca.kutluhangil.dev/privacy/`
 - **Test Edilecek Özellikler:**
   - Kamera raf tesviyesi ve perspektif warp.
   - Sırt kırpımları ve yerel katalog eşleşmesi.

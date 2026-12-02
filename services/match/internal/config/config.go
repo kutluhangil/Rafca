@@ -50,6 +50,9 @@ func Load() (Config, error) {
 		Version:             stringOr("MATCH_VERSION", "dev"),
 	}
 
+	if config.FallbackLanguage == "all" || config.FallbackLanguage == "*" {
+		config.FallbackLanguage = ""
+	}
 	if config.DatabaseURL == "" {
 		return Config{}, fmt.Errorf("config: DATABASE_URL is unset; the matcher has no catalogue without it")
 	}

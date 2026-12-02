@@ -135,11 +135,16 @@ class ReviewBatch {
     required this.scanId,
     required this.sourceImagePath,
     required this.items,
+    this.isExistingPendingReview = false,
   });
 
   final String scanId;
   final String sourceImagePath;
   final List<ReviewItem> items;
+
+  /// True when reviewing existing pending rows loaded from `UserBooks` rather
+  /// than a brand-new camera scan.
+  final bool isExistingPendingReview;
 
   List<ReviewItem> get activeItems => items.where((i) => !i.isDiscarded).toList();
 
@@ -158,11 +163,14 @@ class ReviewBatch {
     String? scanId,
     String? sourceImagePath,
     List<ReviewItem>? items,
+    bool? isExistingPendingReview,
   }) {
     return ReviewBatch(
       scanId: scanId ?? this.scanId,
       sourceImagePath: sourceImagePath ?? this.sourceImagePath,
       items: items ?? this.items,
+      isExistingPendingReview:
+          isExistingPendingReview ?? this.isExistingPendingReview,
     );
   }
 }

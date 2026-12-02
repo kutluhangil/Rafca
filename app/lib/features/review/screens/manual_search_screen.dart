@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:drift/drift.dart' hide Column;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/api/match_api_client.dart';
 import '../../../core/database/app_database.dart';
+import '../../../core/localization/locale_controller.dart';
 import '../../../core/router/app_router.dart';
 import '../../../design/adaptive/adaptive_scaffold.dart';
 import '../../../design/components/primary_button.dart';
@@ -41,22 +45,49 @@ class _ManualSearchScreenState extends ConsumerState<ManualSearchScreen> {
   List<ReviewCandidateBook> _results = [];
   bool _isSearching = false;
   bool _showCustomEntry = false;
+  Timer? _debounce;
+  int _searchGeneration = 0;
 
   @override
   void initState() {
     super.initState();
     _searchController = TextEditingController(text: widget.initialQuery);
     if (widget.initialQuery.isNotEmpty) {
-      _performSearch(widget.initialQuery);
+      unawaited(_performSearch(widget.initialQuery));
     }
   }
 
   @override
   void dispose() {
+    _debounce?.cancel();
     _searchController.dispose();
     _customTitleController.dispose();
     _customAuthorController.dispose();
     super.dispose();
+  }
+
+  void _onSearchChanged(String query) {
+    _debounce?.cancel();
+    final trimmed = query.trim();
+    if (trimmed.isEmpty) {
+      _searchGeneration++;
+      setState(() {
+        _results = [];
+        _isSearching = false;
+      });
+      return;
+    }
+
+    // Immediate lookup for valid ISBNs; light debounce for free-text queries
+    // so remote `matchd` search does not fire on every keystroke.
+    if (IsbnValidator.isValid(trimmed)) {
+      unawaited(_performSearch(trimmed));
+      return;
+    }
+
+    _debounce = Timer(const Duration(milliseconds: 220), () {
+      unawaited(_performSearch(trimmed));
+    });
   }
 
   Future<void> _performSearch(String query) async {
@@ -66,6 +97,7 @@ class _ManualSearchScreenState extends ConsumerState<ManualSearchScreen> {
       return;
     }
 
+    final gen = ++_searchGeneration;
     setState(() => _isSearching = true);
 
     try {
@@ -74,7 +106,7 @@ class _ManualSearchScreenState extends ConsumerState<ManualSearchScreen> {
         final isbnBook =
             await ref.read(barcodeLookupServiceProvider).lookupIsbn(trimmed);
         if (isbnBook != null) {
-          if (mounted) {
+          if (mounted && gen == _searchGeneration) {
             setState(() {
               _results = [isbnBook];
               _isSearching = false;
@@ -85,7 +117,7 @@ class _ManualSearchScreenState extends ConsumerState<ManualSearchScreen> {
       }
 
       final db = ref.read(appDatabaseProvider);
-      // Search local catalog by title, author, or exact isbn13
+      // 1. Local catalog hits (zero-network)
       final rows = await (db.select(db.catalogBooks)
             ..where((tbl) =>
                 tbl.title.like('%$trimmed%') |
@@ -94,7 +126,7 @@ class _ManualSearchScreenState extends ConsumerState<ManualSearchScreen> {
             ..limit(15))
           .get();
 
-      final list = rows
+      final localList = rows
           .map((r) => ReviewCandidateBook(
                 id: r.id,
                 title: r.title,
@@ -106,14 +138,44 @@ class _ManualSearchScreenState extends ConsumerState<ManualSearchScreen> {
               ))
           .toList();
 
-      if (mounted) {
+      // 2. Remote catalog search via Go matchd (trigram + FTS + Google Books fallback)
+      var remoteList = <ReviewCandidateBook>[];
+      if (trimmed.length >= 2) {
+        try {
+          final locale = ref.read(localeControllerProvider) ??
+              (mounted ? Localizations.maybeLocaleOf(context) : null);
+          final unknownAuthor =
+              (mounted ? AppLocalizations.of(context)?.unknownAuthor : null) ??
+                  '';
+          remoteList = await ref.read(matchApiClientProvider).searchCatalog(
+                trimmed,
+                languageHint: languageHintForLocale(locale),
+                unknownAuthor: unknownAuthor,
+              );
+        } catch (_) {
+          // Stay usable offline with local SQLite results only.
+        }
+      }
+
+      // Merge remote + local hits deduplicated by catalog ID.
+      final seenIds = <int>{};
+      final merged = <ReviewCandidateBook>[];
+      for (final book in [...localList, ...remoteList]) {
+        if (seenIds.add(book.id)) {
+          merged.add(book);
+        }
+      }
+
+      if (mounted && gen == _searchGeneration) {
         setState(() {
-          _results = list;
+          _results = merged;
           _isSearching = false;
         });
       }
     } catch (_) {
-      if (mounted) setState(() => _isSearching = false);
+      if (mounted && gen == _searchGeneration) {
+        setState(() => _isSearching = false);
+      }
     }
   }
 
@@ -168,7 +230,7 @@ class _ManualSearchScreenState extends ConsumerState<ManualSearchScreen> {
                       icon: const Icon(Icons.clear),
                       onPressed: () {
                         _searchController.clear();
-                        _performSearch('');
+                        _onSearchChanged('');
                       },
                     ),
                   IconButton(
@@ -185,7 +247,11 @@ class _ManualSearchScreenState extends ConsumerState<ManualSearchScreen> {
                 borderSide: BorderSide(color: semantic.brass, width: 2.0),
               ),
             ),
-            onChanged: _performSearch,
+            onChanged: _onSearchChanged,
+            onSubmitted: (value) {
+              _debounce?.cancel();
+              unawaited(_performSearch(value));
+            },
           ),
           const SizedBox(height: SpineSpacing.lg),
 
@@ -217,6 +283,7 @@ class _ManualSearchScreenState extends ConsumerState<ManualSearchScreen> {
   }
 
   Widget _buildSearchResults(SpineSemanticColors semantic, ColorScheme scheme) {
+    final l10n = AppLocalizations.of(context);
     if (_results.isEmpty) {
       return Center(
         child: Padding(
@@ -227,14 +294,15 @@ class _ManualSearchScreenState extends ConsumerState<ManualSearchScreen> {
               Icon(Icons.menu_book_outlined, size: 48, color: scheme.outline),
               const SizedBox(height: SpineSpacing.md),
               Text(
-                'Eşleşen kitap bulunamadı.',
+                l10n?.noMatchingBooks ?? 'Eşleşen kitap bulunamadı.',
                 style: SpineTypography.bodyMedium.copyWith(
                   color: scheme.onSurfaceVariant,
                 ),
               ),
               const SizedBox(height: SpineSpacing.sm),
               Text(
-                'Arama sorgusunu değiştirin veya aşağıdaki butondan elle ekleyin.',
+                l10n?.manualSearchHint ??
+                    'Arama sorgusunu değiştirin veya aşağıdaki butondan elle ekleyin.',
                 style: SpineTypography.bodySmall.copyWith(
                   color: scheme.outline,
                 ),

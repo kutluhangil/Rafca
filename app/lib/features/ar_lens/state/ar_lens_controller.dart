@@ -1,6 +1,9 @@
 import 'dart:math' as math;
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 import 'package:spine_clustering/spine_clustering.dart';
 
 import '../../capture/scan/ocr_engine.dart';
@@ -25,7 +28,7 @@ final arLensControllerProvider =
   return ArLensController(engine: engine, repo: repo);
 });
 
-/// Controls real-time OCR frame ingestion, 500ms throttling, and HUD item classification.
+/// Controls real-time OCR frame ingestion, 450ms throttling, and HUD item classification.
 class ArLensController extends StateNotifier<ArLensState> {
   ArLensController({
     required this.engine,
@@ -50,7 +53,18 @@ class ArLensController extends StateNotifier<ArLensState> {
     state = state.copyWith(isActive: false, isProcessing: false, items: []);
   }
 
-  /// Processes an incoming camera frame.
+  bool _shouldDropFrame() {
+    if (!state.isActive || state.isProcessing) return true;
+    final now = DateTime.now();
+    if (state.lastProcessedAt != null &&
+        now.difference(state.lastProcessedAt!) <
+            const Duration(milliseconds: 450)) {
+      return true;
+    }
+    return false;
+  }
+
+  /// Processes an incoming camera frame from a file path.
   ///
   /// Drops frame if a previous frame is still processing or if under 450ms threshold (2 FPS target).
   Future<void> processFrame({
@@ -58,14 +72,7 @@ class ArLensController extends StateNotifier<ArLensState> {
     required int imageWidth,
     required int imageHeight,
   }) async {
-    if (!state.isActive || state.isProcessing) return;
-
-    final now = DateTime.now();
-    if (state.lastProcessedAt != null &&
-        now.difference(state.lastProcessedAt!) <
-            const Duration(milliseconds: 450)) {
-      return; // Throttled drop
-    }
+    if (_shouldDropFrame()) return;
 
     state = state.copyWith(isProcessing: true);
 
@@ -76,47 +83,95 @@ class ArLensController extends StateNotifier<ArLensState> {
         imageWidth: imageWidth,
         imageHeight: imageHeight,
       );
-
-      final detectedItems = <ArDetectedItem>[];
-
-      // Cluster OCR elements into coarse vertical spine rects
-      final groups = _clusterTextElements(elements);
-
-      for (var i = 0; i < groups.length; i++) {
-        final group = groups[i];
-        final rawText = group.text;
-        if (rawText.trim().length < 3) continue;
-
-        // Normalize bounding box coordinates 0.0 .. 1.0
-        final normalizedRect = Rect.fromLTRB(
-          (group.bbox.left / imageWidth).clamp(0.0, 1.0),
-          (group.bbox.top / imageHeight).clamp(0.0, 1.0),
-          (group.bbox.right / imageWidth).clamp(0.0, 1.0),
-          (group.bbox.bottom / imageHeight).clamp(0.0, 1.0),
-        );
-
-        final classified = engine.classifyText(
-          id: 'ar_$i',
-          rawText: rawText,
-          normalizedRect: normalizedRect,
-        );
-
-        detectedItems.add(classified);
-      }
-
-      state = state.copyWith(
-        items: detectedItems,
-        isProcessing: false,
-        lastProcessedAt: DateTime.now(),
+      _publishElements(
+        elements,
+        effectiveWidth: imageWidth,
+        effectiveHeight: imageHeight,
       );
     } catch (_) {
       state = state.copyWith(isProcessing: false);
     }
   }
 
+  /// Processes an incoming raw camera stream frame (`CameraImage` bytes) without
+  /// touching disk. Used by `CameraScreen.startImageStream`.
+  Future<void> processRawFrame({
+    required Uint8List bytes,
+    required int imageWidth,
+    required int imageHeight,
+    required int rotationDegrees,
+    required int formatRawValue,
+    required int bytesPerRow,
+  }) async {
+    if (_shouldDropFrame()) return;
+    if (bytes.isEmpty || imageWidth <= 0 || imageHeight <= 0) return;
+
+    state = state.copyWith(isProcessing: true);
+
+    try {
+      final elements = await _ocr.recognizeRawFrame(
+        bytes: bytes,
+        width: imageWidth,
+        height: imageHeight,
+        rotationDegrees: rotationDegrees,
+        formatRawValue: formatRawValue,
+        bytesPerRow: bytesPerRow,
+      );
+
+      final isQuarterTurn = rotationDegrees == 90 || rotationDegrees == 270;
+      final effectiveWidth = isQuarterTurn ? imageHeight : imageWidth;
+      final effectiveHeight = isQuarterTurn ? imageWidth : imageHeight;
+
+      _publishElements(
+        elements,
+        effectiveWidth: effectiveWidth,
+        effectiveHeight: effectiveHeight,
+      );
+    } catch (_) {
+      state = state.copyWith(isProcessing: false);
+    }
+  }
+
+  void _publishElements(
+    List<OcrTextElement> elements, {
+    required int effectiveWidth,
+    required int effectiveHeight,
+  }) {
+    final detectedItems = <ArDetectedItem>[];
+    final groups = _clusterTextElements(elements);
+
+    for (var i = 0; i < groups.length; i++) {
+      final group = groups[i];
+      final rawText = group.text;
+      if (rawText.trim().length < 3) continue;
+
+      final normalizedRect = Rect.fromLTRB(
+        (group.bbox.left / effectiveWidth).clamp(0.0, 1.0),
+        (group.bbox.top / effectiveHeight).clamp(0.0, 1.0),
+        (group.bbox.right / effectiveWidth).clamp(0.0, 1.0),
+        (group.bbox.bottom / effectiveHeight).clamp(0.0, 1.0),
+      );
+
+      final classified = engine.classifyText(
+        id: 'ar_$i',
+        rawText: rawText,
+        normalizedRect: normalizedRect,
+      );
+
+      detectedItems.add(classified);
+    }
+
+    state = state.copyWith(
+      items: detectedItems,
+      isProcessing: false,
+      lastProcessedAt: DateTime.now(),
+    );
+  }
+
   /// Simple bounding-box clustering for real-time live preview.
   List<({String text, Rect bbox})> _clusterTextElements(
-      List<OcrTextElement> elements) {
+    List<OcrTextElement> elements,
+  ) {
     if (elements.isEmpty) return const [];
 
     final list = <({String text, Rect bbox})>[];

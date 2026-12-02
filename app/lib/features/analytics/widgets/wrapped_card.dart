@@ -315,20 +315,28 @@ class WrappedCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                monthStr,
-                style: SpineTypography.labelMono.copyWith(
-                  color: SpineColors.darkOnSurfaceVariant,
-                  fontSize: 10,
-                  letterSpacing: 1.5,
+              Flexible(
+                child: Text(
+                  monthStr,
+                  overflow: TextOverflow.ellipsis,
+                  style: SpineTypography.labelMono.copyWith(
+                    color: SpineColors.darkOnSurfaceVariant,
+                    fontSize: 10,
+                    letterSpacing: 1.0,
+                  ),
                 ),
               ),
-              Text(
-                'rafca.app',
-                style: SpineTypography.labelMono.copyWith(
-                  color: SpineColors.darkPrimary,
-                  fontSize: 10,
-                  letterSpacing: 1.2,
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  'rafca.kutluhangil.dev',
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.end,
+                  style: SpineTypography.labelMono.copyWith(
+                    color: SpineColors.darkPrimary,
+                    fontSize: 10,
+                    letterSpacing: 0.6,
+                  ),
                 ),
               ),
             ],

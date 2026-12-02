@@ -60,14 +60,10 @@ class LibraryRepository {
       case BookSortOption.addedAtDesc:
         query.orderBy([OrderingTerm.desc(_db.userBooks.addedAt)]);
       case BookSortOption.titleAsc:
-        query.orderBy([
-          OrderingTerm.asc(_db.catalogBooks.title),
-          OrderingTerm.asc(_db.userBooks.manualTitle),
-        ]);
       case BookSortOption.authorAsc:
-        query.orderBy([
-          OrderingTerm.asc(_db.userBooks.manualAuthor),
-        ]);
+        // Resolved title/author combines manual overrides and catalog metadata,
+        // so deterministic case-insensitive ordering runs after row mapping.
+        query.orderBy([OrderingTerm.desc(_db.userBooks.addedAt)]);
       case BookSortOption.shelfPositionAsc:
         query.orderBy([
           OrderingTerm.asc(_db.userBooks.shelfPosition),
@@ -75,7 +71,37 @@ class LibraryRepository {
         ]);
     }
 
-    return query.watch().map((rows) => _mapRows(rows, searchQuery));
+    return query.watch().map((rows) {
+      final mapped = _mapRows(rows, searchQuery);
+      if (sortOption == BookSortOption.titleAsc) {
+        mapped.sort(
+          (a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()),
+        );
+      } else if (sortOption == BookSortOption.authorAsc) {
+        mapped.sort(
+          (a, b) => a.author.toLowerCase().compareTo(b.author.toLowerCase()),
+        );
+      }
+      return mapped;
+    });
+  }
+
+  static String _resolveTitle(UserBook userBook, CatalogBook? catalogBook) {
+    final manual = userBook.manualTitle?.trim();
+    if (manual != null && manual.isNotEmpty) return manual;
+    final catalog = catalogBook?.title.trim();
+    if (catalog != null && catalog.isNotEmpty) return catalog;
+    return 'Bilinmeyen Eser';
+  }
+
+  static String _resolveAuthor(UserBook userBook, CatalogBook? catalogBook) {
+    final manual = userBook.manualAuthor?.trim();
+    if (manual != null && manual.isNotEmpty) return manual;
+    if (catalogBook != null && catalogBook.authors.isNotEmpty) {
+      final first = catalogBook.authors.first.trim();
+      if (first.isNotEmpty) return first;
+    }
+    return 'Bilinmeyen Yazar';
   }
 
   List<LibraryBook> _mapRows(List<TypedResult> rows, [String? searchQuery]) {
@@ -87,10 +113,8 @@ class LibraryRepository {
       final shelf = row.readTableOrNull(_db.shelves);
       final loan = row.readTableOrNull(_db.bookLoans);
 
-      final title = catalogBook?.title ?? userBook.manualTitle ?? 'Bilinmeyen Eser';
-      final author = (catalogBook?.authors.isNotEmpty ?? false)
-          ? catalogBook!.authors.first
-          : (userBook.manualAuthor ?? 'Bilinmeyen Yazar');
+      final title = _resolveTitle(userBook, catalogBook);
+      final author = _resolveAuthor(userBook, catalogBook);
 
       if (searchQuery != null && searchQuery.trim().isNotEmpty) {
         final q = searchQuery.toLowerCase().trim();
@@ -223,10 +247,8 @@ class LibraryRepository {
       return LibraryBook(
         id: userBook.id,
         catalogBookId: userBook.bookId,
-        title: catalogBook?.title ?? userBook.manualTitle ?? 'Bilinmeyen Eser',
-        author: (catalogBook?.authors.isNotEmpty ?? false)
-            ? catalogBook!.authors.first
-            : (userBook.manualAuthor ?? 'Bilinmeyen Yazar'),
+        title: _resolveTitle(userBook, catalogBook),
+        author: _resolveAuthor(userBook, catalogBook),
         publisher: catalogBook?.publisher,
         publishYear: catalogBook?.publishYear,
         coverUrl: catalogBook?.coverUrl,
@@ -404,7 +426,7 @@ class LibraryRepository {
     });
   }
 
-  /// Fetches all books in the library once (for export).
+  /// Fetches all books in the library once (for export and analytics).
   Future<List<LibraryBook>> getAllBooks({String? shelfId}) async {
     final query = _db.select(_db.userBooks).join([
       leftOuterJoin(
@@ -415,6 +437,11 @@ class LibraryRepository {
         _db.shelves,
         _db.shelves.id.equalsExp(_db.userBooks.shelfId),
       ),
+      leftOuterJoin(
+        _db.bookLoans,
+        _db.bookLoans.userBookId.equalsExp(_db.userBooks.id) &
+            _db.bookLoans.returnedAt.isNull(),
+      ),
     ]);
 
     query.where(_db.userBooks.confidence.equalsValue(MatchConfidence.matched));
@@ -424,6 +451,34 @@ class LibraryRepository {
     }
 
     query.orderBy([OrderingTerm.desc(_db.userBooks.addedAt)]);
+    final rows = await query.get();
+    return _mapRows(rows);
+  }
+
+  /// Fetches all unconfirmed (`review` / `unknown`) books waiting for user resolution.
+  Future<List<LibraryBook>> getPendingReviewBooks() async {
+    final query = _db.select(_db.userBooks).join([
+      leftOuterJoin(
+        _db.catalogBooks,
+        _db.catalogBooks.id.equalsExp(_db.userBooks.bookId),
+      ),
+      leftOuterJoin(
+        _db.shelves,
+        _db.shelves.id.equalsExp(_db.userBooks.shelfId),
+      ),
+      leftOuterJoin(
+        _db.bookLoans,
+        _db.bookLoans.userBookId.equalsExp(_db.userBooks.id) &
+            _db.bookLoans.returnedAt.isNull(),
+      ),
+    ]);
+
+    query.where(
+      _db.userBooks.confidence.equalsValue(MatchConfidence.review) |
+          _db.userBooks.confidence.equalsValue(MatchConfidence.unknown),
+    );
+    query.orderBy([OrderingTerm.desc(_db.userBooks.addedAt)]);
+
     final rows = await query.get();
     return _mapRows(rows);
   }

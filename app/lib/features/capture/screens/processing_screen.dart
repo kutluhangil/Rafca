@@ -6,7 +6,9 @@ import 'package:go_router/go_router.dart';
 import 'package:image/image.dart' as img;
 import 'package:spine_clustering/spine_clustering.dart';
 
+import '../../../core/api/match_api_client.dart';
 import '../../../core/database/tables.dart';
+import '../../../core/localization/locale_controller.dart';
 import '../../../core/router/app_router.dart';
 import '../../../design/adaptive/adaptive_scaffold.dart';
 import '../../../design/components/primary_button.dart';
@@ -18,9 +20,10 @@ import '../../review/models/review_models.dart';
 import '../scan/scan_controller.dart';
 import '../widgets/spine_overlay.dart';
 
-/// Processing / Scanning screen per SPINE_BLUEPRINT.md 4.7 and FAZ 6.
+/// Processing / Scanning screen per SPINE_BLUEPRINT.md 4.7, 7.4 and FAZ 6.
 ///
-/// Runs OCR across 4 rotations, clusters spines, animates rectangles and logs progress.
+/// Runs OCR across 4 rotations, clusters spines, sends ONLY OCR text in a
+/// single batch to `POST /v1/match`, and gracefully falls back offline.
 class ProcessingScreen extends ConsumerStatefulWidget {
   const ProcessingScreen({super.key, required this.imagePath});
 
@@ -34,18 +37,37 @@ class _ProcessingScreenState extends ConsumerState<ProcessingScreen> {
   final ScanController _scanController = ScanController();
 
   double _progress = 0.0;
-  final List<String> _logs = ['TARAMA BAŞLATILIYOR...'];
+  final List<String> _logs = <String>[];
   List<SpineCandidate> _detectedCandidates = const [];
   ScanResult? _scanResult;
+  Map<String, MatchSpineResponse>? _matchResponses;
   bool _isDone = false;
   String? _errorMessage;
   Size? _imageSize;
+  bool _started = false;
 
   @override
   void initState() {
     super.initState();
     _loadImageSize();
-    _startScan();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_started) {
+      _started = true;
+      final l10n = AppLocalizations.of(context);
+      _logs.add(l10n?.scanStartedLog ?? 'TARAMA BAŞLATILIYOR...');
+      _startScan();
+    }
+  }
+
+  void _appendLog(String line) {
+    _logs.add(line);
+    if (_logs.length > 5) {
+      _logs.removeRange(0, _logs.length - 5);
+    }
   }
 
   Future<void> _loadImageSize() async {
@@ -67,11 +89,8 @@ class _ProcessingScreenState extends ConsumerState<ProcessingScreen> {
         onProgress: (progress, log, {detectedSoFar}) {
           if (!mounted) return;
           setState(() {
-            _progress = progress;
-            _logs.add(log);
-            if (_logs.length > 5) {
-              _logs.removeRange(0, _logs.length - 5);
-            }
+            _progress = (progress * 0.82).clamp(0.0, 0.82);
+            _appendLog(log);
             if (detectedSoFar != null) {
               _detectedCandidates = detectedSoFar;
             }
@@ -79,12 +98,64 @@ class _ProcessingScreenState extends ConsumerState<ProcessingScreen> {
         },
       );
 
+      if (!mounted) return;
+      final l10n = AppLocalizations.of(context);
+      Map<String, MatchSpineResponse>? serverMatches;
+
+      if (result.candidates.isNotEmpty) {
+        setState(() {
+          _progress = 0.88;
+          _detectedCandidates = result.candidates;
+          _appendLog(
+            l10n?.matchingServerLog ?? 'KATALOG SERVİSİYLE EŞLEŞTİRİLİYOR...',
+          );
+        });
+
+        final locale =
+            ref.read(localeControllerProvider) ?? Localizations.maybeLocaleOf(context);
+        final langHint = languageHintForLocale(locale);
+        final payload = <MatchSpineInput>[
+          for (final cand in result.candidates)
+            if (cand.rawTextForward.trim().isNotEmpty ||
+                cand.rawTextReverse.trim().isNotEmpty)
+              MatchSpineInput(
+                id: cand.id,
+                forward: cand.rawTextForward.trim(),
+                reverse: cand.rawTextReverse.trim(),
+                languageHint: langHint,
+              ),
+        ];
+
+        if (payload.isNotEmpty) {
+          try {
+            final responses =
+                await ref.read(matchApiClientProvider).matchSpines(payload);
+            serverMatches = {
+              for (final res in responses) res.id: res,
+            };
+          } catch (_) {
+            // Local-first invariant: offline or unreachable matchd degrades to
+            // local review instead of blocking the user's capture.
+            if (mounted) {
+              setState(() {
+                _appendLog(
+                  l10n?.offlineFallbackLog ??
+                      'ÇEVRİMDIŞI MOD: YEREL OCR ÇIKTISI KULLANILIYOR.',
+                );
+              });
+            }
+          }
+        }
+      }
+
       if (mounted) {
         setState(() {
           _progress = 1.0;
           _isDone = true;
           _scanResult = result;
+          _matchResponses = serverMatches;
           _detectedCandidates = result.candidates;
+          _appendLog(l10n?.scanCompleteLog ?? 'İŞLEM TAMAMLANDI.');
         });
       }
     } catch (e) {
@@ -103,6 +174,8 @@ class _ProcessingScreenState extends ConsumerState<ProcessingScreen> {
   }
 
   ReviewBatch _createReviewBatch(ScanResult result) {
+    final l10n = AppLocalizations.of(context);
+    final unknownAuthor = l10n?.unknownAuthor ?? 'Bilinmeyen Yazar';
     final scanId = 'scan_${DateTime.now().millisecondsSinceEpoch}';
     final items = <ReviewItem>[];
 
@@ -110,6 +183,35 @@ class _ProcessingScreenState extends ConsumerState<ProcessingScreen> {
       final cropPath = result.cropPaths[candidate.id] ?? '';
       final spineColor = result.dominantColors[candidate.id] ?? '#12100E';
       final rawText = candidate.rawTextForward.trim();
+      final serverMatch = _matchResponses?[candidate.id];
+
+      if (serverMatch != null) {
+        final candidates = serverMatch.hits
+            .map((h) => h.toReviewCandidateBook(unknownAuthor: unknownAuthor))
+            .toList();
+        final topScore = candidates.isNotEmpty ? candidates.first.score : 0.1;
+
+        items.add(
+          ReviewItem(
+            id: candidate.id,
+            cropPath: cropPath,
+            spineColor: spineColor,
+            rawText: rawText,
+            confidence: serverMatch.confidence,
+            confidenceScore: topScore,
+            selectedBook: serverMatch.confidence == MatchConfidence.matched &&
+                    candidates.isNotEmpty
+                ? candidates.first
+                : null,
+            alternatives: serverMatch.confidence == MatchConfidence.matched
+                ? candidates.skip(1).toList()
+                : candidates,
+          ),
+        );
+        continue;
+      }
+
+      // Offline fallback when matchd could not be reached.
       final lines = rawText
           .split('\n')
           .map((l) => l.trim())
@@ -129,8 +231,8 @@ class _ProcessingScreenState extends ConsumerState<ProcessingScreen> {
         );
       } else {
         final title = lines.first;
-        final author = lines.length > 1 ? lines[1] : 'Bilinmeyen Yazar';
-        double avgConfidence = 0.85;
+        final author = lines.length > 1 ? lines[1] : unknownAuthor;
+        double avgConfidence = 0.65;
         final confs = candidate.elements
             .map((e) => e.confidence)
             .whereType<double>()
@@ -138,8 +240,7 @@ class _ProcessingScreenState extends ConsumerState<ProcessingScreen> {
         if (confs.isNotEmpty) {
           avgConfidence = confs.reduce((a, b) => a + b) / confs.length;
         }
-        final confidenceScore = avgConfidence.clamp(0.0, 1.0);
-        final isMatched = confidenceScore >= 0.80;
+        final confidenceScore = (avgConfidence * 0.75).clamp(0.0, 0.79);
 
         final book = ReviewCandidateBook(
           id: candidate.id.hashCode.abs(),
@@ -154,11 +255,9 @@ class _ProcessingScreenState extends ConsumerState<ProcessingScreen> {
             cropPath: cropPath,
             spineColor: spineColor,
             rawText: rawText,
-            confidence:
-                isMatched ? MatchConfidence.matched : MatchConfidence.review,
+            confidence: MatchConfidence.review,
             confidenceScore: confidenceScore,
-            selectedBook: isMatched ? book : null,
-            alternatives: isMatched ? const [] : [book],
+            alternatives: [book],
           ),
         );
       }
@@ -276,7 +375,7 @@ class _ProcessingScreenState extends ConsumerState<ProcessingScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'İŞLEM GÜNLÜĞÜ / ARCHIVAL LOG',
+                      l10n?.archivalLogTitle ?? 'İŞLEM GÜNLÜĞÜ / ARCHIVAL LOG',
                       style: SpineTypography.metadataCaps.copyWith(
                         color: scheme.onSurfaceVariant,
                       ),
@@ -284,7 +383,7 @@ class _ProcessingScreenState extends ConsumerState<ProcessingScreen> {
                     const Divider(height: SpineSpacing.base),
                     if (_errorMessage != null)
                       Text(
-                        'HATA: $_errorMessage',
+                        '${(l10n?.error ?? 'HATA').toUpperCase()}: $_errorMessage',
                         style: SpineTypography.metadataCaps.copyWith(
                           color: semantic.unknown,
                         ),
@@ -341,7 +440,7 @@ class _ProcessingScreenState extends ConsumerState<ProcessingScreen> {
                 ),
               ] else if (_errorMessage != null) ...[
                 PrimaryButton(
-                  label: 'Yeniden Dene',
+                  label: l10n?.retry ?? 'Yeniden Dene',
                   variant: SpineButtonVariant.secondary,
                   onPressed: () {
                     setState(() {

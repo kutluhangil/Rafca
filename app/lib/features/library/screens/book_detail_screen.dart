@@ -77,7 +77,9 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
                 await ref.read(libraryRepositoryProvider).updateBookDetails(
                       widget.userBookId,
                       title: newTitle,
-                      author: newAuthor.isNotEmpty ? newAuthor : 'Bilinmeyen Yazar',
+                      author: newAuthor.isNotEmpty
+                          ? newAuthor
+                          : (l10n?.unknownAuthor ?? 'Bilinmeyen Yazar'),
                     );
               }
               if (dialogCtx.mounted) Navigator.of(dialogCtx).pop();
@@ -130,7 +132,7 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
 
     final bookStream = ref.watch(libraryRepositoryProvider).watchBook(widget.userBookId);
     final shelvesStream = ref.watch(libraryShelvesProvider);
-    final shelves = shelvesStream.valueOrNull ?? const [];
+    final shelves = shelvesStream.value ?? const [];
 
     return StreamBuilder<LibraryBook?>(
       stream: bookStream,
@@ -146,15 +148,18 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
           return Scaffold(
             backgroundColor: scheme.surface,
             appBar: AppBar(
-              title: const Text('Kitap Bulunamadı'),
+              title: Text(l10n?.bookNotFoundTitle ?? 'Kitap Bulunamadı'),
               leading: IconButton(
                 icon: const Icon(Icons.arrow_back),
                 onPressed: () => context.pop(),
               ),
               backgroundColor: scheme.surface,
             ),
-            body: const Center(
-              child: Text('Kitap kaydı silinmiş veya bulunamadı.'),
+            body: Center(
+              child: Text(
+                l10n?.bookNotFoundDesc ??
+                    'Kitap kaydı silinmiş veya bulunamadı.',
+              ),
             ),
           );
         }
@@ -514,7 +519,8 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
                   )
                 : Center(
                     child: Text(
-                      'SIRT FOTOĞRAFI BULUNAMADI',
+                      AppLocalizations.of(context)?.spinePhotoNotFound ??
+                          'SIRT FOTOĞRAFI BULUNAMADI',
                       style: SpineTypography.labelMono.copyWith(
                         color: scheme.onSurfaceVariant,
                       ),

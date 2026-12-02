@@ -1,0 +1,5 @@
+FROM postgres:17-alpine
+
+COPY deploy/match/init/00_roles.sql /docker-entrypoint-initdb.d/00_roles.sql
+COPY supabase/migrations/20260827090000_extensions.sql /docker-entrypoint-initdb.d/01_extensions.sql
+COPY supabase/migrations/20260827090100_books_index.sql /docker-entrypoint-initdb.d/02_books_index.sql

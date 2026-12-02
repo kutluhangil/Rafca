@@ -65,5 +65,5 @@
 
 ## 4. Geri Bildirim Toplama ve İzleme
 - **Google Play Geri Bildirim Formu:** Kapalı test kanalında doğrudan mağaza içi özel geri bildirimler.
-- **İletişim Kanalı:** Özel Telegram/WhatsApp test grubu veya e-posta (`tester@rafca.app`).
+- **İletişim Kanalı:** Özel Telegram/WhatsApp test grubu veya web sitesi (`https://rafca.kutluhangil.dev`).
 - **14. Gün Sonu:** 14 gün kesintisiz aktiflik tamamlandıktan sonra Play Console üzerinden "Apply for production" adımı tetiklenecektir.

@@ -21,6 +21,26 @@ işaretlenir.
 
 Faz detayları: [PROGRESS_FAZ1.md](PROGRESS_FAZ1.md) · [PROGRESS_FAZ2.md](PROGRESS_FAZ2.md) · [PROGRESS_FAZ3.md](PROGRESS_FAZ3.md) · [PROGRESS_FAZ6.md](PROGRESS_FAZ6.md) · [PROGRESS_FAZ7.md](PROGRESS_FAZ7.md) · [PROGRESS_FAZ8.md](PROGRESS_FAZ8.md) · [PROGRESS_FAZ9.md](PROGRESS_FAZ9.md) · [PROGRESS_FAZ10.md](PROGRESS_FAZ10.md) · [PROGRESS_FAZ11.md](PROGRESS_FAZ11.md) · [PROGRESS_FAZ12.md](PROGRESS_FAZ12.md) · [PROGRESS_FAZ13.md](PROGRESS_FAZ13.md) · [PROGRESS_FAZ14.md](PROGRESS_FAZ14.md).
 
+## 2026-12-02 — Canlı Site, Onboarding, Supabase Bulut Senkronu, Android/iOS Derleme ve 13 GB Katalog Yüklemesi
+
+**Durum: KAPALI (sunucuda tam 13 GB Open Library dump indirmesi arka planda sürüyor; 672.567 satırlık indeks zaten canlı).**
+
+- **Canlı Site & Gizlilik Politikası:** `deploy/site/` (`nginx-unprivileged` + Cloudflare Tunnel `rafca-site`) ile `https://rafca.kutluhangil.dev` ve `https://rafca.kutluhangil.dev/privacy/` canlıya alındı; `docs/` ve `WrappedCard` içindeki tüm eski `rafca.app` bağlantıları güncellendi.
+- **Open Library Tam Katalog (1 TB Disk):** `deploy/match/ingest-on-server.sh` (eksik `< 5 GB` dump koruması ve kaynak değişimi temizliğiyle) `macmini-server` üzerindeki 1 TB `/srv/data/apps/rafca-openlibrary/` diskinde başlatıldı (`ol_dump_2026-10-31`, 12.63 GB editions + 747 MB authors). Bu arada ilk çalışma zaten 672.567 kayıt (`5.464 tur`, `667.087 eng`) yükledi.
+- **3 Ekranlı Onboarding:** Nocturnal Archivist dilinde `OnboardingScreen` (`lib/features/onboarding/`), `OnboardingController` (`SharedPreferences`) ve `GoRouter` ilk açılış yönlendirmesi eklendi + widget testleri yazıldı.
+- **Supabase Bulut Senkronu & Migration:** `supabase/migrations/20261202090000_book_loans_and_shelf_position.sql` (PostgreSQL üzerinde doğrulandı) ve `rls_test.sql` (21 test) güncellendi; `supabase_flutter ^2.18.3` ile `CloudSyncService` (RFC 4122 UUIDv5 deterministik eşleme, anonim giriş, `SyncQueueDao` drainer, `capture_path` dışlama) ve `SettingsScreen` dürüst yapılandırma/manuel senkron arayüzü eklendi.
+- **Android Release & iOS Derleme:** `app/android/app/build.gradle.kts` `key.properties` imza desteği + `proguard-rules.pro` (R8 ML Kit non-Latin kuralı) eklendi ve `flutter build apk --release --split-per-abi` + `scripts/check_performance_budgets.sh` (< 45 MB bütçe) doğrulandı. `sentry_flutter ^10.7.0` güncellemesiyle Xcode 27 Swift uyumsuzluğu giderildi ve `pod install` + `flutter build ios --simulator --no-codesign` (`Runner.app`) başarıyla derlendi.
+- **Doğrulama:** `flutter analyze --fatal-infos` 0 sorun, `flutter test` 192/192 yeşil, `spine_clustering` 25/25, `spike` 28/28, `services/match` 25/25, `services/index` 11/11.
+
+## 2026-12-01 — Sertleştirme, Hata Kapatma ve Canlı `matchd` Entegrasyonu
+
+**Durum: KAPALI.**
+
+- **CI & Codegen:** `flutter_riverpod` 3.5 / `riverpod_generator` 4.0.10 / `drift` 2.35 / `drift_dev` 2.35.3 / `build_runner` 2.17.1 (`analyzer` 14.7) geçişiyle 6 saatlik CI `build_runner` kilitlenmesi çözüldü; `.github/workflows/ci.yml`'e Go servisleri (`services/match`, `services/index`) ve `timeout-minutes` eklendi.
+- **Uygulama Bug'ları & Kalıcılık:** `shared_preferences` ile tema, dil ve bulut senkron anahtarı kalıcı hale getirildi (`app_preferences.dart`); katalog bağlı kitap düzenleme önceliği (`manualTitle`/`manualAuthor`), `authorAsc`/`titleAsc` sıralaması, `getAllBooks` aktif ödünç join'i, `PendingReviewsBanner` düzeltme akışı ve boş ekran `Spacer` taşması düzeltildi; `Design Gallery` butonu `kDebugMode` arkasına alındı.
+- **Canlı AR, i18n ve Manifestler:** `CameraScreen` `startImageStream` -> `ArLensController.processRawFrame` -> `OcrEngine.recognizeRawFrame` (NV21/BGRA8888, 450ms throttle) bağlandı; kalan sabit kullanıcı metinleri TR/EN ARB'lere alındı; Android `INTERNET` izni + `Rafça` etiketi, iOS `Info.plist` (`NSPhotoLibraryUsageDescription`, `NSPhotoLibraryAddUsageDescription`, `ITSAppUsesNonExemptEncryption=false`, `Rafça`) ve `Podfile`/Xcode deployment target `15.5` güncellendi.
+- **Backend & Uçtan Uca Eşleştirme:** `matchd` `pgxpool` `search_path` (tüm bağlantılar) + `-healthcheck` bayrağı + Open Library Search fallback zinciri eklendi; `services/match/Dockerfile`, `deploy/match/` (`compose.yaml`, `Dockerfile.postgres`, `ingest-remote.sh`, `seed-starter.py`) oluşturuldu ve `macmini-server`'da Cloudflare Tunnel ile `https://rafca-match.kutluhangil.dev` adresinde canlıya alındı. Flutter `MatchApiClient` (`/v1/match`, `/v1/enhance`, uzak katalog araması) `ProcessingScreen`, `ReviewBottomSheet` ve `ManualSearchScreen`'e bağlandı.
+
 ## FAZ 14 — AR Canlı Raf Lensi & Kitapçı Keşif Modu (Live AR HUD)
 
 **Durum: KAPALI.**

@@ -241,5 +241,139 @@
   "arStatusOwnedUnread": "Okuma Listenizde",
   "arStatusNotOwned": "Kütüphanede Yok",
   "arAddToWishlist": "İstek Listesine Ekle",
-  "arBookAddedToWishlist": "kitap okuma listenize eklendi"
+  "arBookAddedToWishlist": "kitap okuma listenize eklendi",
+  "notNow": "Şimdi Değil",
+  "unknownAuthor": "Bilinmeyen Yazar",
+  "unknownVolume": "Bilinmeyen Eser",
+  "archivalLogTitle": "İŞLEM GÜNLÜĞÜ / ARCHIVAL LOG",
+  "scanStartedLog": "TARAMA BAŞLATILIYOR...",
+  "loadingImageLog": "GÖRÜNTÜ YÜKLENİYOR...",
+  "runningOcrLog": "OCR ÇALIŞTIRILIYOR [{degrees}°]...",
+  "@runningOcrLog": {
+    "placeholders": {
+      "degrees": { "type": "int" }
+    }
+  },
+  "clusteringLog": "METİN BLOKLARI KÜMELENİYOR...",
+  "spinesDetectedLog": "{count} SIRT ADAYI TESPİT EDİLDİ.",
+  "@spinesDetectedLog": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "extractingSpineLog": "SIRT AYRIŞTIRILIYOR [{id}]...",
+  "@extractingSpineLog": {
+    "placeholders": {
+      "id": { "type": "String" }
+    }
+  },
+  "matchingServerLog": "KATALOG SERVİSİYLE EŞLEŞTİRİLİYOR...",
+  "offlineFallbackLog": "ÇEVRİMDIŞI MOD: YEREL OCR ÇIKTISI KULLANILIYOR.",
+  "scanCompleteLog": "İŞLEM TAMAMLANDI.",
+  "sourceImageHeader": "KAYNAK GÖRSEL - {count} ÖĞE TESPİT EDİLDİ",
+  "@sourceImageHeader": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "booksAddedSnackbar": "{count} kitap koleksiyonunuza eklendi.",
+  "@booksAddedSnackbar": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "saveErrorSnackbar": "Kayıt hatası: {error}",
+  "@saveErrorSnackbar": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "reviewItemTitle": "Eseri İncele",
+  "reviewItemSubtitle": "Bu sırt için birden fazla olası baskı bulundu.",
+  "unknownSpineTitle": "Bilinmeyen Sırt",
+  "unknownSpineSubtitle": "Katalogda doğrudan eşleşme bulunamadı.",
+  "spineImagePlaceholder": "SIRT GÖRSELİ",
+  "enhanceWithAi": "AI ile Netleştir (Enhance)",
+  "enhanceCreditNotice": "Yalnızca bu sırt kırpımı tek seferlik tanıma için sunucuya gönderilir ve saklanmaz.",
+  "enhancingSpine": "Sırt yapay zeka ile okunuyor...",
+  "enhanceFailed": "Sırt okunamadı. Manuel arama deneyebilirsiniz.",
+  "enhanceUnavailable": "Enhance servisi bu sunucuda yapılandırılmamış.",
+  "noMatchingBooks": "Eşleşen kitap bulunamadı.",
+  "manualSearchHint": "Arama sorgusunu değiştirin veya aşağıdaki butondan elle ekleyin.",
+  "cameraWebUnsupported": "Kamera web ortamında desteklenmemektedir (cihaz gerekir).",
+  "noCameraAvailable": "Kullanılabilir kamera bulunamadı.",
+  "cameraInitFailed": "Kamera başlatılamadı: {error}",
+  "@cameraInitFailed": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "photoCaptureFailed": "Fotoğraf çekilemedi: {error}",
+  "@photoCaptureFailed": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "barcodeReadError": "Barkod okuma hatası: {error}",
+  "@barcodeReadError": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "bookAddedToLibrary": "\"{title}\" kütüphaneye eklendi.",
+  "@bookAddedToLibrary": {
+    "placeholders": {
+      "title": { "type": "String" }
+    }
+  },
+  "cropError": "Kırpma hatası: {error}",
+  "@cropError": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "bookNotFoundTitle": "Kitap Bulunamadı",
+  "bookNotFoundDesc": "Kitap kaydı silinmiş veya bulunamadı.",
+  "spinePhotoNotFound": "SIRT FOTOĞRAFI BULUNAMADI",
+  "editionYear": "{year} BASKISI",
+  "@editionYear": {
+    "placeholders": {
+      "year": { "type": "int" }
+    }
+  },
+  "archiveRecord": "ARŞİV KAYDI",
+  "viewDetails": "Detayları Görüntüle",
+  "privacyBullets": "• Kameralar yalnızca raf analizi anında kullanılır; video kaydı tutulmaz.\n• Ham görüntüler buluta aktarılmaz.\n• Eşleştirme servisi açık kaynaklı ve yerel önceliklidir.",
+  "onboardingSkip": "Atla",
+  "onboardingNext": "Devam Et",
+  "onboardingGetStarted": "Başla",
+  "onboardingWelcomeTitle": "Kütüphaneniz, dijitalleşti.",
+  "onboardingWelcomeBody": "Fiziksel raflarınızı tek bir fotoğrafla aranabilir bir arşive dönüştürün.",
+  "onboardingScanTitle": "Her sırtı anında tanıyın.",
+  "onboardingScanBody": "Cihaz içi OCR başlıkları doğrudan raf fotoğrafından okur — ham görüntüler telefonunuzdan asla çıkmaz.",
+  "onboardingScanBadge": "CİHAZDA OCR · GÖRÜNTÜ YÜKLENMEZ",
+  "onboardingCollectionTitle": "Rafına veya rengine göre düzenleyin.",
+  "onboardingCollectionBody": "Okuma durumunu, fiziksel raf sırasını ve ödünç verdiğiniz kitapları takip edin; arşivinizi dilediğinizde dışa aktarın.",
+  "cloudSyncNotConfigured": "Bu derlemede bulut sunucusu yapılandırılmamış; verileriniz yalnızca cihazda saklanır.",
+  "cloudSyncPendingCount": "{count} değişiklik senkronizasyon bekliyor",
+  "@cloudSyncPendingCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "cloudSyncUpToDate": "Tüm kayıtlar bulutla güncel",
+  "cloudSyncNow": "Şimdi Senkronize Et",
+  "cloudSyncInProgress": "Senkronize ediliyor...",
+  "cloudSyncSuccess": "{count} kayıt bulutla senkronize edildi.",
+  "@cloudSyncSuccess": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "cloudSyncFailed": "Senkronizasyon tamamlanamadı: {error}",
+  "@cloudSyncFailed": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  }
 }

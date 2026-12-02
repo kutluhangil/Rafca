@@ -588,4 +588,222 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get arBookAddedToWishlist => 'book added to reading list';
+
+  @override
+  String get notNow => 'Not Now';
+
+  @override
+  String get unknownAuthor => 'Unknown Author';
+
+  @override
+  String get unknownVolume => 'Unknown Volume';
+
+  @override
+  String get archivalLogTitle => 'PROCESSING LOG / ARCHIVAL LOG';
+
+  @override
+  String get scanStartedLog => 'STARTING SCAN...';
+
+  @override
+  String get loadingImageLog => 'LOADING IMAGE...';
+
+  @override
+  String runningOcrLog(int degrees) {
+    return 'RUNNING OCR [$degrees°]...';
+  }
+
+  @override
+  String get clusteringLog => 'CLUSTERING TEXT BLOCKS...';
+
+  @override
+  String spinesDetectedLog(int count) {
+    return '$count SPINE CANDIDATES DETECTED.';
+  }
+
+  @override
+  String extractingSpineLog(String id) {
+    return 'EXTRACTING SPINE [$id]...';
+  }
+
+  @override
+  String get matchingServerLog => 'MATCHING AGAINST CATALOG SERVICE...';
+
+  @override
+  String get offlineFallbackLog => 'OFFLINE MODE: USING LOCAL OCR OUTPUT.';
+
+  @override
+  String get scanCompleteLog => 'PROCESSING COMPLETE.';
+
+  @override
+  String sourceImageHeader(int count) {
+    return 'SOURCE IMAGE - $count ITEMS DETECTED';
+  }
+
+  @override
+  String booksAddedSnackbar(int count) {
+    return '$count books added to your collection.';
+  }
+
+  @override
+  String saveErrorSnackbar(String error) {
+    return 'Save error: $error';
+  }
+
+  @override
+  String get reviewItemTitle => 'Review Volume';
+
+  @override
+  String get reviewItemSubtitle =>
+      'Multiple possible editions found for this spine.';
+
+  @override
+  String get unknownSpineTitle => 'Unknown Spine';
+
+  @override
+  String get unknownSpineSubtitle => 'No direct match found in the catalog.';
+
+  @override
+  String get spineImagePlaceholder => 'SPINE IMAGE';
+
+  @override
+  String get enhanceWithAi => 'Enhance with AI';
+
+  @override
+  String get enhanceCreditNotice =>
+      'Only this single spine crop is sent once for transcription and never stored.';
+
+  @override
+  String get enhancingSpine => 'Reading spine with AI...';
+
+  @override
+  String get enhanceFailed => 'Could not read spine. Try manual search.';
+
+  @override
+  String get enhanceUnavailable =>
+      'Enhance service is not configured on this server.';
+
+  @override
+  String get noMatchingBooks => 'No matching books found.';
+
+  @override
+  String get manualSearchHint =>
+      'Adjust your query or add the book manually below.';
+
+  @override
+  String get cameraWebUnsupported =>
+      'Camera is not supported on web (mobile device required).';
+
+  @override
+  String get noCameraAvailable => 'No available camera found.';
+
+  @override
+  String cameraInitFailed(String error) {
+    return 'Failed to initialize camera: $error';
+  }
+
+  @override
+  String photoCaptureFailed(String error) {
+    return 'Failed to capture photo: $error';
+  }
+
+  @override
+  String barcodeReadError(String error) {
+    return 'Barcode scan error: $error';
+  }
+
+  @override
+  String bookAddedToLibrary(String title) {
+    return '\"$title\" added to library.';
+  }
+
+  @override
+  String cropError(String error) {
+    return 'Crop error: $error';
+  }
+
+  @override
+  String get bookNotFoundTitle => 'Book Not Found';
+
+  @override
+  String get bookNotFoundDesc =>
+      'This book record was deleted or could not be found.';
+
+  @override
+  String get spinePhotoNotFound => 'SPINE PHOTO NOT FOUND';
+
+  @override
+  String editionYear(int year) {
+    return '$year EDITION';
+  }
+
+  @override
+  String get archiveRecord => 'ARCHIVE RECORD';
+
+  @override
+  String get viewDetails => 'View Details';
+
+  @override
+  String get privacyBullets =>
+      '• The camera is only used during shelf analysis; no video is recorded.\n• Raw shelf photos are never uploaded to the cloud.\n• The matching service is open-source and local-first.';
+
+  @override
+  String get onboardingSkip => 'Skip';
+
+  @override
+  String get onboardingNext => 'Next';
+
+  @override
+  String get onboardingGetStarted => 'Get Started';
+
+  @override
+  String get onboardingWelcomeTitle => 'Your library, digitized.';
+
+  @override
+  String get onboardingWelcomeBody =>
+      'Transform your physical shelves into a searchable archive with a single photograph.';
+
+  @override
+  String get onboardingScanTitle => 'Recognize every spine.';
+
+  @override
+  String get onboardingScanBody =>
+      'On-device OCR reads titles directly from your shelf photos — raw images never leave your phone.';
+
+  @override
+  String get onboardingScanBadge => 'ON-DEVICE OCR · NO PHOTO UPLOAD';
+
+  @override
+  String get onboardingCollectionTitle => 'Organize by shelf or mood.';
+
+  @override
+  String get onboardingCollectionBody =>
+      'Track reading status, physical shelf positions, loans, and export your archive anytime.';
+
+  @override
+  String get cloudSyncNotConfigured =>
+      'Cloud backup is not configured in this build; your data stays on this device.';
+
+  @override
+  String cloudSyncPendingCount(int count) {
+    return '$count pending changes waiting to sync';
+  }
+
+  @override
+  String get cloudSyncUpToDate => 'All records are up to date';
+
+  @override
+  String get cloudSyncNow => 'Sync Now';
+
+  @override
+  String get cloudSyncInProgress => 'Syncing...';
+
+  @override
+  String cloudSyncSuccess(int count) {
+    return 'Synced $count records to cloud.';
+  }
+
+  @override
+  String cloudSyncFailed(String error) {
+    return 'Sync failed: $error';
+  }
 }

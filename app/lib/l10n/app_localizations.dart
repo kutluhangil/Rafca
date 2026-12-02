@@ -1207,6 +1207,360 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'kitap okuma listenize eklendi'**
   String get arBookAddedToWishlist;
+
+  /// No description provided for @notNow.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şimdi Değil'**
+  String get notNow;
+
+  /// No description provided for @unknownAuthor.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilinmeyen Yazar'**
+  String get unknownAuthor;
+
+  /// No description provided for @unknownVolume.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilinmeyen Eser'**
+  String get unknownVolume;
+
+  /// No description provided for @archivalLogTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'İŞLEM GÜNLÜĞÜ / ARCHIVAL LOG'**
+  String get archivalLogTitle;
+
+  /// No description provided for @scanStartedLog.
+  ///
+  /// In tr, this message translates to:
+  /// **'TARAMA BAŞLATILIYOR...'**
+  String get scanStartedLog;
+
+  /// No description provided for @loadingImageLog.
+  ///
+  /// In tr, this message translates to:
+  /// **'GÖRÜNTÜ YÜKLENİYOR...'**
+  String get loadingImageLog;
+
+  /// No description provided for @runningOcrLog.
+  ///
+  /// In tr, this message translates to:
+  /// **'OCR ÇALIŞTIRILIYOR [{degrees}°]...'**
+  String runningOcrLog(int degrees);
+
+  /// No description provided for @clusteringLog.
+  ///
+  /// In tr, this message translates to:
+  /// **'METİN BLOKLARI KÜMELENİYOR...'**
+  String get clusteringLog;
+
+  /// No description provided for @spinesDetectedLog.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} SIRT ADAYI TESPİT EDİLDİ.'**
+  String spinesDetectedLog(int count);
+
+  /// No description provided for @extractingSpineLog.
+  ///
+  /// In tr, this message translates to:
+  /// **'SIRT AYRIŞTIRILIYOR [{id}]...'**
+  String extractingSpineLog(String id);
+
+  /// No description provided for @matchingServerLog.
+  ///
+  /// In tr, this message translates to:
+  /// **'KATALOG SERVİSİYLE EŞLEŞTİRİLİYOR...'**
+  String get matchingServerLog;
+
+  /// No description provided for @offlineFallbackLog.
+  ///
+  /// In tr, this message translates to:
+  /// **'ÇEVRİMDIŞI MOD: YEREL OCR ÇIKTISI KULLANILIYOR.'**
+  String get offlineFallbackLog;
+
+  /// No description provided for @scanCompleteLog.
+  ///
+  /// In tr, this message translates to:
+  /// **'İŞLEM TAMAMLANDI.'**
+  String get scanCompleteLog;
+
+  /// No description provided for @sourceImageHeader.
+  ///
+  /// In tr, this message translates to:
+  /// **'KAYNAK GÖRSEL - {count} ÖĞE TESPİT EDİLDİ'**
+  String sourceImageHeader(int count);
+
+  /// No description provided for @booksAddedSnackbar.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} kitap koleksiyonunuza eklendi.'**
+  String booksAddedSnackbar(int count);
+
+  /// No description provided for @saveErrorSnackbar.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıt hatası: {error}'**
+  String saveErrorSnackbar(String error);
+
+  /// No description provided for @reviewItemTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eseri İncele'**
+  String get reviewItemTitle;
+
+  /// No description provided for @reviewItemSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu sırt için birden fazla olası baskı bulundu.'**
+  String get reviewItemSubtitle;
+
+  /// No description provided for @unknownSpineTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilinmeyen Sırt'**
+  String get unknownSpineTitle;
+
+  /// No description provided for @unknownSpineSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Katalogda doğrudan eşleşme bulunamadı.'**
+  String get unknownSpineSubtitle;
+
+  /// No description provided for @spineImagePlaceholder.
+  ///
+  /// In tr, this message translates to:
+  /// **'SIRT GÖRSELİ'**
+  String get spineImagePlaceholder;
+
+  /// No description provided for @enhanceWithAi.
+  ///
+  /// In tr, this message translates to:
+  /// **'AI ile Netleştir (Enhance)'**
+  String get enhanceWithAi;
+
+  /// No description provided for @enhanceCreditNotice.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yalnızca bu sırt kırpımı tek seferlik tanıma için sunucuya gönderilir ve saklanmaz.'**
+  String get enhanceCreditNotice;
+
+  /// No description provided for @enhancingSpine.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sırt yapay zeka ile okunuyor...'**
+  String get enhancingSpine;
+
+  /// No description provided for @enhanceFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sırt okunamadı. Manuel arama deneyebilirsiniz.'**
+  String get enhanceFailed;
+
+  /// No description provided for @enhanceUnavailable.
+  ///
+  /// In tr, this message translates to:
+  /// **'Enhance servisi bu sunucuda yapılandırılmamış.'**
+  String get enhanceUnavailable;
+
+  /// No description provided for @noMatchingBooks.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eşleşen kitap bulunamadı.'**
+  String get noMatchingBooks;
+
+  /// No description provided for @manualSearchHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arama sorgusunu değiştirin veya aşağıdaki butondan elle ekleyin.'**
+  String get manualSearchHint;
+
+  /// No description provided for @cameraWebUnsupported.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kamera web ortamında desteklenmemektedir (cihaz gerekir).'**
+  String get cameraWebUnsupported;
+
+  /// No description provided for @noCameraAvailable.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kullanılabilir kamera bulunamadı.'**
+  String get noCameraAvailable;
+
+  /// No description provided for @cameraInitFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kamera başlatılamadı: {error}'**
+  String cameraInitFailed(String error);
+
+  /// No description provided for @photoCaptureFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğraf çekilemedi: {error}'**
+  String photoCaptureFailed(String error);
+
+  /// No description provided for @barcodeReadError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Barkod okuma hatası: {error}'**
+  String barcodeReadError(String error);
+
+  /// No description provided for @bookAddedToLibrary.
+  ///
+  /// In tr, this message translates to:
+  /// **'\"{title}\" kütüphaneye eklendi.'**
+  String bookAddedToLibrary(String title);
+
+  /// No description provided for @cropError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kırpma hatası: {error}'**
+  String cropError(String error);
+
+  /// No description provided for @bookNotFoundTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kitap Bulunamadı'**
+  String get bookNotFoundTitle;
+
+  /// No description provided for @bookNotFoundDesc.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kitap kaydı silinmiş veya bulunamadı.'**
+  String get bookNotFoundDesc;
+
+  /// No description provided for @spinePhotoNotFound.
+  ///
+  /// In tr, this message translates to:
+  /// **'SIRT FOTOĞRAFI BULUNAMADI'**
+  String get spinePhotoNotFound;
+
+  /// No description provided for @editionYear.
+  ///
+  /// In tr, this message translates to:
+  /// **'{year} BASKISI'**
+  String editionYear(int year);
+
+  /// No description provided for @archiveRecord.
+  ///
+  /// In tr, this message translates to:
+  /// **'ARŞİV KAYDI'**
+  String get archiveRecord;
+
+  /// No description provided for @viewDetails.
+  ///
+  /// In tr, this message translates to:
+  /// **'Detayları Görüntüle'**
+  String get viewDetails;
+
+  /// No description provided for @privacyBullets.
+  ///
+  /// In tr, this message translates to:
+  /// **'• Kameralar yalnızca raf analizi anında kullanılır; video kaydı tutulmaz.\n• Ham görüntüler buluta aktarılmaz.\n• Eşleştirme servisi açık kaynaklı ve yerel önceliklidir.'**
+  String get privacyBullets;
+
+  /// No description provided for @onboardingSkip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Atla'**
+  String get onboardingSkip;
+
+  /// No description provided for @onboardingNext.
+  ///
+  /// In tr, this message translates to:
+  /// **'Devam Et'**
+  String get onboardingNext;
+
+  /// No description provided for @onboardingGetStarted.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başla'**
+  String get onboardingGetStarted;
+
+  /// No description provided for @onboardingWelcomeTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kütüphaneniz, dijitalleşti.'**
+  String get onboardingWelcomeTitle;
+
+  /// No description provided for @onboardingWelcomeBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fiziksel raflarınızı tek bir fotoğrafla aranabilir bir arşive dönüştürün.'**
+  String get onboardingWelcomeBody;
+
+  /// No description provided for @onboardingScanTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Her sırtı anında tanıyın.'**
+  String get onboardingScanTitle;
+
+  /// No description provided for @onboardingScanBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Cihaz içi OCR başlıkları doğrudan raf fotoğrafından okur — ham görüntüler telefonunuzdan asla çıkmaz.'**
+  String get onboardingScanBody;
+
+  /// No description provided for @onboardingScanBadge.
+  ///
+  /// In tr, this message translates to:
+  /// **'CİHAZDA OCR · GÖRÜNTÜ YÜKLENMEZ'**
+  String get onboardingScanBadge;
+
+  /// No description provided for @onboardingCollectionTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rafına veya rengine göre düzenleyin.'**
+  String get onboardingCollectionTitle;
+
+  /// No description provided for @onboardingCollectionBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Okuma durumunu, fiziksel raf sırasını ve ödünç verdiğiniz kitapları takip edin; arşivinizi dilediğinizde dışa aktarın.'**
+  String get onboardingCollectionBody;
+
+  /// No description provided for @cloudSyncNotConfigured.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu derlemede bulut sunucusu yapılandırılmamış; verileriniz yalnızca cihazda saklanır.'**
+  String get cloudSyncNotConfigured;
+
+  /// No description provided for @cloudSyncPendingCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} değişiklik senkronizasyon bekliyor'**
+  String cloudSyncPendingCount(int count);
+
+  /// No description provided for @cloudSyncUpToDate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tüm kayıtlar bulutla güncel'**
+  String get cloudSyncUpToDate;
+
+  /// No description provided for @cloudSyncNow.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şimdi Senkronize Et'**
+  String get cloudSyncNow;
+
+  /// No description provided for @cloudSyncInProgress.
+  ///
+  /// In tr, this message translates to:
+  /// **'Senkronize ediliyor...'**
+  String get cloudSyncInProgress;
+
+  /// No description provided for @cloudSyncSuccess.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} kayıt bulutla senkronize edildi.'**
+  String cloudSyncSuccess(int count);
+
+  /// No description provided for @cloudSyncFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Senkronizasyon tamamlanamadı: {error}'**
+  String cloudSyncFailed(String error);
 }
 
 class _AppLocalizationsDelegate

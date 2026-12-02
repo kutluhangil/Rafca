@@ -1,0 +1,11 @@
+# Exclude mobile app, spike assets, and design mockups from server build contexts.
+*
+!services/match/
+!data/publishers.txt
+!deploy/match/init/
+!deploy/site/
+!docs/index.html
+!docs/privacy/index.html
+!docs/media/
+!supabase/migrations/20260827090000_extensions.sql
+!supabase/migrations/20260827090100_books_index.sql

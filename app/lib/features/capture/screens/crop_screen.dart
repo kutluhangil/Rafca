@@ -100,8 +100,13 @@ class _CropScreenState extends ConsumerState<CropScreen> {
       );
     } catch (e) {
       if (mounted) {
+        final l10n = AppLocalizations.of(context);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Kırpma hatası: $e')),
+          SnackBar(
+            content: Text(
+              l10n?.cropError(e.toString()) ?? 'Kırpma hatası: $e',
+            ),
+          ),
         );
       }
     } finally {

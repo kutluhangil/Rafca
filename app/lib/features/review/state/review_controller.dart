@@ -1,5 +1,5 @@
 import 'package:drift/drift.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/database/tables.dart';
@@ -57,8 +57,46 @@ class ReviewStateNotifier extends StateNotifier<ReviewBatch> {
     );
   }
 
+  /// Applies a fresh server match result (e.g. after `/v1/enhance` VLM transcription).
+  void applyMatchResult(
+    String itemId, {
+    required MatchConfidence confidence,
+    required double confidenceScore,
+    ReviewCandidateBook? selectedBook,
+    List<ReviewCandidateBook> alternatives = const [],
+    String? rawText,
+    String? manualTitle,
+    String? manualAuthor,
+  }) {
+    state = state.copyWith(
+      items: [
+        for (final item in state.items)
+          if (item.id == itemId)
+            ReviewItem(
+              id: item.id,
+              cropPath: item.cropPath,
+              spineColor: item.spineColor,
+              rawText: rawText ?? item.rawText,
+              confidence: confidence,
+              confidenceScore: confidenceScore.clamp(0.0, 1.0),
+              selectedBook: selectedBook,
+              alternatives: alternatives,
+              manualTitle: manualTitle,
+              manualAuthor: manualAuthor,
+              isDiscarded: false,
+            )
+          else
+            item,
+      ],
+    );
+  }
+
   /// Persists all active MATCHED books into local Drift SQLite and queues for sync.
   Future<int> saveMatchedToLibrary(AppDatabase db) async {
+    if (state.isExistingPendingReview) {
+      return _saveExistingPendingReview(db);
+    }
+
     final toSave = state.matchedItems;
     if (toSave.isEmpty) return 0;
 
@@ -133,6 +171,61 @@ class ReviewStateNotifier extends StateNotifier<ReviewBatch> {
     });
 
     return toSave.length;
+  }
+
+  Future<int> _saveExistingPendingReview(AppDatabase db) async {
+    final resolved = state.matchedItems;
+    final discarded = state.items.where((i) => i.isDiscarded).toList();
+    if (resolved.isEmpty && discarded.isEmpty) return 0;
+
+    await db.transaction(() async {
+      for (final item in resolved) {
+        int? catalogBookId;
+        if (item.selectedBook != null) {
+          final b = item.selectedBook!;
+          catalogBookId = b.id;
+          await db.into(db.catalogBooks).insert(
+                CatalogBooksCompanion(
+                  id: Value(b.id),
+                  title: Value(b.title),
+                  authors: Value([b.author]),
+                  publisher: Value(b.publisher),
+                  publishYear: Value(b.publishYear),
+                  coverUrl: Value(b.coverUrl),
+                ),
+                mode: InsertMode.insertOrReplace,
+              );
+        }
+
+        await (db.update(db.userBooks)..where((u) => u.id.equals(item.id)))
+            .write(
+          UserBooksCompanion(
+            bookId: Value(catalogBookId),
+            manualTitle: Value(item.manualTitle),
+            manualAuthor: Value(item.manualAuthor),
+            confidence: const Value(MatchConfidence.matched),
+            pendingSync: const Value(true),
+          ),
+        );
+        await db.syncQueueDao.enqueue(
+          entity: SyncEntity.userBook,
+          rowId: item.id,
+          operation: SyncOperation.upsert,
+        );
+      }
+
+      for (final item in discarded) {
+        await (db.delete(db.userBooks)..where((u) => u.id.equals(item.id)))
+            .go();
+        await db.syncQueueDao.enqueue(
+          entity: SyncEntity.userBook,
+          rowId: item.id,
+          operation: SyncOperation.delete,
+        );
+      }
+    });
+
+    return resolved.length;
   }
 }
 

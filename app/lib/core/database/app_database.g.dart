@@ -3315,7 +3315,7 @@ final class $$CatalogBooksTableReferences
   static MultiTypedResultKey<$UserBooksTable, List<UserBook>>
   _userBooksRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.userBooks,
-    aliasName: $_aliasNameGenerator(db.catalogBooks.id, db.userBooks.bookId),
+    aliasName: 'catalog_books__id__user_books__book_id',
   );
 
   $$UserBooksTableProcessedTableManager get userBooksRefs {
@@ -3621,7 +3621,7 @@ class $$CatalogBooksTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$CatalogBooksTable, CatalogBook>(table),
                   $$CatalogBooksTableReferences(db, table, e),
                 ),
               )
@@ -3634,10 +3634,11 @@ class $$CatalogBooksTableTableManager
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (userBooksRefs)
-                    await $_getPrefetchedData<
+                    await $_getPrefetchedDataByColumns<
                       CatalogBook,
                       $CatalogBooksTable,
-                      UserBook
+                      UserBook,
+                      $UserBooksTable
                     >(
                       currentTable: table,
                       referencedTable: $$CatalogBooksTableReferences
@@ -3648,8 +3649,8 @@ class $$CatalogBooksTableTableManager
                             table,
                             p0,
                           ).userBooksRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where((e) => e.bookId == item.id),
+                      currentColumn: 'id',
+                      referencedColumn: 'book_id',
                       typedResults: items,
                     ),
                 ];
@@ -3700,7 +3701,7 @@ final class $$ShelvesTableReferences
   static MultiTypedResultKey<$UserBooksTable, List<UserBook>>
   _userBooksRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.userBooks,
-    aliasName: $_aliasNameGenerator(db.shelves.id, db.userBooks.shelfId),
+    aliasName: 'shelves__id__user_books__shelf_id',
   );
 
   $$UserBooksTableProcessedTableManager get userBooksRefs {
@@ -3924,7 +3925,7 @@ class $$ShelvesTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$ShelvesTable, Shelf>(table),
                   $$ShelvesTableReferences(db, table, e),
                 ),
               )
@@ -3937,14 +3938,19 @@ class $$ShelvesTableTableManager
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (userBooksRefs)
-                    await $_getPrefetchedData<Shelf, $ShelvesTable, UserBook>(
+                    await $_getPrefetchedDataByColumns<
+                      Shelf,
+                      $ShelvesTable,
+                      UserBook,
+                      $UserBooksTable
+                    >(
                       currentTable: table,
                       referencedTable: $$ShelvesTableReferences
                           ._userBooksRefsTable(db),
                       managerFromTypedResult: (p0) =>
                           $$ShelvesTableReferences(db, table, p0).userBooksRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where((e) => e.shelfId == item.id),
+                      currentColumn: 'id',
+                      referencedColumn: 'shelf_id',
                       typedResults: items,
                     ),
                 ];
@@ -4007,9 +4013,7 @@ final class $$UserBooksTableReferences
   $$UserBooksTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
   static $CatalogBooksTable _bookIdTable(_$AppDatabase db) =>
-      db.catalogBooks.createAlias(
-        $_aliasNameGenerator(db.userBooks.bookId, db.catalogBooks.id),
-      );
+      db.catalogBooks.createAlias('user_books__book_id__catalog_books__id');
 
   $$CatalogBooksTableProcessedTableManager? get bookId {
     final $_column = $_itemColumn<int>('book_id');
@@ -4025,8 +4029,8 @@ final class $$UserBooksTableReferences
     );
   }
 
-  static $ShelvesTable _shelfIdTable(_$AppDatabase db) => db.shelves
-      .createAlias($_aliasNameGenerator(db.userBooks.shelfId, db.shelves.id));
+  static $ShelvesTable _shelfIdTable(_$AppDatabase db) =>
+      db.shelves.createAlias('user_books__shelf_id__shelves__id');
 
   $$ShelvesTableProcessedTableManager? get shelfId {
     final $_column = $_itemColumn<String>('shelf_id');
@@ -4045,7 +4049,7 @@ final class $$UserBooksTableReferences
   static MultiTypedResultKey<$BookLoansTable, List<BookLoan>>
   _bookLoansRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.bookLoans,
-    aliasName: $_aliasNameGenerator(db.userBooks.id, db.bookLoans.userBookId),
+    aliasName: 'user_books__id__book_loans__user_book_id',
   );
 
   $$BookLoansTableProcessedTableManager get bookLoansRefs {
@@ -4519,7 +4523,7 @@ class $$UserBooksTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$UserBooksTable, UserBook>(table),
                   $$UserBooksTableReferences(db, table, e),
                 ),
               )
@@ -4577,10 +4581,11 @@ class $$UserBooksTableTableManager
                   getPrefetchedDataCallback: (items) async {
                     return [
                       if (bookLoansRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           UserBook,
                           $UserBooksTable,
-                          BookLoan
+                          BookLoan,
+                          $BookLoansTable
                         >(
                           currentTable: table,
                           referencedTable: $$UserBooksTableReferences
@@ -4591,10 +4596,8 @@ class $$UserBooksTableTableManager
                                 table,
                                 p0,
                               ).bookLoansRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.userBookId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'user_book_id',
                           typedResults: items,
                         ),
                     ];
@@ -4818,7 +4821,16 @@ class $$ScansTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$ScansTable, Scan>(table),
+                  BaseReferences<_$AppDatabase, $ScansTable, Scan>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -5057,7 +5069,16 @@ class $$SyncQueueEntriesTableTableManager
                 lastError: lastError,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$SyncQueueEntriesTable, SyncQueueEntry>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $SyncQueueEntriesTable,
+                    SyncQueueEntry
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -5113,9 +5134,7 @@ final class $$BookLoansTableReferences
   $$BookLoansTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
   static $UserBooksTable _userBookIdTable(_$AppDatabase db) =>
-      db.userBooks.createAlias(
-        $_aliasNameGenerator(db.bookLoans.userBookId, db.userBooks.id),
-      );
+      db.userBooks.createAlias('book_loans__user_book_id__user_books__id');
 
   $$UserBooksTableProcessedTableManager get userBookId {
     final $_column = $_itemColumn<String>('user_book_id')!;
@@ -5420,7 +5439,7 @@ class $$BookLoansTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$BookLoansTable, BookLoan>(table),
                   $$BookLoansTableReferences(db, table, e),
                 ),
               )
@@ -5506,24 +5525,50 @@ class $AppDatabaseManager {
 // RiverpodGenerator
 // **************************************************************************
 
-String _$appDatabaseHash() => r'44154e51c3f3079ee293d8ad0ebd1e17cca871ed';
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, type=warning
+/// The app-wide database handle.
+
+@ProviderFor(appDatabase)
+final appDatabaseProvider = AppDatabaseProvider._();
 
 /// The app-wide database handle.
-///
-/// Copied from [appDatabase].
-@ProviderFor(appDatabase)
-final appDatabaseProvider = Provider<AppDatabase>.internal(
-  appDatabase,
-  name: r'appDatabaseProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$appDatabaseHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
 
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-typedef AppDatabaseRef = ProviderRef<AppDatabase>;
-// ignore_for_file: type=lint
-// ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package
+final class AppDatabaseProvider
+    extends $FunctionalProvider<AppDatabase, AppDatabase, AppDatabase>
+    with $Provider<AppDatabase> {
+  /// The app-wide database handle.
+  AppDatabaseProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'appDatabaseProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$appDatabaseHash();
+
+  @$internal
+  @override
+  $ProviderElement<AppDatabase> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  AppDatabase create(Ref ref) {
+    return appDatabase(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AppDatabase value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AppDatabase>(value),
+    );
+  }
+}
+
+String _$appDatabaseHash() => r'44154e51c3f3079ee293d8ad0ebd1e17cca871ed';

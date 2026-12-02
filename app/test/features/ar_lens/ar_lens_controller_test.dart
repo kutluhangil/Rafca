@@ -24,6 +24,18 @@ class _FakeOcrEngine extends OcrEngine {
   }
 
   @override
+  Future<List<OcrTextElement>> recognizeRawFrame({
+    required Uint8List bytes,
+    required int width,
+    required int height,
+    required int rotationDegrees,
+    required int formatRawValue,
+    required int bytesPerRow,
+  }) async {
+    return mockElements;
+  }
+
+  @override
   void dispose() {}
 }
 
@@ -135,6 +147,42 @@ void main() {
 
       // Timestamp should remain unchanged because frame was dropped
       expect(controller.state.lastProcessedAt, equals(firstProcessed));
+    });
+
+    test('processRawFrame normalizes 90-degree rotated stream coordinates and classifies', () async {
+      await controller.startLens();
+
+      // Sensor buffer is 1000x500; rotated 90 deg portrait coordinate space is 500x1000.
+      fakeOcr.mockElements = [
+        OcrTextElement(
+          text: 'DUNE FRANK HERBERT',
+          corners: [
+            const Point2(50, 200),
+            const Point2(250, 200),
+            const Point2(250, 800),
+            const Point2(50, 800),
+          ],
+          sourceRotation: 90,
+          confidence: 0.92,
+        ),
+      ];
+
+      await controller.processRawFrame(
+        bytes: Uint8List.fromList([1, 2, 3, 4]),
+        imageWidth: 1000,
+        imageHeight: 500,
+        rotationDegrees: 90,
+        formatRawValue: 17,
+        bytesPerRow: 1000,
+      );
+
+      expect(controller.state.items.length, equals(1));
+      final item = controller.state.items.first;
+      expect(item.status, equals(ArBookStatus.ownedRead));
+      expect(item.normalizedRect.left, closeTo(0.1, 0.001));
+      expect(item.normalizedRect.top, closeTo(0.2, 0.001));
+      expect(item.normalizedRect.right, closeTo(0.5, 0.001));
+      expect(item.normalizedRect.bottom, closeTo(0.8, 0.001));
     });
   });
 }

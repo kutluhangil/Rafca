@@ -1,0 +1,64 @@
+name: rafca-match
+
+services:
+  postgres:
+    build:
+      context: ../..
+      dockerfile: deploy/match/Dockerfile.postgres
+    image: rafca-match-postgres:latest
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-rafca}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      POSTGRES_DB: ${POSTGRES_DB:-rafca}
+    volumes:
+      - rafca_pgdata:/var/lib/postgresql/data
+    shm_size: 256m
+    mem_limit: 2g
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-rafca} -d ${POSTGRES_DB:-rafca}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  matchd:
+    build:
+      context: ../..
+      dockerfile: services/match/Dockerfile
+    image: rafca-matchd:latest
+    restart: unless-stopped
+    env_file: .env
+    # Yalnız sunucunun içine açık; dışarıya Cloudflare Tunnel taşır (0.0.0.0'a açılmaz).
+    ports:
+      - "127.0.0.1:8788:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+
+  # Cloudflare Tunnel: rafca-match.kutluhangil.dev -> matchd:8080.
+  # Anahtar tunnel.env'de (git dışında). Sürüm sabit; elle güncellenir.
+  cloudflared:
+    image: cloudflare/cloudflared:2026.11.2
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run --url http://matchd:8080
+    env_file: tunnel.env
+    depends_on:
+      matchd:
+        condition: service_healthy
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 128m
+
+volumes:
+  rafca_pgdata:

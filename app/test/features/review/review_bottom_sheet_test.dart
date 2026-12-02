@@ -143,5 +143,49 @@ void main() {
 
       expect(discardCalled, isTrue);
     });
+
+    testWidgets('shows AI Enhance button and privacy notice on unknown item when onEnhance is provided',
+        (tester) async {
+      var enhanceCalled = false;
+
+      const item = ReviewItem(
+        id: 'c4',
+        cropPath: '/crop.png',
+        spineColor: '#12100E',
+        rawText: '',
+        confidence: MatchConfidence.unknown,
+        confidenceScore: 0.1,
+      );
+
+      await tester.pumpWidget(
+        _wrap(
+          ReviewBottomSheet(
+            item: item,
+            onSelectAlternative: (_) {},
+            onSearchManually: () {},
+            onDiscard: () {},
+            onEnhance: () async {
+              enhanceCalled = true;
+            },
+          ),
+        ),
+      );
+
+      expect(
+        find.widgetWithText(PrimaryButton, 'AI İLE NETLEŞTİR (ENHANCE)'),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('Yalnızca bu sırt kırpımı tek seferlik tanıma için'),
+        findsOneWidget,
+      );
+
+      await tester.tap(
+        find.widgetWithText(PrimaryButton, 'AI İLE NETLEŞTİR (ENHANCE)'),
+      );
+      await tester.pumpAndSettle();
+
+      expect(enhanceCalled, isTrue);
+    });
   });
 }

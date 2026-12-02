@@ -4,8 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/api/match_api_client.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/database/tables.dart';
+import '../../../core/localization/locale_controller.dart';
 import '../../../core/router/app_router.dart';
 import '../../../design/components/confidence_badge.dart';
 import '../../../design/components/primary_button.dart';
@@ -39,6 +41,10 @@ class _ScanResultsScreenState extends ConsumerState<ScanResultsScreen> {
   bool _isSaving = false;
 
   void _openReviewSheet(ReviewItem item) {
+    final canEnhance = item.confidence == MatchConfidence.unknown &&
+        item.cropPath.isNotEmpty &&
+        File(item.cropPath).existsSync();
+
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -59,9 +65,131 @@ class _ScanResultsScreenState extends ConsumerState<ScanResultsScreen> {
                 .read(reviewControllerProvider(widget.initialBatch).notifier)
                 .discardItem(item.id);
           },
+          onEnhance: canEnhance ? () => _enhanceItem(item) : null,
         );
       },
     );
+  }
+
+  static String _mediaTypeForPath(String path) {
+    final lower = path.toLowerCase();
+    if (lower.endsWith('.jpg') || lower.endsWith('.jpeg')) {
+      return 'image/jpeg';
+    }
+    if (lower.endsWith('.webp')) {
+      return 'image/webp';
+    }
+    return 'image/png';
+  }
+
+  Future<void> _enhanceItem(ReviewItem item) async {
+    final l10n = AppLocalizations.of(context);
+    final unknownAuthor = l10n?.unknownAuthor ?? 'Bilinmeyen Yazar';
+    final locale =
+        ref.read(localeControllerProvider) ?? Localizations.maybeLocaleOf(context);
+    final langHint = languageHintForLocale(locale);
+    final api = ref.read(matchApiClientProvider);
+
+    try {
+      final bytes = await File(item.cropPath).readAsBytes();
+      final reading = await api.enhanceSpine(
+        imageBytes: bytes,
+        mediaType: _mediaTypeForPath(item.cropPath),
+      );
+
+      if (reading.isEmpty) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                l10n?.enhanceFailed ??
+                    'Sırt okunamadı. Manuel arama deneyebilirsiniz.',
+              ),
+            ),
+          );
+        }
+        return;
+      }
+
+      // Feed transcription back into tier-1 matcher (SPINE_BLUEPRINT.md §8.5).
+      final results = await api.matchSpines([
+        MatchSpineInput(
+          id: item.id,
+          forward: reading.combinedQuery,
+          reverse: '',
+          languageHint: langHint,
+        ),
+      ]);
+
+      final notifier =
+          ref.read(reviewControllerProvider(widget.initialBatch).notifier);
+
+      if (results.isNotEmpty && results.first.hits.isNotEmpty) {
+        final res = results.first;
+        final candidates = res.hits
+            .map((h) => h.toReviewCandidateBook(unknownAuthor: unknownAuthor))
+            .toList();
+        final top = candidates.first;
+
+        notifier.applyMatchResult(
+          item.id,
+          confidence: res.confidence == MatchConfidence.unknown
+              ? MatchConfidence.review
+              : res.confidence,
+          confidenceScore: top.score,
+          selectedBook:
+              res.confidence == MatchConfidence.matched ? top : null,
+          alternatives: res.confidence == MatchConfidence.matched
+              ? candidates.skip(1).toList()
+              : candidates,
+          rawText: reading.combinedQuery,
+        );
+      } else {
+        notifier.applyMatchResult(
+          item.id,
+          confidence: MatchConfidence.review,
+          confidenceScore: 0.7,
+          rawText: reading.combinedQuery,
+          manualTitle: reading.title.isNotEmpty ? reading.title : null,
+          manualAuthor: reading.author.isNotEmpty ? reading.author : unknownAuthor,
+          alternatives: [
+            ReviewCandidateBook(
+              id: reading.combinedQuery.hashCode.abs(),
+              title: reading.title.isNotEmpty
+                  ? reading.title
+                  : reading.combinedQuery,
+              author: reading.author.isNotEmpty ? reading.author : unknownAuthor,
+              score: 0.7,
+            ),
+          ],
+        );
+      }
+    } on MatchApiException catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              e.isEnhanceUnavailable
+                  ? (l10n?.enhanceUnavailable ??
+                      'Enhance servisi bu sunucuda yapılandırılmamış.')
+                  : (l10n?.enhanceFailed ??
+                      'Sırt okunamadı. Manuel arama deneyebilirsiniz.'),
+            ),
+          ),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              l10n?.enhanceFailed ??
+                  'Sırt okunamadı. Manuel arama deneyebilirsiniz.',
+            ),
+          ),
+        );
+      }
+    }
   }
 
   void _openManualSearch(ReviewItem item) {
@@ -93,9 +221,13 @@ class _ScanResultsScreenState extends ConsumerState<ScanResultsScreen> {
 
       if (!mounted) return;
 
+      final l10n = AppLocalizations.of(context);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('$count kitap koleksiyonunuza eklendi.'),
+          content: Text(
+            l10n?.booksAddedSnackbar(count) ??
+                '$count kitap koleksiyonunuza eklendi.',
+          ),
           backgroundColor: context.spineColors.matched,
         ),
       );
@@ -104,9 +236,12 @@ class _ScanResultsScreenState extends ConsumerState<ScanResultsScreen> {
       context.go(Routes.home);
     } catch (e) {
       if (mounted) {
+        final l10n = AppLocalizations.of(context);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Kayıt hatası: $e'),
+            content: Text(
+              l10n?.saveErrorSnackbar(e.toString()) ?? 'Kayıt hatası: $e',
+            ),
             backgroundColor: context.spineColors.unknown,
           ),
         );
@@ -184,7 +319,8 @@ class _ScanResultsScreenState extends ConsumerState<ScanResultsScreen> {
                               ),
                               const SizedBox(width: SpineSpacing.sm),
                               Text(
-                                'KAYNAK GÖRSEL - ${batch.items.length} ÖĞE TESPİT EDİLDİ',
+                                l10n?.sourceImageHeader(batch.items.length) ??
+                                    'KAYNAK GÖRSEL - ${batch.items.length} ÖĞE TESPİT EDİLDİ',
                                 style: SpineTypography.metadataCaps.copyWith(
                                   color: scheme.onSurfaceVariant,
                                 ),

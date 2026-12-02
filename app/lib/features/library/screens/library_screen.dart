@@ -16,6 +16,8 @@ import '../../../design/tokens/typography.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../analytics/screens/archivist_wrapped_screen.dart';
 import '../../analytics/services/collection_analytics_service.dart';
+import '../../review/models/review_models.dart';
+import '../../review/screens/scan_results_screen.dart';
 import '../../share/models/share_models.dart';
 import '../../share/widgets/share_bottom_sheet.dart';
 import '../data/library_repository.dart';
@@ -70,7 +72,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     );
 
     final pendingCountAsync = ref.watch(pendingReviewCountProvider);
-    final pendingCount = pendingCountAsync.valueOrNull ?? 0;
+    final pendingCount = pendingCountAsync.value ?? 0;
 
     return booksAsync.when(
       loading: () => const SizedBox.shrink(),
@@ -100,19 +102,19 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     final scheme = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context);
 
-    return CustomScrollView(
-      slivers: [
-        SliverFillRemaining(
-          hasScrollBody: false,
+    return LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: constraints.maxHeight),
           child: Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: SpineSpacing.pageMargin,
               vertical: SpineSpacing.xl,
             ),
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Spacer(),
                 // Greeting
                 Text(
                   l10n?.goodEvening ?? 'İyi akşamlar.',
@@ -128,7 +130,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                   ),
                   textAlign: TextAlign.center,
                 ),
-                const SizedBox(height: SpineSpacing.xxl),
+                const SizedBox(height: SpineSpacing.xl),
 
                 // Faint outline ShelfStrip representing empty books
                 Opacity(
@@ -141,7 +143,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(height: SpineSpacing.xxl),
+                const SizedBox(height: SpineSpacing.xl),
 
                 // CTA
                 Text(
@@ -170,12 +172,11 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                   expand: false,
                   onPressed: () => context.push(Routes.capture),
                 ),
-                const Spacer(flex: 2),
               ],
             ),
           ),
         ),
-      ],
+      ),
     );
   }
 
@@ -222,17 +223,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
               padding: const EdgeInsets.only(top: SpineSpacing.md),
               child: PendingReviewsBanner(
                 count: pendingCount,
-                onTap: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        l10n?.pendingReviewBanner(pendingCount) ??
-                            '$pendingCount bekleyen sırt bulunuyor.',
-                      ),
-                      backgroundColor: semantic.review,
-                    ),
-                  );
-                },
+                onTap: () => _openPendingReviews(context),
               ),
             ),
           ),
@@ -450,8 +441,10 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                         footer: [
                           if (book.shelfPosition != null) '#${book.shelfPosition} · ',
                           book.publishYear != null
-                              ? '${book.publishYear} BASKISI'
-                              : (book.publisher ?? 'ARŞİV KAYDI'),
+                              ? (l10n?.editionYear(book.publishYear!) ??
+                                  '${book.publishYear} BASKISI')
+                              : (book.publisher ??
+                                  (l10n?.archiveRecord ?? 'ARŞİV KAYDI')),
                         ].join(),
                         trailingFooter: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -477,7 +470,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                         ),
                         onTap: () => _openBookDetail(context, book.id),
                         onMore: () => _openBookDetail(context, book.id),
-                        moreTooltip: 'Detayları Görüntüle',
+                        moreTooltip: l10n?.viewDetails ?? 'Detayları Görüntüle',
                       );
                     },
                     childCount: books.length,
@@ -510,6 +503,56 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
         ),
       ),
     );
+  }
+
+  Future<void> _openPendingReviews(BuildContext context) async {
+    final pendingBooks =
+        await ref.read(libraryRepositoryProvider).getPendingReviewBooks();
+    if (!context.mounted || pendingBooks.isEmpty) return;
+
+    final batch = ReviewBatch(
+      scanId: 'pending_${DateTime.now().millisecondsSinceEpoch}',
+      sourceImagePath: '',
+      isExistingPendingReview: true,
+      items: [
+        for (final book in pendingBooks)
+          ReviewItem(
+            id: book.id,
+            cropPath: book.capturePath ?? '',
+            spineColor: book.spineColor ?? '#C9963F',
+            rawText: book.title,
+            confidence: book.confidence,
+            confidenceScore:
+                book.confidence == MatchConfidence.review ? 0.65 : 0.20,
+            manualTitle: book.title,
+            manualAuthor: book.author,
+            alternatives: book.catalogBookId != null
+                ? [
+                    ReviewCandidateBook(
+                      id: book.catalogBookId!,
+                      title: book.title,
+                      author: book.author,
+                      publisher: book.publisher,
+                      publishYear: book.publishYear,
+                      coverUrl: book.coverUrl,
+                      score: 0.65,
+                    ),
+                  ]
+                : const [],
+          ),
+      ],
+    );
+
+    final router = GoRouter.maybeOf(context);
+    if (router != null) {
+      await router.push(Routes.reviewResults, extra: batch);
+    } else {
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => ScanResultsScreen(initialBatch: batch),
+        ),
+      );
+    }
   }
 
   void _openBookDetail(BuildContext context, String userBookId) {

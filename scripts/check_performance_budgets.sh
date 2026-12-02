@@ -33,6 +33,23 @@ if [ "$TOTAL_ASSETS_SIZE" -gt 15000 ]; then
   exit 1
 fi
 
+# 4. If release APK(s) were built locally, enforce the 45 MB per-ABI budget (§443)
+APK_BUDGET_BYTES=47185920
+APK_DIR="$REPO_ROOT/app/build/app/outputs/flutter-apk"
+if [ -f "$APK_DIR/app-arm64-v8a-release.apk" ]; then
+  APK_BYTES=$(wc -c < "$APK_DIR/app-arm64-v8a-release.apk" | tr -d ' ')
+  APK_MB=$(LC_ALL=C awk "BEGIN {printf \"%.2f\", $APK_BYTES / 1048576}")
+  echo "    Release arm64-v8a APK size: ${APK_MB} MB (${APK_BYTES} bytes, budget < 45.00 MB)"
+  if [ "$APK_BYTES" -ge "$APK_BUDGET_BYTES" ]; then
+    echo "::error::Release arm64-v8a APK exceeds 45 MB budget (${APK_MB} MB)"
+    exit 1
+  fi
+elif [ -f "$APK_DIR/app-release.apk" ]; then
+  APK_BYTES=$(wc -c < "$APK_DIR/app-release.apk" | tr -d ' ')
+  APK_MB=$(LC_ALL=C awk "BEGIN {printf \"%.2f\", $APK_BYTES / 1048576}")
+  echo "    Release universal APK size: ${APK_MB} MB (${APK_BYTES} bytes)"
+fi
+
 echo "========================================================"
 echo " [SUCCESS] All Performance Budgets verified successfully."
 echo "========================================================"

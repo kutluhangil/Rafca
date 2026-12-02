@@ -261,7 +261,7 @@ final collectionAnalyticsProvider = Provider.autoDispose<CollectionAnalytics>((r
       ),
     ),
   );
-  final books = booksAsync.valueOrNull ?? const [];
+  final books = booksAsync.value ?? const [];
   return service.analyze(books);
 });
 

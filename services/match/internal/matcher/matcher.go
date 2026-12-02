@@ -120,10 +120,9 @@ func (m *Matcher) Match(ctx context.Context, spine Spine) (Result, error) {
 		return result, nil
 	}
 	books, err := m.fallback.Lookup(ctx, query, spine.LanguageHint)
-	if err != nil {
-		return Result{}, fmt.Errorf("matcher: fallback for %q: %w", query, err)
-	}
-	if len(books) == 0 {
+	if err != nil || len(books) == 0 {
+		// Upstream fallback failures (429 quota, timeout, transient 5xx) must
+		// degrade gracefully to UNKNOWN instead of failing the whole shelf batch.
 		return result, nil
 	}
 	for _, book := range books {

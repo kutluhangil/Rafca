@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rafca/core/database/app_database.dart';
 import 'package:rafca/core/database/tables.dart';
 import 'package:rafca/features/library/data/library_repository.dart';
+import 'package:rafca/features/library/models/library_models.dart';
 import 'package:rafca/features/review/models/review_models.dart';
 
 void main() {
@@ -188,6 +189,55 @@ void main() {
       final book = await repo.watchBook('ub_2').first;
       expect(book!.title, 'Güncellenmiş Notlar');
       expect(book.author, 'Yeni Yazar');
+    });
+
+    test('updateBookDetails overrides catalog title and author on catalog-linked books', () async {
+      await seedData();
+
+      await repo.updateBookDetails(
+        'ub_1',
+        title: 'Suç ve Ceza (Özel Baskı)',
+        author: 'F. M. Dostoyevski',
+      );
+
+      final book = await repo.watchBook('ub_1').first;
+      expect(book!.title, 'Suç ve Ceza (Özel Baskı)');
+      expect(book.author, 'F. M. Dostoyevski');
+
+      final all = await repo.watchLibraryBooks().first;
+      final edited = all.firstWhere((b) => b.id == 'ub_1');
+      expect(edited.title, 'Suç ve Ceza (Özel Baskı)');
+      expect(edited.author, 'F. M. Dostoyevski');
+    });
+
+    test('watchLibraryBooks sorts by authorAsc across catalog and manual books', () async {
+      await seedData();
+
+      final byAuthor = await repo
+          .watchLibraryBooks(sortOption: BookSortOption.authorAsc)
+          .first;
+      expect(byAuthor.map((b) => b.author).toList(), [
+        'Fyodor Dostoyevski',
+        'Kutluhan',
+      ]);
+    });
+
+    test('getAllBooks includes active loan information', () async {
+      await seedData();
+      await repo.loanBook(userBookId: 'ub_1', borrowerName: 'Ayşe');
+
+      final all = await repo.getAllBooks();
+      final loaned = all.firstWhere((b) => b.id == 'ub_1');
+      expect(loaned.isOnLoan, isTrue);
+      expect(loaned.activeLoan?.borrowerName, 'Ayşe');
+    });
+
+    test('getPendingReviewBooks returns review and unknown items', () async {
+      await seedData();
+
+      final pending = await repo.getPendingReviewBooks();
+      expect(pending.length, 2);
+      expect(pending.map((b) => b.id), containsAll(['ub_3', 'ub_4']));
     });
 
     test('deleteBook removes book and queues delete sync', () async {

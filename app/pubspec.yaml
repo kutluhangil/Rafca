@@ -19,18 +19,19 @@ dependencies:
     sdk: flutter
 
   # State. Code generated providers, per SPINE_BLUEPRINT.md 3.1.
-  flutter_riverpod: ^2.6.1
-  riverpod_annotation: ^2.6.1
+  flutter_riverpod: ^3.5.0
+  riverpod_annotation: ^4.0.8
 
   # Routing. Deep links and platform transitions.
   go_router: ^14.6.2
 
   # Local-first storage. The library opens with no network.
-  drift: ^2.23.1
-  sqlite3: ^2.4.7
+  drift: ^2.35.0
+  sqlite3: ^3.4.0
   sqlite3_flutter_libs: ^0.5.28
   path_provider: ^2.1.5
   path: ^1.9.1
+  shared_preferences: ^2.5.6
 
   # AdaptiveScaffold builds a CupertinoSliverNavigationBar on Apple platforms,
   # and that bar draws its back chevron from the CupertinoIcons font. Without
@@ -53,19 +54,21 @@ dependencies:
 
   # Crash reporting — Sentry. DSN injected at build time via --dart-define=SENTRY_DSN=...
   # If DSN is absent the SDK is a no-op; local-first offline queue still works.
-  sentry_flutter: ^8.14.2
+  sentry_flutter: ^10.7.0
   http: ^1.6.0
+  # Optional cloud backup — URL & anon key injected at build time via
+  # --dart-define=SUPABASE_URL=... and --dart-define=SUPABASE_ANON_KEY=...
+  supabase_flutter: ^2.18.3
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
 
   flutter_lints: ^5.0.0
-  build_runner: ^2.4.14
-  riverpod_generator: ^2.6.3
-  drift_dev: ^2.23.1
-  custom_lint: ^0.7.0
-  riverpod_lint: ^2.6.3
+  build_runner: ^2.15.1
+  riverpod_generator: ^4.0.10
+  drift_dev: ^2.35.3
+  riverpod_lint: ^3.2.0
   flutter_launcher_icons: ^0.14.3
 
 flutter:

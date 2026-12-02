@@ -66,9 +66,10 @@ The interface borrows the calm of a quiet library at midnight: an obsidian-ink b
 |---|---|
 | **AR lens** | A live camera overlay that keeps an index of your library and marks spines you already own, throttled to one pass every 450 ms with frame skipping so the CPU stays low. |
 | **Review queue** | Every REVIEW and UNKNOWN result waits in one place until you confirm an edition, an author or a manual search. |
+| **Onboarding** | A 3-screen Nocturnal Archivist walkthrough on first launch explaining shelf scanning, on-device privacy, and collection tools. |
 | **Archivist Wrapped** | A year-in-books summary with shareable cards. |
 | **Shelf cards** | Share a shelf as an image. |
-| **Local library** | Drift on SQLite: the collection opens instantly and works without a connection. |
+| **Local library & optional sync** | Drift on SQLite: opens instantly offline, with optional Supabase anonymous cloud backup (`--dart-define=SUPABASE_URL=...`) that never uploads photos. |
 
 <img src="docs/media/divider.svg" width="100%" alt="">
 
@@ -77,8 +78,9 @@ The interface borrows the calm of a quiet library at midnight: an obsidian-ink b
 | Check | What it guards |
 |---|---|
 | **Dart packages** | The pure-Dart spine clustering package and its tests |
-| **Flutter app** | `flutter analyze` and the app's test suite (44 test files) |
-| **Generated sources** | Drift and other generated code must be current before merge |
+| **Go services** | `go vet` and unit tests for `services/match` and `services/index` |
+| **Flutter app** | `flutter analyze` and the app's test suite |
+| **Generated sources** | Drift and Riverpod generated code must be current before merge |
 | **Performance budgets** | Budget evaluation tests, a synthetic pipeline benchmark, and a hard 15 MB cap on bundled fonts and design assets |
 | **Database** | The Supabase schema, row-level security and pgTAP tests live with the code |
 
@@ -104,12 +106,19 @@ make eval        # phase-0 accuracy evaluation
 
 ```
 app/                   Flutter client (iOS + Android): core, design, features
+deploy/match/          Docker Compose, Cloudflare Tunnel, Open Library ingest scripts
+deploy/site/           Static landing & privacy policy site (nginx + Cloudflare Tunnel)
 packages/              spine_clustering, pure Dart
 services/index         Open Library indexer (Go)
 services/match         trigram + full-text matching service (Go)
 supabase/              schema, RLS and pgTAP tests
 spike/                 accuracy set and an Apple Vision CLI probe
 ```
+
+## Durum
+
+- Tanıtım & gizlilik sitesi (`docs/`): `https://rafca.kutluhangil.dev` ve `https://rafca.kutluhangil.dev/privacy/` (`macmini-server` + Cloudflare Tunnel `rafca-site`).
+- Matching servisi (`matchd` + PostgreSQL 17 `pg_trgm`) ev sunucusu `macmini-server`'da Docker + Cloudflare Tunnel ile canlı: `https://rafca-match.kutluhangil.dev/v1/health`.
 
 <div align="center">
 <br>

@@ -27,7 +27,7 @@ class CameraPermissionScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
 
     return AdaptiveScaffold(
-      title: 'Rafça',
+      title: l10n?.appName ?? 'Rafça',
       largeTitle: false,
       leading: onDismiss != null
           ? IconButton(
@@ -104,7 +104,7 @@ class CameraPermissionScreen extends ConsumerWidget {
               if (onDismiss != null) ...[
                 const SizedBox(height: SpineSpacing.md),
                 PrimaryButton(
-                  label: 'Şimdi Değil',
+                  label: l10n?.notNow ?? 'Şimdi Değil',
                   variant: SpineButtonVariant.secondary,
                   onPressed: onDismiss,
                 ),

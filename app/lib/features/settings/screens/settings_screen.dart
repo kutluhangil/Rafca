@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/localization/locale_controller.dart';
+import '../../../core/preferences/app_preferences.dart';
+import '../../../core/sync/cloud_sync_service.dart';
 import '../../../core/theme/theme_mode_controller.dart';
 import '../../../design/components/primary_button.dart';
 import '../../../design/tokens/colors.dart';
@@ -13,8 +15,8 @@ import '../../analytics/services/collection_analytics_service.dart';
 import '../../library/data/library_repository.dart';
 import '../services/export_service.dart';
 
-/// State provider for cloud sync toggle.
-final cloudSyncEnabledProvider = StateProvider<bool>((ref) => false);
+export '../../../core/preferences/app_preferences.dart'
+    show cloudSyncEnabledProvider;
 
 /// Settings screen per SPINE_BLUEPRINT.md Faz 9.
 class SettingsScreen extends ConsumerStatefulWidget {
@@ -31,6 +33,39 @@ class SettingsScreen extends ConsumerStatefulWidget {
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   bool _isExporting = false;
+  bool _isSyncing = false;
+
+  Future<void> _syncNow() async {
+    if (_isSyncing) return;
+    final l10n = AppLocalizations.of(context);
+    setState(() => _isSyncing = true);
+
+    try {
+      final report = await ref.read(cloudSyncServiceProvider).syncPending();
+      if (!mounted) return;
+      if (report.hasErrors) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              l10n?.cloudSyncFailed(report.lastError ?? 'error') ??
+                  'Senkronizasyon tamamlanamadı: ${report.lastError}',
+            ),
+          ),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              l10n?.cloudSyncSuccess(report.synced) ??
+                  '${report.synced} kayıt bulutla senkronize edildi.',
+            ),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isSyncing = false);
+    }
+  }
 
   Future<void> _exportCsv() async {
     if (_isExporting) return;
@@ -124,9 +159,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
               const SizedBox(height: SpineSpacing.md),
               Text(
-                '• Kameralar yalnızca raf analizi anında kullanılır; video kaydı tutulmaz.\n'
-                '• Ham görüntüler buluta aktarılmaz.\n'
-                '• Eşleştirme servisi açık kaynaklı ve yerel önceliklidir.',
+                l10n?.privacyBullets ??
+                    '• Kameralar yalnızca raf analizi anında kullanılır; video kaydı tutulmaz.\n'
+                        '• Ham görüntüler buluta aktarılmaz.\n'
+                        '• Eşleştirme servisi açık kaynaklı ve yerel önceliklidir.',
                 style: SpineTypography.bodyMedium.copyWith(
                   color: Theme.of(ctx).colorScheme.onSurfaceVariant,
                 ),
@@ -152,6 +188,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final themeMode = ref.watch(themeModeControllerProvider);
     final currentLocale = ref.watch(localeControllerProvider);
     final cloudSyncEnabled = ref.watch(cloudSyncEnabledProvider);
+    final syncService = ref.watch(cloudSyncServiceProvider);
+    final syncConfigured = syncService.isConfigured;
+    final pendingSyncCount = ref.watch(pendingSyncCountProvider).value ?? 0;
 
     return Scaffold(
       appBar: AppBar(
@@ -262,22 +301,66 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           _SectionHeader(title: l10n?.syncSection ?? 'Bulut ve Yedekleme'),
           Card(
             margin: const EdgeInsets.only(bottom: SpineSpacing.lg),
-            child: SwitchListTile(
-              title: Text(
-                l10n?.cloudSync ?? 'Bulut Senkronizasyonu',
-                style: SpineTypography.bodyLarge,
-              ),
-              subtitle: Text(
-                l10n?.cloudSyncSubtitle ?? 'Değişiklikleri şifreli Supabase bulutuna yedekle',
-                style: SpineTypography.bodyMedium.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
+            child: Column(
+              children: [
+                SwitchListTile(
+                  title: Text(
+                    l10n?.cloudSync ?? 'Bulut Senkronizasyonu',
+                    style: SpineTypography.bodyLarge,
+                  ),
+                  subtitle: Text(
+                    !syncConfigured
+                        ? (l10n?.cloudSyncNotConfigured ??
+                            'Bu derlemede bulut sunucusu yapılandırılmamış; verileriniz yalnızca cihazda saklanır.')
+                        : (pendingSyncCount > 0
+                            ? (l10n?.cloudSyncPendingCount(pendingSyncCount) ??
+                                '$pendingSyncCount değişiklik senkronizasyon bekliyor')
+                            : (l10n?.cloudSyncSubtitle ??
+                                'Değişiklikleri şifreli Supabase bulutuna yedekle')),
+                    style: SpineTypography.bodyMedium.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  value: syncConfigured && cloudSyncEnabled,
+                  activeThumbColor: semantic.brass,
+                  onChanged: syncConfigured
+                      ? (val) {
+                          ref
+                              .read(cloudSyncEnabledProvider.notifier)
+                              .setEnabled(val);
+                          if (val) {
+                            _syncNow();
+                          }
+                        }
+                      : null,
                 ),
-              ),
-              value: cloudSyncEnabled,
-              activeThumbColor: semantic.brass,
-              onChanged: (val) {
-                ref.read(cloudSyncEnabledProvider.notifier).state = val;
-              },
+                if (syncConfigured && cloudSyncEnabled) ...[
+                  const Divider(height: 1),
+                  ListTile(
+                    leading: Icon(Icons.cloud_sync_outlined, color: semantic.brass),
+                    title: Text(
+                      _isSyncing
+                          ? (l10n?.cloudSyncInProgress ?? 'Senkronize ediliyor...')
+                          : (l10n?.cloudSyncNow ?? 'Şimdi Senkronize Et'),
+                    ),
+                    subtitle: Text(
+                      pendingSyncCount > 0
+                          ? (l10n?.cloudSyncPendingCount(pendingSyncCount) ??
+                              '$pendingSyncCount değişiklik bekliyor')
+                          : (l10n?.cloudSyncUpToDate ??
+                              'Tüm kayıtlar bulutla güncel'),
+                    ),
+                    trailing: _isSyncing
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.chevron_right),
+                    onTap: _isSyncing ? null : _syncNow,
+                  ),
+                ],
+              ],
             ),
           ),
 
@@ -352,7 +435,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 const Divider(height: 1),
                 ListTile(
                   leading: Icon(Icons.auto_stories_outlined, color: semantic.brass),
-                  title: const Text('Rafça'),
+                  title: Text(l10n?.appName ?? 'Rafça'),
                   subtitle: Text(l10n?.nocturnalArchivist ?? 'Nocturnal Archivist Tasarım Sistemi'),
                   trailing: Text(
                     'v1.0.0',

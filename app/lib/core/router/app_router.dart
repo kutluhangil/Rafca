@@ -1,4 +1,3 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -9,9 +8,11 @@ import '../../features/capture/screens/processing_screen.dart';
 import '../../features/home/home_screen.dart';
 import '../../features/library/screens/book_detail_screen.dart';
 import '../../features/library/screens/shelves_screen.dart';
+import '../../features/onboarding/screens/onboarding_screen.dart';
 import '../../features/review/models/review_models.dart';
 import '../../features/review/screens/scan_results_screen.dart';
 import '../../features/settings/screens/settings_screen.dart';
+import '../preferences/app_preferences.dart';
 
 part 'app_router.g.dart';
 
@@ -21,6 +22,7 @@ abstract final class Routes {
   const Routes._();
 
   static const home = '/';
+  static const onboarding = '/onboarding';
 
   /// The Faz 2 design gallery. A developer surface, not a product screen — it
   /// stays reachable so that a component regression is one tap away rather
@@ -47,7 +49,22 @@ abstract final class Routes {
 GoRouter appRouter(Ref ref) {
   return GoRouter(
     initialLocation: Routes.home,
+    redirect: (context, state) {
+      final completed = ref.read(onboardingCompletedProvider);
+      if (!completed && state.matchedLocation == Routes.home) {
+        return Routes.onboarding;
+      }
+      if (completed && state.matchedLocation == Routes.onboarding) {
+        return Routes.home;
+      }
+      return null;
+    },
     routes: [
+      GoRoute(
+        path: Routes.onboarding,
+        name: 'onboarding',
+        builder: (context, state) => const OnboardingScreen(),
+      ),
       GoRoute(
         path: Routes.home,
         name: 'home',

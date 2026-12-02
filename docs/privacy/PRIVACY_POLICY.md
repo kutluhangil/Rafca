@@ -1,6 +1,8 @@
 # Rafça Gizlilik Politikası / Privacy Policy
 
-**Son Güncelleme / Last Updated:** 3 Kasım 2026
+**Son Güncelleme / Last Updated:** 2 Aralık 2026
+
+- **Canlı Gizlilik Sayfası / Live Privacy URL:** `https://rafca.kutluhangil.dev/privacy/`
 
 ---
 
@@ -10,7 +12,7 @@
 Rafça, fiziksel kitaplığınızı fotoğraflayarak dijitalleştirmenizi sağlayan bir arşiv aracıdır.
 Tasarımımızın temeli kullanıcı gizliliğine ve veri egemenliğine dayanır:
 - **Fotoğraflar ve Sırt Kırpımları Cihazınızda Kalır:** Çektiğiniz ham raf fotoğrafları ve ayrıştırılan kitap sırtı kırpımları yalnızca cihazınızın yerel depolama alanında (`ApplicationDocumentsDirectory/spine/captures/`) saklanır.
-- **Görseller Buluta Aktarılmaz:** Kitap görselleri veya kamera akışları hiçbir şekilde uzak sunuculara veya üçüncü taraf yapay zeka sağlayıcılarına yüklenmez.
+- **Görseller Buluta Aktarılmaz (Tek İsteğe Bağlı İstisna):** Ham raf fotoğrafları ve kamera akışları hiçbir zaman sunucuya yüklenmez. Tek istisna, tanınmayan bir kitap kartında kullanıcının açıkça **"AI ile Netleştir (Enhance)"** düğmesine basmasıdır; bu durumda yalnızca o tek sırt kırpımı tek seferlik metin çıkarımı için iletilir ve sunucuda saklanmaz.
 - **Yalnızca Düz Metin İşlenir:** Eşleştirme servisine yalnızca yerel OCR motoru (Google ML Kit) tarafından okunan düz metin (başlık, yazar, yayıncı parçaları) şifreli HTTPS kanalı üzerinden gönderilir.
 - **İzleme ve Reklam Yok:** Rafça'da üçüncü taraf reklam ağı, davranışsal profil çıkarma, veri simsarlığı veya çapraz uygulama takibi (cross-app tracking) bulunmaz.
 
@@ -33,7 +35,7 @@ Tasarımımızın temeli kullanıcı gizliliğine ve veri egemenliğine dayanır
 Rafca is an archival tool designed to digitize physical bookshelves from a single photograph.
 Privacy by design is our foundation:
 - **Photos Stay on Your Device:** Original bookshelf captures and segmented spine crops reside exclusively in your device's local application storage (`ApplicationDocumentsDirectory/spine/captures/`).
-- **No Images in the Cloud:** Raw photographs, crops, or camera streams are never uploaded to remote servers or third-party AI clouds.
+- **No Images in the Cloud (Single Opt-In Exception):** Raw shelf photos and camera streams are never uploaded. The sole exception is when you explicitly tap **"Enhance with AI"** on an unrecognized book card: only that single spine crop is transmitted once for text transcription and is never stored on any server.
 - **Plain Text Processing Only:** Only plain text recognized locally by on-device OCR (book title, author, publisher tokens) is securely transmitted via HTTPS for catalog matching.
 - **No Ads, No Tracking:** Rafca contains no third-party ad networks, no behavioural profiling, and no cross-app tracking.
 
@@ -50,4 +52,4 @@ Privacy by design is our foundation:
 
 ---
 
-**İletişim / Contact:** support@rafca.app — Kutluhan Gül
+**İletişim / Contact:** kutluhangul@windowslive.com — Kutluhan Gül

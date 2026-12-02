@@ -18,6 +18,7 @@ jobs:
   dart:
     name: Dart packages
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
@@ -34,9 +35,29 @@ jobs:
       - run: dart analyze --fatal-infos
       - run: dart test
 
+  go:
+    name: Go services
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [services/match, services/index]
+    defaults:
+      run:
+        working-directory: ${{ matrix.service }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: ${{ matrix.service }}/go.mod
+      - run: go vet ./...
+      - run: go test ./...
+
   app:
     name: Flutter app
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: app
@@ -50,9 +71,9 @@ jobs:
       - run: flutter pub get
       - name: Verify generated sources are current
         run: |
-          dart run build_runner build --delete-conflicting-outputs
+          dart run build_runner build
           git diff --exit-code -- '*.g.dart' \
-            || (echo "::error::Generated sources are stale. Run: cd app && dart run build_runner build --delete-conflicting-outputs" && exit 1)
+            || (echo "::error::Generated sources are stale. Run: cd app && dart run build_runner build" && exit 1)
       - run: flutter analyze --fatal-infos
       - run: flutter test
       - name: Verify performance budgets

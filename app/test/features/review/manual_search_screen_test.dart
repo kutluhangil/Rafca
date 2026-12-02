@@ -5,6 +5,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:rafca/core/api/match_api_client.dart';
 import 'package:rafca/core/database/app_database.dart';
 import 'package:rafca/design/components/primary_button.dart';
 import 'package:rafca/design/theme/spine_theme.dart';
@@ -26,6 +27,7 @@ void main() {
 
     Widget createWidget({
       String initialQuery = '',
+      MatchApiClient? matchApiClient,
       required void Function(ReviewCandidateBook?, String?, String?) onSelected,
     }) {
       final router = GoRouter(
@@ -50,6 +52,8 @@ void main() {
       return ProviderScope(
         overrides: [
           appDatabaseProvider.overrideWithValue(db),
+          if (matchApiClient != null)
+            matchApiClientProvider.overrideWithValue(matchApiClient),
         ],
         child: MaterialApp.router(
           routerConfig: router,
@@ -152,5 +156,53 @@ void main() {
       expect(customTitle, equals('Özel Kitap'));
       expect(customAuthor, equals('Bilinmeyen Yazar'));
     });
+
+    testWidgets('queries remote MatchApiClient for non-ISBN text searches', (tester) async {
+      final fakeClient = _FakeSearchMatchApiClient([
+        const ReviewCandidateBook(
+          id: 888,
+          title: 'Saatleri Ayarlama Enstitüsü',
+          author: 'Ahmet Hamdi Tanpınar',
+          publisher: 'Dergâh',
+          publishYear: 1961,
+          score: 0.93,
+        ),
+      ]);
+
+      ReviewCandidateBook? selectedBook;
+      await tester.pumpWidget(
+        createWidget(
+          matchApiClient: fakeClient,
+          onSelected: (book, _, __) => selectedBook = book,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextField), 'Saatleri Ayarlama');
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Saatleri Ayarlama Enstitüsü'), findsOneWidget);
+      await tester.tap(find.text('Saatleri Ayarlama Enstitüsü'));
+      await tester.pumpAndSettle();
+
+      expect(selectedBook?.id, 888);
+    });
   });
+}
+
+class _FakeSearchMatchApiClient extends MatchApiClient {
+  _FakeSearchMatchApiClient(this._books);
+
+  final List<ReviewCandidateBook> _books;
+
+  @override
+  Future<List<ReviewCandidateBook>> searchCatalog(
+    String query, {
+    String languageHint = 'tur',
+    String unknownAuthor = '',
+    Duration timeout = const Duration(seconds: 10),
+  }) async {
+    return _books;
+  }
 }

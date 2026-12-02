@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -59,11 +60,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             icon: const Icon(Icons.settings_outlined),
             tooltip: l10n?.settings ?? 'Settings',
           ),
-          IconButton(
-            onPressed: () => context.push(Routes.gallery),
-            icon: const Icon(Icons.palette_outlined),
-            tooltip: l10n?.designGallery ?? 'Design Gallery',
-          ),
+          if (kDebugMode)
+            IconButton(
+              onPressed: () => context.push(Routes.gallery),
+              icon: const Icon(Icons.palette_outlined),
+              tooltip: l10n?.designGallery ?? 'Design Gallery',
+            ),
         ],
       ),
       body: IndexedStack(

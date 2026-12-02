@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rafca/core/database/app_database.dart';
 import 'package:rafca/core/database/tables.dart';
 import 'package:rafca/core/localization/locale_controller.dart';
+import 'package:rafca/core/sync/cloud_sync_service.dart';
 import 'package:rafca/core/theme/theme_mode_controller.dart';
 import 'package:rafca/design/components/primary_button.dart';
 import 'package:rafca/design/theme/spine_theme.dart';
@@ -27,6 +28,25 @@ class _FakeExportService extends ExportService {
     lastExportedContent = content;
     lastFilename = filename;
   }
+}
+
+class _FakeSyncGateway implements RemoteSyncGateway {
+  int upsertCount = 0;
+
+  @override
+  bool get isConfigured => true;
+
+  @override
+  Future<String> ensureAuthenticatedUserId() async =>
+      '11111111-1111-1111-1111-111111111111';
+
+  @override
+  Future<void> upsertRow(String table, Map<String, dynamic> row) async {
+    upsertCount++;
+  }
+
+  @override
+  Future<void> deleteRow(String table, String id, String userId) async {}
 }
 
 void main() {
@@ -161,7 +181,7 @@ void main() {
       await tester.pumpAndSettle();
     });
 
-    testWidgets('toggles cloud sync switch', (tester) async {
+    testWidgets('disables cloud sync toggle honestly when Supabase is unconfigured', (tester) async {
       tester.view.physicalSize = const Size(800, 1600);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(() => tester.view.resetPhysicalSize());
@@ -184,11 +204,64 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      final toggle = tester.widget<Switch>(find.byType(Switch));
+      expect(toggle.onChanged, isNull);
+      expect(
+        find.textContaining('verileriniz yalnızca cihazda saklanır'),
+        findsOneWidget,
+      );
+
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('toggles cloud sync switch and syncs queue when Supabase is configured', (tester) async {
+      tester.view.physicalSize = const Size(800, 1600);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() => tester.view.resetPhysicalSize());
+      final fakeGateway = _FakeSyncGateway();
+      final container = ProviderContainer(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          remoteSyncGatewayProvider.overrideWithValue(fakeGateway),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await db.into(db.shelves).insert(
+            ShelvesCompanion.insert(
+              id: 'shelf_sync_1',
+              name: 'Kütüphane',
+              createdAt: DateTime.now(),
+            ),
+          );
+      await db.syncQueueDao.enqueue(
+        entity: SyncEntity.shelf,
+        rowId: 'shelf_sync_1',
+        operation: SyncOperation.upsert,
+      );
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            theme: SpineTheme.dark,
+            locale: const Locale('tr'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: SettingsScreen(exportService: fakeExportService),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
       expect(container.read(cloudSyncEnabledProvider), isFalse);
 
       await tester.tap(find.byType(Switch));
       await tester.pumpAndSettle();
       expect(container.read(cloudSyncEnabledProvider), isTrue);
+      expect(fakeGateway.upsertCount, 1);
+      expect(find.text('Şimdi Senkronize Et'), findsOneWidget);
 
       await tester.pumpWidget(const SizedBox());
       await tester.pumpAndSettle();

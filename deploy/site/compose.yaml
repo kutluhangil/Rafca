@@ -1,0 +1,36 @@
+name: rafca-site
+
+services:
+  site:
+    build:
+      context: ../..
+      dockerfile: deploy/site/Dockerfile
+    image: rafca-site:latest
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /var/cache/nginx
+      - /var/run
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 64m
+
+  # Cloudflare Tunnel: rafca.kutluhangil.dev -> site:8080.
+  # Anahtar tunnel.env'de (git dışında). Sürüm sabit; elle güncellenir.
+  cloudflared:
+    image: cloudflare/cloudflared:2026.11.2
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run --url http://site:8080
+    env_file: tunnel.env
+    depends_on:
+      site:
+        condition: service_healthy
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 128m

@@ -11,4 +11,25 @@ mixin _$SyncQueueDaoMixin on DatabaseAccessor<AppDatabase> {
   $SyncQueueEntriesTable get syncQueueEntries =>
       attachedDatabase.syncQueueEntries;
   $BookLoansTable get bookLoans => attachedDatabase.bookLoans;
+  SyncQueueDaoManager get managers => SyncQueueDaoManager(this);
+}
+
+class SyncQueueDaoManager {
+  final _$SyncQueueDaoMixin _db;
+  SyncQueueDaoManager(this._db);
+  $$ShelvesTableTableManager get shelves =>
+      $$ShelvesTableTableManager(_db.attachedDatabase, _db.shelves);
+  $$CatalogBooksTableTableManager get catalogBooks =>
+      $$CatalogBooksTableTableManager(_db.attachedDatabase, _db.catalogBooks);
+  $$UserBooksTableTableManager get userBooks =>
+      $$UserBooksTableTableManager(_db.attachedDatabase, _db.userBooks);
+  $$ScansTableTableManager get scans =>
+      $$ScansTableTableManager(_db.attachedDatabase, _db.scans);
+  $$SyncQueueEntriesTableTableManager get syncQueueEntries =>
+      $$SyncQueueEntriesTableTableManager(
+        _db.attachedDatabase,
+        _db.syncQueueEntries,
+      );
+  $$BookLoansTableTableManager get bookLoans =>
+      $$BookLoansTableTableManager(_db.attachedDatabase, _db.bookLoans);
 }

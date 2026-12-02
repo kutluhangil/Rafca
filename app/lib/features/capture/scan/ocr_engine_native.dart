@@ -1,4 +1,7 @@
 import 'dart:io';
+import 'dart:typed_data';
+import 'dart:ui' show Size;
+
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 import 'package:image/image.dart' as img;
 import 'package:path/path.dart' as p;
@@ -53,41 +56,13 @@ class OcrEngine {
     try {
       final inputImage = InputImage.fromFilePath(targetPath);
       final recognizedText = await _recognizer.processImage(inputImage);
-
-      final elements = <OcrTextElement>[];
-
-      for (final block in recognizedText.blocks) {
-        for (final line in block.lines) {
-          final lineCorners = line.cornerPoints;
-          if (lineCorners.length != 4) continue;
-
-          // Map rotated points back to unrotated original image space
-          final unrotatedCorners = <Point2>[];
-          for (final pt in lineCorners) {
-            final mapped = unrotatePoint(
-              Point2(pt.x.toDouble(), pt.y.toDouble()),
-              rotationDegrees,
-              origW,
-              origH,
-            );
-            unrotatedCorners.add(mapped);
-          }
-
-          final text = line.text.trim();
-          if (text.isNotEmpty) {
-            elements.add(
-              OcrTextElement(
-                text: text,
-                corners: unrotatedCorners,
-                sourceRotation: rotationDegrees,
-                confidence: line.confidence,
-              ),
-            );
-          }
-        }
-      }
-
-      return elements;
+      return _extractElements(
+        recognizedText,
+        rotationDegrees: rotationDegrees,
+        origWidth: origW,
+        origHeight: origH,
+        unrotate: true,
+      );
     } finally {
       if (tempFile != null && tempFile.existsSync()) {
         try {
@@ -95,6 +70,81 @@ class OcrEngine {
         } catch (_) {}
       }
     }
+  }
+
+  /// Runs lightweight live OCR directly on a raw camera stream frame (NV21 / BGRA8888).
+  Future<List<OcrTextElement>> recognizeRawFrame({
+    required Uint8List bytes,
+    required int width,
+    required int height,
+    required int rotationDegrees,
+    required int formatRawValue,
+    required int bytesPerRow,
+  }) async {
+    final rotation = InputImageRotationValue.fromRawValue(rotationDegrees) ??
+        InputImageRotation.rotation0deg;
+    final format = InputImageFormatValue.fromRawValue(formatRawValue) ??
+        InputImageFormat.nv21;
+
+    final inputImage = InputImage.fromBytes(
+      bytes: bytes,
+      metadata: InputImageMetadata(
+        size: Size(width.toDouble(), height.toDouble()),
+        rotation: rotation,
+        format: format,
+        bytesPerRow: bytesPerRow,
+      ),
+    );
+
+    final recognizedText = await _recognizer.processImage(inputImage);
+    return _extractElements(
+      recognizedText,
+      rotationDegrees: rotationDegrees,
+      origWidth: width,
+      origHeight: height,
+      unrotate: false,
+    );
+  }
+
+  List<OcrTextElement> _extractElements(
+    RecognizedText recognizedText, {
+    required int rotationDegrees,
+    required int origWidth,
+    required int origHeight,
+    required bool unrotate,
+  }) {
+    final elements = <OcrTextElement>[];
+
+    for (final block in recognizedText.blocks) {
+      for (final line in block.lines) {
+        final lineCorners = line.cornerPoints;
+        if (lineCorners.length != 4) continue;
+
+        final corners = <Point2>[];
+        for (final pt in lineCorners) {
+          final point = Point2(pt.x.toDouble(), pt.y.toDouble());
+          corners.add(
+            unrotate
+                ? unrotatePoint(point, rotationDegrees, origWidth, origHeight)
+                : point,
+          );
+        }
+
+        final text = line.text.trim();
+        if (text.isNotEmpty) {
+          elements.add(
+            OcrTextElement(
+              text: text,
+              corners: corners,
+              sourceRotation: rotationDegrees,
+              confidence: line.confidence,
+            ),
+          );
+        }
+      }
+    }
+
+    return elements;
   }
 
   void dispose() {

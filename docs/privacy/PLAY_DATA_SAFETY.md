@@ -66,4 +66,4 @@
 ---
 
 ## 3. Privacy Policy URL
-`https://rafca.app/privacy` (corresponds to `/docs/privacy/PRIVACY_POLICY.md`).
+`https://rafca.kutluhangil.dev/privacy/` (corresponds to `/docs/privacy/PRIVACY_POLICY.md`).

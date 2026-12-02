@@ -592,4 +592,223 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get arBookAddedToWishlist => 'kitap okuma listenize eklendi';
+
+  @override
+  String get notNow => 'Şimdi Değil';
+
+  @override
+  String get unknownAuthor => 'Bilinmeyen Yazar';
+
+  @override
+  String get unknownVolume => 'Bilinmeyen Eser';
+
+  @override
+  String get archivalLogTitle => 'İŞLEM GÜNLÜĞÜ / ARCHIVAL LOG';
+
+  @override
+  String get scanStartedLog => 'TARAMA BAŞLATILIYOR...';
+
+  @override
+  String get loadingImageLog => 'GÖRÜNTÜ YÜKLENİYOR...';
+
+  @override
+  String runningOcrLog(int degrees) {
+    return 'OCR ÇALIŞTIRILIYOR [$degrees°]...';
+  }
+
+  @override
+  String get clusteringLog => 'METİN BLOKLARI KÜMELENİYOR...';
+
+  @override
+  String spinesDetectedLog(int count) {
+    return '$count SIRT ADAYI TESPİT EDİLDİ.';
+  }
+
+  @override
+  String extractingSpineLog(String id) {
+    return 'SIRT AYRIŞTIRILIYOR [$id]...';
+  }
+
+  @override
+  String get matchingServerLog => 'KATALOG SERVİSİYLE EŞLEŞTİRİLİYOR...';
+
+  @override
+  String get offlineFallbackLog =>
+      'ÇEVRİMDIŞI MOD: YEREL OCR ÇIKTISI KULLANILIYOR.';
+
+  @override
+  String get scanCompleteLog => 'İŞLEM TAMAMLANDI.';
+
+  @override
+  String sourceImageHeader(int count) {
+    return 'KAYNAK GÖRSEL - $count ÖĞE TESPİT EDİLDİ';
+  }
+
+  @override
+  String booksAddedSnackbar(int count) {
+    return '$count kitap koleksiyonunuza eklendi.';
+  }
+
+  @override
+  String saveErrorSnackbar(String error) {
+    return 'Kayıt hatası: $error';
+  }
+
+  @override
+  String get reviewItemTitle => 'Eseri İncele';
+
+  @override
+  String get reviewItemSubtitle =>
+      'Bu sırt için birden fazla olası baskı bulundu.';
+
+  @override
+  String get unknownSpineTitle => 'Bilinmeyen Sırt';
+
+  @override
+  String get unknownSpineSubtitle => 'Katalogda doğrudan eşleşme bulunamadı.';
+
+  @override
+  String get spineImagePlaceholder => 'SIRT GÖRSELİ';
+
+  @override
+  String get enhanceWithAi => 'AI ile Netleştir (Enhance)';
+
+  @override
+  String get enhanceCreditNotice =>
+      'Yalnızca bu sırt kırpımı tek seferlik tanıma için sunucuya gönderilir ve saklanmaz.';
+
+  @override
+  String get enhancingSpine => 'Sırt yapay zeka ile okunuyor...';
+
+  @override
+  String get enhanceFailed => 'Sırt okunamadı. Manuel arama deneyebilirsiniz.';
+
+  @override
+  String get enhanceUnavailable =>
+      'Enhance servisi bu sunucuda yapılandırılmamış.';
+
+  @override
+  String get noMatchingBooks => 'Eşleşen kitap bulunamadı.';
+
+  @override
+  String get manualSearchHint =>
+      'Arama sorgusunu değiştirin veya aşağıdaki butondan elle ekleyin.';
+
+  @override
+  String get cameraWebUnsupported =>
+      'Kamera web ortamında desteklenmemektedir (cihaz gerekir).';
+
+  @override
+  String get noCameraAvailable => 'Kullanılabilir kamera bulunamadı.';
+
+  @override
+  String cameraInitFailed(String error) {
+    return 'Kamera başlatılamadı: $error';
+  }
+
+  @override
+  String photoCaptureFailed(String error) {
+    return 'Fotoğraf çekilemedi: $error';
+  }
+
+  @override
+  String barcodeReadError(String error) {
+    return 'Barkod okuma hatası: $error';
+  }
+
+  @override
+  String bookAddedToLibrary(String title) {
+    return '\"$title\" kütüphaneye eklendi.';
+  }
+
+  @override
+  String cropError(String error) {
+    return 'Kırpma hatası: $error';
+  }
+
+  @override
+  String get bookNotFoundTitle => 'Kitap Bulunamadı';
+
+  @override
+  String get bookNotFoundDesc => 'Kitap kaydı silinmiş veya bulunamadı.';
+
+  @override
+  String get spinePhotoNotFound => 'SIRT FOTOĞRAFI BULUNAMADI';
+
+  @override
+  String editionYear(int year) {
+    return '$year BASKISI';
+  }
+
+  @override
+  String get archiveRecord => 'ARŞİV KAYDI';
+
+  @override
+  String get viewDetails => 'Detayları Görüntüle';
+
+  @override
+  String get privacyBullets =>
+      '• Kameralar yalnızca raf analizi anında kullanılır; video kaydı tutulmaz.\n• Ham görüntüler buluta aktarılmaz.\n• Eşleştirme servisi açık kaynaklı ve yerel önceliklidir.';
+
+  @override
+  String get onboardingSkip => 'Atla';
+
+  @override
+  String get onboardingNext => 'Devam Et';
+
+  @override
+  String get onboardingGetStarted => 'Başla';
+
+  @override
+  String get onboardingWelcomeTitle => 'Kütüphaneniz, dijitalleşti.';
+
+  @override
+  String get onboardingWelcomeBody =>
+      'Fiziksel raflarınızı tek bir fotoğrafla aranabilir bir arşive dönüştürün.';
+
+  @override
+  String get onboardingScanTitle => 'Her sırtı anında tanıyın.';
+
+  @override
+  String get onboardingScanBody =>
+      'Cihaz içi OCR başlıkları doğrudan raf fotoğrafından okur — ham görüntüler telefonunuzdan asla çıkmaz.';
+
+  @override
+  String get onboardingScanBadge => 'CİHAZDA OCR · GÖRÜNTÜ YÜKLENMEZ';
+
+  @override
+  String get onboardingCollectionTitle =>
+      'Rafına veya rengine göre düzenleyin.';
+
+  @override
+  String get onboardingCollectionBody =>
+      'Okuma durumunu, fiziksel raf sırasını ve ödünç verdiğiniz kitapları takip edin; arşivinizi dilediğinizde dışa aktarın.';
+
+  @override
+  String get cloudSyncNotConfigured =>
+      'Bu derlemede bulut sunucusu yapılandırılmamış; verileriniz yalnızca cihazda saklanır.';
+
+  @override
+  String cloudSyncPendingCount(int count) {
+    return '$count değişiklik senkronizasyon bekliyor';
+  }
+
+  @override
+  String get cloudSyncUpToDate => 'Tüm kayıtlar bulutla güncel';
+
+  @override
+  String get cloudSyncNow => 'Şimdi Senkronize Et';
+
+  @override
+  String get cloudSyncInProgress => 'Senkronize ediliyor...';
+
+  @override
+  String cloudSyncSuccess(int count) {
+    return '$count kayıt bulutla senkronize edildi.';
+  }
+
+  @override
+  String cloudSyncFailed(String error) {
+    return 'Senkronizasyon tamamlanamadı: $error';
+  }
 }

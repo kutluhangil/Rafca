@@ -3,70 +3,46 @@
 **Uygulama Adı:** Rafça (İngilizce: Rafca — Bookshelf Scanner)
 **Paket Tanımlayıcı (Package ID / Bundle ID):** `com.kutluhangil.rafca`
 **Sürüm:** 1.0.0 (Build 1)
-**Tarih:** 3 Kasım 2026
+**Güncelleme:** 2 Aralık 2026
 **Kaynak Plan:** `SPINE_BLUEPRINT.md` §448
 
 ---
 
-## 1. Apple App Store İnceleme Kontrol Listesi (App Store Review Guidelines)
+## 1. Otomatik & Teknik Hazırlık (Doğrulandı)
 
-### A. Kılavuz 2 — Performans ve Kararlılık (Guideline 2.1 & 2.3)
-- [x] **Çökme ve Hata Kontrolü:** Uygulama açılışta veya ana akışlarda çökme/hata vermiyor; çevrimdışı hata kuyruğu (`OfflineErrorQueue`) devrede.
-- [x] **Tam İşlevsellik:** Uygulama "yapım aşamasında" veya "yakında gelecek" boş butonlar içermiyor.
-- [x] **Giriş / Hesap Zorunluluğu Yok:** Giriş yapma zorunluluğu olmadan misafir/yerel kütüphane oluşturulabiliyor. Demo hesap gereksinimi yok.
-- [x] **Metaveri Doğruluğu:** Başlık, açıklamalar ve ekran görüntüleri gerçek uygulama işlevselliğini yansıtıyor (`/docs/store/STORE_LISTINGS_TR.md` ve `_EN.md`).
-- [x] **Ekran Görüntüleri:** 6.7" ve 6.5" iPhone boyutları spesifikasyona tam uyumlu (`/docs/store/SCREENSHOTS_SPEC.md`).
-- [x] **Cold Start Süresi:** Soğuk başlatma süresi < 2.0s performans bütçesinde.
-
-### B. Kılavuz 4 — Tasarım ve Arayüz (Guideline 4.0 & 4.7)
-- [x] **Human Interface Guidelines (HIG):** iOS platformunda Cupertino konvansiyonları (`AdaptiveScaffold`, `AdaptiveSheet`, safe area) korunuyor.
-- [x] **Karanlık ve Aydınlık Mod:** Koyu Gece (Dark) ve Gündüz (Light) temaları sistem görünümüne göre veya ayarlardan sorunsuz değişiyor.
-- [x] **Tipografi Bütünlüğü:** `Literata`, `Inter` ve `IBM Plex Mono` yerel font dosyaları paket içinde; ağ gereksinimi yok.
-
-### C. Kılavuz 5 — Yasal Uyumluluk ve Gizlilik (Guideline 5.1)
-- [x] **Gizlilik Politikası:** Şeffaf, yerel öncelikli gizlilik politikası URL'i hazır (`/docs/privacy/PRIVACY_POLICY.md`).
-- [x] **App Store Nutrition Label:** "Data Used to Track You = None", "Data Linked to You = None", "Diagnostics = Not Linked" beyanları hazır (`/docs/privacy/APP_STORE_NUTRITION_LABEL.md`).
-- [x] **Kamera İzni Açıklaması (`NSCameraUsageDescription`):** Kullanıcıya kameranın yalnızca kitap sırtı tarama amacıyla kullanıldığı ve görsellerin sunucuya yüklenmediği açıkça belirtildi.
-- [x] **Fotoğraf Kitaplığı İzni (`NSPhotoLibraryUsageDescription`):** Paylaşım kartı kaydetme gerekçesi belirtildi.
-- [x] **Kullanıcı Verisini Silme:** Ayarlar ekranında kütüphaneyi tek dokunuşla sıfırlama (`clearAllData`) mevcut.
-- [x] **İhracat Uyumluluğu:** Standart HTTPS şifrelemesi muafiyeti (`ITSAppUsesNonExemptEncryption = NO`).
-
----
-
-## 2. Google Play Store İnceleme Kontrol Listesi (Google Play Developer Policies)
-
-### A. Veri Güvenliği ve Gizlilik (Play Data Safety)
-- [x] **Data Safety Formu:** Form alanları birebir eşleştirildi (`/docs/privacy/PLAY_DATA_SAFETY.md`).
-- [x] **Fotoğraf/Video Paylaşımı Yok:** Ham raf fotoğraflarının veya sırt kırpımlarının cihaz dışına çıkmadığı beyan edildi.
-- [x] **Üçüncü Tarafla Veri Paylaşımı Yok:** Reklam veya veri simsarlığı SDK'sı bulunmadığı doğrulandı.
-- [x] **Veri Silme Mekanizması:** Ayarlar ekranından tüm verilerin tek tıkla silinebilmesi belgelendi.
-- [x] **Aktarım Şifrelemesi:** Tüm sunucu trafiği TLS 1.3 / HTTPS ile şifreli.
-
-### B. Kapalı Test Şartı (14 Gün / 12+ Kullanıcı)
-- [x] **Test Takvimi:** 14 günlük test planı ve faz senaryoları hazırlandı (`/docs/store/PLAY_CLOSED_TEST_PLAN.md`).
-- [x] **Test Kullanıcı Listesi:** 14 aktif cihaz ve kullanıcı tanımlandı.
-- [x] **Geri Bildirim Kanalı:** Google Play kapalı test geri bildirim mekanizması ve destek e-postası hazır.
-
-### C. Teknik ve Uygulama Kalitesi (Core App Quality)
-- [x] **Hedef SDK (Target API Level):** Android 14 (API 34) hedefliyor; minimum SDK Android 7.0 (API 24).
-- [x] **Paket Boyutu (App Bundle / APK):** Boyut bütçesi < 45 MB altında.
-- [x] **Bellek Kullanımı:** Tepe RAM tüketimi < 250 MB bütçesi altında.
-- [x] **Arka Plan ve Pil:** Arka planda gereksiz kamera veya işlemci uyandırması yapılmıyor.
-- [x] **Adaptive Launcher Icon:** `ic_launcher` vektörel foreground ve background hazır (`assets/icons/app_icon_*.svg`).
-- [x] **Özellik Grafiği (Feature Graphic):** 1024x500 şablonu ve tasarım parametreleri tanımlandı.
-
----
-
-## 3. Kod Tabanı ve CI/CD Doğrulama Kontrol Listesi
-
+### A. Kod Tabanı, Testler ve CI/CD
 - [x] **Statik Kod Analizi:** `flutter analyze --fatal-infos` → 0 uyarı, 0 hata.
-- [x] **Dart Paketleri Testleri:** `packages/spine_clustering` ve `spike` → 100% yeşil.
-- [x] **Flutter Uygulama Testleri:** 118 birim ve widget testinin tamamı yeşil (`flutter test`).
-- [x] **Regresyon Kapısı:** 20 fotoğraflık sentetik veri seti ve matcher testi (`spike/test/matcher_test.dart`) %100 başarılı.
-- [x] **Performans Bütçeleri Scripti:** `scripts/check_performance_budgets.sh` CI'a entegre edildi ve başarıyla geçti.
+- [x] **Dart Paketleri Testleri:** `packages/spine_clustering` (25/25) ve `spike` (28/28) yeşil.
+- [x] **Go Servis Testleri:** `services/match` (25/25) ve `services/index` (11/11) `go vet` + `go test` yeşil.
+- [x] **Flutter Uygulama Testleri:** 192 birim ve widget testinin tamamı yeşil (`flutter test`).
+- [x] **Üretilen Dosyalar (Codegen):** Drift (`app_database.g.dart`, `sync_queue_dao.g.dart`) ve Riverpod (`*.g.dart`) güncel (`dart run build_runner build`).
+- [x] **Performans Bütçeleri Scripti:** `scripts/check_performance_budgets.sh` CI'a entegre ve geçiyor (bundled asset: 2.2 MB / 15 MB bütçe; `app-arm64-v8a-release.apk`: **44.52 MB** < 45 MB bütçe).
 - [x] **Sıfır Sabit Kodlanmış Kullanıcı Metni:** TR (`app_tr.arb`) ve EN (`app_en.arb`) üzerinden tüm metinler `AppLocalizations` altında.
 
+### B. Uygulama İşlevselliği & Mağaza Kılavuzları
+- [x] **İlk Açılış Akışı (Onboarding):** 3 ekranlı Nocturnal Archivist tanıtım akışı (`OnboardingScreen`) ve `SharedPreferences` kalıcılığı.
+- [x] **Giriş Zorunluluğu Yok (Guideline 2.1 / 5.1.1):** Uygulama hesap açmadan tam işlevsel yerel kütüphane olarak çalışıyor.
+- [x] **Sahte / Boş Buton Yok (Guideline 2.1):** `Design Gallery` yalnız `kDebugMode`'da görünür; `SUPABASE_URL` / `SUPABASE_ANON_KEY` verilmemiş derlemelerde Bulut Senkronizasyonu anahtarı dürüstçe devre dışı bırakılır ve yerel-öncelikli bilgi gösterilir.
+- [x] **Tema & HIG Uyumu:** Koyu Gece (Dark) / Gündüz (Light) / Sistem temaları ve dil seçimi `SharedPreferences` ile kalıcı; iOS Cupertino (`AdaptiveScaffold`, `AdaptiveSheet`) uyumlu; yerel `Literata`, `Inter`, `IBM Plex Mono` fontları paket içinde.
+- [x] **Kullanıcı Verisini Silme:** Ayarlar → Kütüphaneyi Sıfırla (`clearAllData`) + CSV/JSON dışa aktarma.
+- [x] **Manifest & İzin Açıklamaları:** Android `INTERNET` + `CAMERA` izinleri ve `Rafça` etiketi; iOS `NSCameraUsageDescription`, `NSPhotoLibraryUsageDescription`, `NSPhotoLibraryAddUsageDescription`, `ITSAppUsesNonExemptEncryption = false`, deployment target `15.5`.
+- [x] **Android Release Build & ProGuard/R8:** `app/android/app/build.gradle.kts` `key.properties` imza desteği ve `proguard-rules.pro` (ML Kit opsiyonel non-Latin kuralları) ile `flutter build apk --release --split-per-abi` doğrulandı (`armeabi-v7a` 36.5 MB, `arm64-v8a` < 45 MB bütçe).
+- [x] **iOS CocoaPods & Xcode Build:** `sentry_flutter ^10.7.0` güncellemesiyle Xcode 27 / SPM uyumluluğu sağlandı; `pod install` ve `flutter build ios --simulator --no-codesign` (`Runner.app`) hatasız derlendi.
+- [x] **Veri Şeması & RLS:** Supabase `user_books.shelf_position` ve `book_loans` migration'ı (`supabase/migrations/20261202090000_book_loans_and_shelf_position.sql`) PostgreSQL 16/17 üzerinde doğrulandı; `CloudSyncService` + `SyncQueueDao` drainer'ı ham fotoğraf (`capture_path`) aktarmadan senkronize eder.
+
+### C. Canlı Altyapı (`macmini-server` + Cloudflare Tunnel)
+- [x] **Eşleştirme API'si:** `https://rafca-match.kutluhangil.dev` (`/v1/health`, `/v1/match`, `/v1/enhance`), TLS/HTTPS, PostgreSQL 17 `pg_trgm` + `tsvector` + Open Library Search fallback.
+- [x] **Tanıtım & Gizlilik Politikası Sitesi:** `https://rafca.kutluhangil.dev` ve `https://rafca.kutluhangil.dev/privacy/` HTTP 200 canlı.
+- [x] **Gizlilik Beyanları:** `docs/privacy/PRIVACY_POLICY.md`, `APP_STORE_NUTRITION_LABEL.md`, `PLAY_DATA_SAFETY.md` güncel canlı URL ile hazır.
+
 ---
 
-**Onaylayan:** Kutluhan Gül  
-**Sonuç:** Mağaza İnceleme Kontrol Listesi Eksiksiz Tamamlandı ve İmzalandı.
+## 2. Manuel Mağaza & Geliştirici Adımları (Kutluhan Tarafından Yapılacak)
+
+- [ ] **Android Üretim İmzalama Anahtarı:** `keytool` ile gerçek upload keystore (`.jks`) oluşturup `app/android/key.properties` (git dışı) doldurmak ve `flutter build appbundle --release` almak.
+- [ ] **Opsiyonel Bulut & Enhance Anahtarları:** İstenirse `deploy/match/.env` içine `VLM_API_KEY` (AI Enhance için) eklemek; bulut senkronizasyonu aktif edilecekse Supabase projesi açıp migration'ları uygulamak ve derlemede `--dart-define=SUPABASE_URL=... --dart-define=SUPABASE_ANON_KEY=...` geçmek.
+- [ ] **Gerçek Cihaz Doğrulaması:** Fiziksel Android ve iOS telefonda kamera tarama (tesviye + kırpma + 4 yön OCR + `/v1/match`), barkod (ISBN) ve canlı AR lens akışlarını test etmek; `spike/dataset/` içine gerçek raf fotoğrafları ekleyip `make eval` çalıştırmak.
+- [ ] **Gerçek Ekran Görüntüleri & Mağaza Grafikleri:** `docs/store/SCREENSHOTS_SPEC.md` ölçülerinde gerçek cihaz ekran görüntüleri ve 1024×500 Play Feature Graphic üretmek.
+- [ ] **Test Kullanıcı Listeleri:** `docs/store/play_testers_import.csv` ve `docs/store/testflight_testers_import.csv` içindeki örnek adresleri gerçek 12+ test kullanıcısıyla doldurmak.
+- [ ] **Google Play 14 Günlük Kapalı Test & Production Başvurusu:** `.aab` yükleyip 12+ kullanıcıyla 14 gün kesintisiz kapalı test yürütmek, ardından Production başvurusu yapmak.
+- [ ] **Apple App Store Connect / TestFlight:** Xcode Archive ile imzalı `.ipa` yükleyip TestFlight ve App Store incelemesine göndermek.

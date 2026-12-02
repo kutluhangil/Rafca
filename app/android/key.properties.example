@@ -1,0 +1,8 @@
+# Copy to `app/android/key.properties` (git-ignored) before building Play Store release AAB/APK.
+# Generate keystore:
+#   keytool -genkey -v -keystore ~/rafca-upload-keystore.jks \
+#     -keyalg RSA -keysize 2048 -validity 10000 -alias rafca-upload
+storePassword=CHANGE_ME
+keyPassword=CHANGE_ME
+keyAlias=rafca-upload
+storeFile=/Users/YOUR_USER/rafca-upload-keystore.jks

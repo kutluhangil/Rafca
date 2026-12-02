@@ -10,6 +10,7 @@ import 'package:go_router/go_router.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 
 import '../../../core/router/app_router.dart';
+import '../../../design/adaptive/adaptive_platform.dart';
 import '../../../design/adaptive/adaptive_scaffold.dart';
 import '../../../design/tokens/colors.dart';
 import '../../../design/tokens/spacing.dart';
@@ -61,6 +62,8 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
   bool _isPermissionChecked = false;
   bool _hasPermission = false;
   bool _isProcessingBarcode = false;
+  bool _isImageStreamActive = false;
+  int _sensorOrientation = 0;
   String? _initError;
 
   // Stability tracker over 300ms window
@@ -79,7 +82,8 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
       setState(() {
         _isPermissionChecked = true;
         _hasPermission = false;
-        _initError = 'Kamera web ortamında desteklenmemektedir (cihaz gerekir).';
+        _initError = AppLocalizations.of(context)?.cameraWebUnsupported ??
+            'Kamera web ortamında desteklenmemektedir (cihaz gerekir).';
       });
       return;
     }
@@ -102,7 +106,12 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
     try {
       final cameras = await availableCameras();
       if (cameras.isEmpty) {
-        setState(() => _initError = 'Kullanılabilir kamera bulunamadı.');
+        if (mounted) {
+          setState(
+            () => _initError = AppLocalizations.of(context)?.noCameraAvailable ??
+                'Kullanılabilir kamera bulunamadı.',
+          );
+        }
         return;
       }
 
@@ -111,12 +120,17 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
         (c) => c.lensDirection == CameraLensDirection.back,
         orElse: () => cameras.first,
       );
+      _sensorOrientation = camera.sensorOrientation;
+
+      final formatGroup = AdaptivePlatform.current.isCupertino
+          ? ImageFormatGroup.bgra8888
+          : ImageFormatGroup.nv21;
 
       final controller = CameraController(
         camera,
         ResolutionPreset.max,
         enableAudio: false,
-        imageFormatGroup: ImageFormatGroup.jpeg,
+        imageFormatGroup: formatGroup,
       );
 
       await controller.initialize();
@@ -132,9 +146,81 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
         _cameraController = controller;
         _isInit = true;
       });
+
+      if (_captureMode == CameraCaptureMode.arLens) {
+        await _startArImageStream();
+      }
     } catch (e) {
-      setState(() => _initError = 'Kamera başlatılamadı: $e');
+      if (mounted) {
+        setState(
+          () => _initError =
+              AppLocalizations.of(context)?.cameraInitFailed(e.toString()) ??
+                  'Kamera başlatılamadı: $e',
+        );
+      }
     }
+  }
+
+  Future<void> _startArImageStream() async {
+    final controller = _cameraController;
+    await ref.read(arLensControllerProvider.notifier).startLens();
+    if (controller == null ||
+        !controller.value.isInitialized ||
+        _isImageStreamActive) {
+      return;
+    }
+    try {
+      await controller.startImageStream(_handleCameraImage);
+      _isImageStreamActive = true;
+    } catch (_) {
+      // Some simulators or older cameras do not support live streaming.
+      _isImageStreamActive = false;
+    }
+  }
+
+  Future<void> _stopArImageStream() async {
+    ref.read(arLensControllerProvider.notifier).stopLens();
+    final controller = _cameraController;
+    if (!_isImageStreamActive || controller == null) {
+      _isImageStreamActive = false;
+      return;
+    }
+    _isImageStreamActive = false;
+    try {
+      if (controller.value.isInitialized && controller.value.isStreamingImages) {
+        await controller.stopImageStream();
+      }
+    } catch (_) {
+      // Ignore camera teardown races.
+    }
+  }
+
+  void _handleCameraImage(CameraImage image) {
+    if (!mounted || _captureMode != CameraCaptureMode.arLens) return;
+    if (image.planes.isEmpty) return;
+
+    final Uint8List bytes;
+    if (image.planes.length == 1) {
+      bytes = image.planes.first.bytes;
+    } else {
+      final buffer = WriteBuffer();
+      for (final plane in image.planes) {
+        buffer.putUint8List(plane.bytes);
+      }
+      bytes = buffer.done().buffer.asUint8List();
+    }
+
+    final formatRaw = image.format.raw is int ? image.format.raw as int : 17;
+    unawaited(
+      ref.read(arLensControllerProvider.notifier).processRawFrame(
+            bytes: bytes,
+            imageWidth: image.width,
+            imageHeight: image.height,
+            rotationDegrees: _sensorOrientation,
+            formatRawValue: formatRaw,
+            bytesPerRow: image.planes.first.bytesPerRow,
+          ),
+    );
   }
 
   void _startSensors() {
@@ -189,11 +275,12 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
     if (controller == null || !controller.value.isInitialized) return;
 
     if (state == AppLifecycleState.inactive) {
-      controller.dispose();
+      unawaited(_stopArImageStream());
+      unawaited(controller.dispose());
       _cameraController = null;
       setState(() => _isInit = false);
     } else if (state == AppLifecycleState.resumed) {
-      _initCamera();
+      unawaited(_initCamera());
     }
   }
 
@@ -202,8 +289,8 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
     WidgetsBinding.instance.removeObserver(this);
     _accelSub?.cancel();
     _barcodeEngine?.dispose();
+    unawaited(_stopArImageStream());
     _cameraController?.dispose();
-    ref.read(arLensControllerProvider.notifier).stopLens();
     super.dispose();
   }
 
@@ -212,6 +299,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
     if (controller == null || !controller.value.isInitialized) return;
 
     try {
+      await _stopArImageStream();
       final xFile = await controller.takePicture();
       if (!mounted) return;
 
@@ -225,8 +313,14 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
       );
     } catch (e) {
       if (mounted) {
+        final l10n = AppLocalizations.of(context);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Fotoğraf çekilemedi: $e')),
+          SnackBar(
+            content: Text(
+              l10n?.photoCaptureFailed(e.toString()) ??
+                  'Fotoğraf çekilemedi: $e',
+            ),
+          ),
         );
       }
     }
@@ -243,6 +337,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
     setState(() => _isProcessingBarcode = true);
 
     try {
+      await _stopArImageStream();
       final xFile = await controller.takePicture();
       if (!mounted) return;
 
@@ -285,8 +380,14 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
       await _showBarcodeBookSheet(book, isbn);
     } catch (e) {
       if (mounted) {
+        final l10n = AppLocalizations.of(context);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Barkod okuma hatası: $e')),
+          SnackBar(
+            content: Text(
+              l10n?.barcodeReadError(e.toString()) ??
+                  'Barkod okuma hatası: $e',
+            ),
+          ),
         );
       }
     } finally {
@@ -399,8 +500,10 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
                         if (mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                              content:
-                                  Text('"${book.title}" kütüphaneye eklendi.'),
+                              content: Text(
+                                l10n?.bookAddedToLibrary(book.title) ??
+                                    '"${book.title}" kütüphaneye eklendi.',
+                              ),
                             ),
                           );
                           // Pop back with result if requested by push caller
@@ -782,7 +885,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
             label: l10n?.spineMode ?? 'RAF SIRTI',
             isSelected: _captureMode == CameraCaptureMode.spine,
             onTap: () {
-              ref.read(arLensControllerProvider.notifier).stopLens();
+              unawaited(_stopArImageStream());
               setState(() => _captureMode = CameraCaptureMode.spine);
             },
             semantic: semantic,
@@ -792,7 +895,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
             label: l10n?.barcodeMode ?? 'BARKOD (ISBN)',
             isSelected: _captureMode == CameraCaptureMode.barcode,
             onTap: () {
-              ref.read(arLensControllerProvider.notifier).stopLens();
+              unawaited(_stopArImageStream());
               setState(() => _captureMode = CameraCaptureMode.barcode);
             },
             semantic: semantic,
@@ -803,7 +906,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
             isSelected: _captureMode == CameraCaptureMode.arLens,
             onTap: () {
               setState(() => _captureMode = CameraCaptureMode.arLens);
-              ref.read(arLensControllerProvider.notifier).startLens();
+              unawaited(_startArImageStream());
             },
             semantic: semantic,
           ),

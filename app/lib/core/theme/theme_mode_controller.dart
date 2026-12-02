@@ -1,19 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../preferences/app_preferences.dart';
+
 part 'theme_mode_controller.g.dart';
 
-/// Which theme the app is showing.
-///
-/// Held in memory for now. Persisting the choice belongs to the settings
-/// screen in Faz 9, which is also where the store of record for user
-/// preferences is introduced; wiring a second one here would mean two.
+/// Which theme the app is showing, persisted via [sharedPreferencesProvider].
 @riverpod
 class ThemeModeController extends _$ThemeModeController {
   @override
-  ThemeMode build() => ThemeMode.system;
+  ThemeMode build() {
+    final prefs = ref.watch(sharedPreferencesProvider);
+    return readPersistedThemeMode(prefs);
+  }
 
-  void set(ThemeMode mode) => state = mode;
+  void set(ThemeMode mode) {
+    state = mode;
+    writePersistedThemeMode(ref.read(sharedPreferencesProvider), mode);
+  }
 
   /// Cycles system -> dark -> light -> system.
   ///
@@ -21,10 +25,11 @@ class ThemeModeController extends _$ThemeModeController {
   /// for the toggle from `system` on a light phone is asking to see the dark
   /// theme the product was designed in.
   void cycle() {
-    state = switch (state) {
+    final next = switch (state) {
       ThemeMode.system => ThemeMode.dark,
       ThemeMode.dark => ThemeMode.light,
       ThemeMode.light => ThemeMode.system,
     };
+    set(next);
   }
 }

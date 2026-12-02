@@ -11,16 +11,18 @@ import '../../../design/tokens/typography.dart';
 import '../../../l10n/app_localizations.dart';
 import '../models/review_models.dart';
 
-/// Bottom sheet allowing user to review multiple candidate editions or manually fix a spine.
+/// Bottom sheet allowing user to review multiple candidate editions, invoke
+/// optional single-crop AI Enhance (`POST /v1/enhance`), or manually fix a spine.
 ///
-/// Implements SPINE_BLUEPRINT.md 9 (FAZ 7) & review_correct_spine mockup.
-class ReviewBottomSheet extends StatelessWidget {
+/// Implements SPINE_BLUEPRINT.md 8.5 & 9 (FAZ 7) and review_correct_spine mockup.
+class ReviewBottomSheet extends StatefulWidget {
   const ReviewBottomSheet({
     super.key,
     required this.item,
     required this.onSelectAlternative,
     required this.onSearchManually,
     required this.onDiscard,
+    this.onEnhance,
   });
 
   final ReviewItem item;
@@ -28,11 +30,40 @@ class ReviewBottomSheet extends StatelessWidget {
   final VoidCallback onSearchManually;
   final VoidCallback onDiscard;
 
+  /// Optional single-crop VLM fallback (`POST /v1/enhance`) for UNKNOWN spines.
+  final Future<void> Function()? onEnhance;
+
+  @override
+  State<ReviewBottomSheet> createState() => _ReviewBottomSheetState();
+}
+
+class _ReviewBottomSheetState extends State<ReviewBottomSheet> {
+  bool _isEnhancing = false;
+
+  Future<void> _handleEnhance() async {
+    final handler = widget.onEnhance;
+    if (handler == null || _isEnhancing) return;
+    setState(() => _isEnhancing = true);
+    try {
+      await handler();
+      if (mounted) {
+        Navigator.of(context).pop();
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isEnhancing = false);
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final item = widget.item;
     final semantic = context.spineColors;
     final scheme = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context);
+    final showEnhance =
+        widget.onEnhance != null && item.confidence == MatchConfidence.unknown;
 
     return Container(
       decoration: BoxDecoration(
@@ -79,15 +110,17 @@ class ReviewBottomSheet extends StatelessWidget {
                       children: [
                         Text(
                           item.confidence == MatchConfidence.review
-                              ? 'Eseri İncele'
-                              : 'Bilinmeyen Sırt',
+                              ? (l10n?.reviewItemTitle ?? 'Eseri İncele')
+                              : (l10n?.unknownSpineTitle ?? 'Bilinmeyen Sırt'),
                           style: SpineTypography.headlineSmall,
                         ),
                         const SizedBox(height: SpineSpacing.xs),
                         Text(
                           item.confidence == MatchConfidence.review
-                              ? 'Bu sırt için birden fazla olası baskı bulundu.'
-                              : 'Katalogda doğrudan eşleşme bulunamadı.',
+                              ? (l10n?.reviewItemSubtitle ??
+                                  'Bu sırt için birden fazla olası baskı bulundu.')
+                              : (l10n?.unknownSpineSubtitle ??
+                                  'Katalogda doğrudan eşleşme bulunamadı.'),
                           style: SpineTypography.bodySmall.copyWith(
                             color: scheme.onSurfaceVariant,
                           ),
@@ -129,7 +162,9 @@ class ReviewBottomSheet extends StatelessWidget {
                           )
                         : Center(
                             child: Text(
-                              item.rawText.isEmpty ? 'SIRT GÖRSELİ' : item.rawText,
+                              item.rawText.isEmpty
+                                  ? (l10n?.spineImagePlaceholder ?? 'SIRT GÖRSELİ')
+                                  : item.rawText,
                               style: SpineTypography.labelMono,
                             ),
                           ),
@@ -183,7 +218,7 @@ class ReviewBottomSheet extends StatelessWidget {
                 ...item.alternatives.map((alt) => _CandidateCard(
                       candidate: alt,
                       onTap: () {
-                        onSelectAlternative(alt);
+                        widget.onSelectAlternative(alt);
                         Navigator.of(context).pop();
                       },
                     )),
@@ -192,22 +227,47 @@ class ReviewBottomSheet extends StatelessWidget {
               const Divider(),
               const SizedBox(height: SpineSpacing.sm),
 
-              // 5. Secondary Actions
+              // 5. Optional AI Enhance (tier-3 single-crop fallback per SPINE_BLUEPRINT.md §8.5)
+              if (showEnhance) ...[
+                PrimaryButton(
+                  label: _isEnhancing
+                      ? (l10n?.enhancingSpine ?? 'Sırt yapay zeka ile okunuyor...')
+                      : (l10n?.enhanceWithAi ?? 'AI ile Netleştir (Enhance)'),
+                  variant: SpineButtonVariant.primary,
+                  onPressed: _isEnhancing ? null : _handleEnhance,
+                ),
+                const SizedBox(height: SpineSpacing.xs),
+                Text(
+                  l10n?.enhanceCreditNotice ??
+                      'Yalnızca bu sırt kırpımı tek seferlik tanıma için sunucuya gönderilir ve saklanmaz.',
+                  style: SpineTypography.bodySmall.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: SpineSpacing.md),
+              ],
+
+              // 6. Secondary Actions
               PrimaryButton(
                 label: l10n?.searchManually ?? 'Manuel Ara',
                 variant: SpineButtonVariant.secondary,
-                onPressed: () {
-                  Navigator.of(context).pop();
-                  onSearchManually();
-                },
+                onPressed: _isEnhancing
+                    ? null
+                    : () {
+                        Navigator.of(context).pop();
+                        widget.onSearchManually();
+                      },
               ),
               const SizedBox(height: SpineSpacing.sm),
 
               TextButton(
-                onPressed: () {
-                  onDiscard();
-                  Navigator.of(context).pop();
-                },
+                onPressed: _isEnhancing
+                    ? null
+                    : () {
+                        widget.onDiscard();
+                        Navigator.of(context).pop();
+                      },
                 child: Text(
                   l10n?.notABook ?? 'Kitap Değil',
                   style: SpineTypography.bodySmall.copyWith(

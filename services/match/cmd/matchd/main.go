@@ -4,6 +4,7 @@ package main
 import (
 	"context"
 	"errors"
+	"flag"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -21,16 +22,43 @@ import (
 	"github.com/kutluhangil/rafca/services/match/internal/httpapi"
 	"github.com/kutluhangil/rafca/services/match/internal/matcher"
 	"github.com/kutluhangil/rafca/services/match/internal/normalize"
+	"github.com/kutluhangil/rafca/services/match/internal/openlibrarysearch"
 	"github.com/kutluhangil/rafca/services/match/internal/score"
 	"github.com/kutluhangil/rafca/services/match/internal/vlm"
 )
 
 func main() {
+	healthcheck := flag.Bool("healthcheck", false, "probe local /v1/health and exit")
+	flag.Parse()
+	if *healthcheck {
+		os.Exit(runHealthcheck())
+	}
+
 	logger := slog.New(slog.NewJSONHandler(os.Stderr, nil))
 	if err := run(logger); err != nil {
 		logger.Error("matchd stopped", "error", err)
 		os.Exit(1)
 	}
+}
+
+func runHealthcheck() int {
+	addr := os.Getenv("MATCH_ADDR")
+	if addr == "" {
+		addr = ":8080"
+	}
+	if strings.HasPrefix(addr, ":") {
+		addr = "127.0.0.1" + addr
+	}
+	client := &http.Client{Timeout: 3 * time.Second}
+	resp, err := client.Get("http://" + addr + "/v1/health")
+	if err != nil {
+		return 1
+	}
+	_ = resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return 1
+	}
+	return 0
 }
 
 func run(logger *slog.Logger) error {
@@ -42,17 +70,23 @@ func run(logger *slog.Logger) error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	pool, err := pgxpool.New(ctx, settings.DatabaseURL)
+	// search_blob and search_tsv are indexed with operators from the
+	// `extensions` schema. Passing search_path via RuntimeParams ensures every
+	// connection opened by the pool resolves them, not only the first one.
+	poolCfg, err := pgxpool.ParseConfig(settings.DatabaseURL)
+	if err != nil {
+		return fmt.Errorf("parsing DATABASE_URL: %w", err)
+	}
+	poolCfg.ConnConfig.RuntimeParams["search_path"] = "public, extensions"
+
+	pool, err := pgxpool.NewWithConfig(ctx, poolCfg)
 	if err != nil {
 		return fmt.Errorf("connecting to the catalogue: %w", err)
 	}
 	defer pool.Close()
 
-	// search_blob and search_tsv are indexed with operators from the
-	// `extensions` schema, so the pool has to be able to resolve them on every
-	// connection, not just the first.
-	if _, err := pool.Exec(ctx, "set search_path to public, extensions"); err != nil {
-		return fmt.Errorf("setting search_path: %w", err)
+	if err := pool.Ping(ctx); err != nil {
+		return fmt.Errorf("pinging the catalogue: %w", err)
 	}
 
 	publishers, err := loadPublishers(settings.PublishersPath)
@@ -63,14 +97,17 @@ func run(logger *slog.Logger) error {
 
 	store := catalog.New(pool, settings.CandidateLimit)
 
-	var fallback matcher.Fallback
-	// The Google Books tier is optional. Without a key the endpoint still
-	// answers at a lower quota, so an empty key disables nothing; an empty
-	// endpoint override just means the public one.
-	fallback = googlebooks.New(googlebooks.Options{
-		Endpoint: settings.GoogleBooksEndpoint,
-		APIKey:   settings.GoogleBooksAPIKey,
-	})
+	var fallbackProviders []matcher.Fallback
+	// Use Google Books first only when an API key (or custom test endpoint) is
+	// configured — unauthenticated Google Books queries now hit 429 quota=0.
+	if settings.GoogleBooksAPIKey != "" || settings.GoogleBooksEndpoint != "" {
+		fallbackProviders = append(fallbackProviders, googlebooks.New(googlebooks.Options{
+			Endpoint: settings.GoogleBooksEndpoint,
+			APIKey:   settings.GoogleBooksAPIKey,
+		}))
+	}
+	fallbackProviders = append(fallbackProviders, openlibrarysearch.New(openlibrarysearch.Options{}))
+	fallback := matcher.NewChainFallback(fallbackProviders...)
 
 	enhancer := vlm.New(vlm.Options{
 		APIKey:  settings.VLMAPIKey,

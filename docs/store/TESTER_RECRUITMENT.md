@@ -40,7 +40,7 @@ Google Play Store'un bireysel geliştiriciler için şart koştuğu **14 gün ke
 > Desteğiniz için teşekkür ederiz.
 >
 > Kutluhan Gül — Rafça Geliştiricisi  
-> support@rafca.app
+> https://rafca.kutluhangil.dev
 
 ---
 

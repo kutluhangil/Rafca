@@ -19,7 +19,7 @@ create extension if not exists pgtap with schema extensions;
 -- makes plan()/is()/throws_ok() resolvable.
 set local search_path to extensions, public;
 
-select plan(17);
+select plan(21);
 
 -- Two accounts. `a` is anonymous, which is what a first-run Rafça user is.
 insert into auth.users (id, instance_id, aud, role, email, encrypted_password, is_anonymous, created_at, updated_at)
@@ -34,13 +34,17 @@ insert into public.shelves (id, user_id, name) values
   ('a1111111-1111-1111-1111-111111111111', '11111111-1111-1111-1111-111111111111', 'Salon'),
   ('b2222222-2222-2222-2222-222222222222', '22222222-2222-2222-2222-222222222222', 'Ofis');
 
-insert into public.user_books (id, user_id, manual_title, confidence, shelf_id) values
-  ('a3333333-3333-3333-3333-333333333333', '11111111-1111-1111-1111-111111111111', 'A kitabı', 'matched', 'a1111111-1111-1111-1111-111111111111'),
-  ('b4444444-4444-4444-4444-444444444444', '22222222-2222-2222-2222-222222222222', 'B kitabı', 'review',  'b2222222-2222-2222-2222-222222222222');
+insert into public.user_books (id, user_id, manual_title, confidence, shelf_id, shelf_position) values
+  ('a3333333-3333-3333-3333-333333333333', '11111111-1111-1111-1111-111111111111', 'A kitabı', 'matched', 'a1111111-1111-1111-1111-111111111111', 1),
+  ('b4444444-4444-4444-4444-444444444444', '22222222-2222-2222-2222-222222222222', 'B kitabı', 'review',  'b2222222-2222-2222-2222-222222222222', 2);
 
 insert into public.scans (id, user_id, detected_count, matched_count) values
   ('a5555555-5555-5555-5555-555555555555', '11111111-1111-1111-1111-111111111111', 9, 7),
   ('b6666666-6666-6666-6666-666666666666', '22222222-2222-2222-2222-222222222222', 4, 4);
+
+insert into public.book_loans (id, user_id, user_book_id, borrower_name) values
+  ('a7777777-7777-7777-7777-777777777777', '11111111-1111-1111-1111-111111111111', 'a3333333-3333-3333-3333-333333333333', 'Ali'),
+  ('b8888888-8888-8888-8888-888888888888', '22222222-2222-2222-2222-222222222222', 'b4444444-4444-4444-4444-444444444444', 'Veli');
 
 -- Scratch space for the row counts of the attempts made further down, created
 -- while still the session owner so the impersonated role only has to write to
@@ -78,6 +82,12 @@ select is(
   'scans: an unfiltered select returns only the caller''s scan'
 );
 
+select is(
+  (select id from public.book_loans),
+  'a7777777-7777-7777-7777-777777777777'::uuid,
+  'book_loans: an unfiltered select returns only the caller''s loan'
+);
+
 -- Naming the other user's primary key directly must not reach around the policy.
 select is(
   (select count(*) from public.shelves where id = 'b2222222-2222-2222-2222-222222222222'),
@@ -97,12 +107,26 @@ select is(
   'scans: selecting the other user''s row by id returns nothing'
 );
 
+select is(
+  (select count(*) from public.book_loans where id = 'b8888888-8888-8888-8888-888888888888'),
+  0::bigint,
+  'book_loans: selecting the other user''s row by id returns nothing'
+);
+
 select throws_ok(
   $$insert into public.shelves (user_id, name)
     values ('22222222-2222-2222-2222-222222222222', 'çalınmış raf')$$,
   '42501',
   null,
   'shelves: writing a row owned by another user is refused'
+);
+
+select throws_ok(
+  $$insert into public.book_loans (user_id, user_book_id, borrower_name)
+    values ('22222222-2222-2222-2222-222222222222', 'b4444444-4444-4444-4444-444444444444', 'Hırsız')$$,
+  '42501',
+  null,
+  'book_loans: writing a loan owned by another user is refused'
 );
 
 -- An update or delete the policy hides is not an error, it is a no-op. That is
@@ -186,6 +210,13 @@ select throws_ok(
   'shelves: the pre-sign-in role cannot read user data at all'
 );
 
+select throws_ok(
+  $$select * from public.book_loans$$,
+  '42501',
+  null,
+  'book_loans: the pre-sign-in role cannot read loan data at all'
+);
+
 select is(
   (select count(*) from public.books_index),
   1::bigint,
@@ -199,9 +230,10 @@ reset request.jwt.claims;
 select is(
   (select count(*) from public.shelves    where user_id = '22222222-2222-2222-2222-222222222222')
   + (select count(*) from public.user_books where user_id = '22222222-2222-2222-2222-222222222222')
-  + (select count(*) from public.scans      where user_id = '22222222-2222-2222-2222-222222222222'),
-  3::bigint,
-  'the other user''s three rows survived every attempt untouched'
+  + (select count(*) from public.scans      where user_id = '22222222-2222-2222-2222-222222222222')
+  + (select count(*) from public.book_loans where user_id = '22222222-2222-2222-2222-222222222222'),
+  4::bigint,
+  'the other user''s four rows survived every attempt untouched'
 );
 
 select * from finish();

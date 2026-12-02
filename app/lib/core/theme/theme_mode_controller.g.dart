@@ -6,28 +6,63 @@ part of 'theme_mode_controller.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$themeModeControllerHash() =>
-    r'08a418c076f980d2f3e13cb6243a3485bce7db83';
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, type=warning
+/// Which theme the app is showing, persisted via [sharedPreferencesProvider].
 
-/// Which theme the app is showing.
-///
-/// Held in memory for now. Persisting the choice belongs to the settings
-/// screen in Faz 9, which is also where the store of record for user
-/// preferences is introduced; wiring a second one here would mean two.
-///
-/// Copied from [ThemeModeController].
 @ProviderFor(ThemeModeController)
-final themeModeControllerProvider =
-    AutoDisposeNotifierProvider<ThemeModeController, ThemeMode>.internal(
-      ThemeModeController.new,
-      name: r'themeModeControllerProvider',
-      debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-          ? null
-          : _$themeModeControllerHash,
-      dependencies: null,
-      allTransitiveDependencies: null,
-    );
+final themeModeControllerProvider = ThemeModeControllerProvider._();
 
-typedef _$ThemeModeController = AutoDisposeNotifier<ThemeMode>;
-// ignore_for_file: type=lint
-// ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package
+/// Which theme the app is showing, persisted via [sharedPreferencesProvider].
+final class ThemeModeControllerProvider
+    extends $NotifierProvider<ThemeModeController, ThemeMode> {
+  /// Which theme the app is showing, persisted via [sharedPreferencesProvider].
+  ThemeModeControllerProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'themeModeControllerProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$themeModeControllerHash();
+
+  @$internal
+  @override
+  ThemeModeController create() => ThemeModeController();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(ThemeMode value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<ThemeMode>(value),
+    );
+  }
+}
+
+String _$themeModeControllerHash() =>
+    r'bca0eb183e185b699a4bc248108120fb17160b1a';
+
+/// Which theme the app is showing, persisted via [sharedPreferencesProvider].
+
+abstract class _$ThemeModeController extends $Notifier<ThemeMode> {
+  ThemeMode build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<ThemeMode, ThemeMode>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<ThemeMode, ThemeMode>,
+              ThemeMode,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}

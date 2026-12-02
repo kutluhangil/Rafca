@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rafca/core/database/app_database.dart';
@@ -224,6 +225,65 @@ void main() {
 
       final scans = await db.select(db.scans).get();
       expect(scans, isEmpty);
+    });
+
+    test('saveMatchedToLibrary updates existing pending rows in-place without duplicate scan', () async {
+      await db.into(db.userBooks).insert(
+            UserBooksCompanion.insert(
+              id: 'pending_1',
+              manualTitle: const Value('Bulanık Kitap'),
+              confidence: MatchConfidence.review,
+              addedAt: DateTime(2026, 11, 3),
+            ),
+          );
+      await db.into(db.userBooks).insert(
+            UserBooksCompanion.insert(
+              id: 'pending_2',
+              manualTitle: const Value('Gürültü'),
+              confidence: MatchConfidence.unknown,
+              addedAt: DateTime(2026, 11, 3),
+            ),
+          );
+
+      const batch = ReviewBatch(
+        scanId: 'pending_batch',
+        sourceImagePath: '',
+        isExistingPendingReview: true,
+        items: [
+          ReviewItem(
+            id: 'pending_1',
+            cropPath: '',
+            spineColor: '#C9963F',
+            rawText: 'Bulanık Kitap',
+            confidence: MatchConfidence.review,
+            confidenceScore: 0.6,
+          ),
+          ReviewItem(
+            id: 'pending_2',
+            cropPath: '',
+            spineColor: '#12100E',
+            rawText: 'Gürültü',
+            confidence: MatchConfidence.unknown,
+            confidenceScore: 0.1,
+          ),
+        ],
+      );
+
+      final notifier = ReviewStateNotifier(batch);
+      notifier.setManualEntry('pending_1', 'Netleşen Kitap', 'Yazar');
+      notifier.discardItem('pending_2');
+
+      final count = await notifier.saveMatchedToLibrary(db);
+      expect(count, 1);
+
+      final scans = await db.select(db.scans).get();
+      expect(scans, isEmpty);
+
+      final rows = await db.select(db.userBooks).get();
+      expect(rows.length, 1);
+      expect(rows.first.id, 'pending_1');
+      expect(rows.first.confidence, MatchConfidence.matched);
+      expect(rows.first.manualTitle, 'Netleşen Kitap');
     });
   });
 }
