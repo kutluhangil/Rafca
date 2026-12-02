@@ -4,6 +4,21 @@ Newest entries at top.
 
 ## Unreleased
 
+- 2026-12-02: Yayın hazırlığı ve canlı altyapı tamamlandı:
+  - `deploy/site/` eklendi (`nginx-unprivileged` + Cloudflare Tunnel `rafca-site`); tanıtım ve gizlilik politikası sitesi `https://rafca.kutluhangil.dev` ve `/privacy/` adreslerinde canlıya alındı.
+  - `deploy/match/ingest-on-server.sh` `< 5 GB` eksik dump koruması ile `macmini-server` 1 TB `/srv/data/apps/rafca-openlibrary/` diski için hazırlandı ve tam Open Library yüklemesi başlatıldı (672.567 satırlık indeks canlı).
+  - 3 ekranlı Nocturnal Archivist `OnboardingScreen` + `SharedPreferences` kalıcılığı + `GoRouter` ilk açılış yönlendirmesi eklendi.
+  - `supabase_flutter ^2.18.3` ile `CloudSyncService` (RFC 4122 UUIDv5 eşleme, anonim giriş, `SyncQueueDao` drainer, `capture_path` dışlama), `SettingsScreen` dürüst yapılandırma durumu ve `20261202090000_book_loans_and_shelf_position.sql` migration + RLS testleri eklendi.
+  - Android `key.properties` release imzalama + R8 ML Kit ProGuard kuralları (`proguard-rules.pro`) ile `arm64-v8a` APK (< 45 MB bütçe, 44.38 MB) ve `sentry_flutter ^10.7.0` güncellemesiyle iOS `pod install` + Xcode simulator derlemesi doğrulandı.
+  - Manuel mağaza/yayın adımları `YAPILACAKLAR.md` dosyasında toplandı.
+
+- 2026-12-01: Sertleştirme, CI düzeltmesi ve canlı `matchd` entegrasyonu:
+  - Riverpod 3.5 / `riverpod_generator` 4.0.10 / Drift 2.35 / `build_runner` 2.17 geçişiyle CI codegen kilitlenmesi giderildi; GitHub Actions'a Go servisleri (`services/match`, `services/index`) ve `timeout-minutes` eklendi.
+  - Tema, dil ve bulut senkron ayarları `shared_preferences` ile kalıcı hale getirildi; katalog kitap düzenleme önceliği, sıralama, aktif ödünç join'i, `PendingReviewsBanner` akışı, boş ekran taşması ve canlı AR `startImageStream` düzeltildi; eksik TR/EN i18n ve Android/iOS manifest izinleri kapatıldı.
+  - Go `matchd` + PostgreSQL 17 (`pgxpool` `search_path`, `-healthcheck`, Open Library Search fallback zinciri) `macmini-server`'da `https://rafca-match.kutluhangil.dev` üzerinde canlıya alındı; Flutter `MatchApiClient` (`/v1/match`, `/v1/enhance`, uzak katalog araması) bağlandı.
+
+- Faz 6–14: Kamera yakalama (tesviye kapısı, perspektif kırpma, 4 yön OCR), tarama sonuçları ve inceleme akışı, çevrimdışı kütüphane/raflar, paylaşım kartları ve TR/EN i18n, performans bütçeleri ve telemetri, fiziksel raf sırası ve ödünç takipçisi (`BookLoans`), Archivist Wrapped, ISBN barkod okuyucu ve canlı AR raf lensi eklendi.
+
 - Faz 5: `services/match/` eklendi — Go eşleştirme servisi; `/v1/match`, `/v1/enhance`, `/v1/health`, IP başına dakikada 60 istek.
 - Faz 5: `internal/normalize` eklendi — spike'ın Dart normalizasyonundan port; Türkçe I/İ katlaması, yayınevi adı sorgudan çıkarılıp ayrı skor sinyali oluyor, uzun imprint adı başlığı boğmasın diye.
 - Faz 5: `internal/score` eklendi — §8.3 ağırlıkları ve §8.4 bantları; yüksek skorlu ama farkı az sonuç MATCHED değil REVIEW, "Dune 1965" ile "Dune 50th Anniversary" tam da düzeltme akışının var olma sebebi.
