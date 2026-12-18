@@ -38,26 +38,6 @@ class ExportService {
     return buffer.toString();
   }
 
-  /// Converts a list of library books to pretty-printed JSON string.
-  String generateJson(List<LibraryBook> books) {
-    final list = books.map((book) {
-      return {
-        'id': book.id,
-        'title': book.title,
-        'author': book.author,
-        'publisher': book.publisher,
-        'publish_year': book.publishYear,
-        'status': book.status.name,
-        'shelf_name': book.shelfName,
-        'confidence': book.confidence.name,
-        'spine_color': book.spineColor,
-        'added_at': book.addedAt.toIso8601String(),
-      };
-    }).toList();
-
-    return const JsonEncoder.withIndent('  ').convert(list);
-  }
-
   /// Shares exported data as a text file via system share dialog.
   Future<void> shareExport(
     String content, {

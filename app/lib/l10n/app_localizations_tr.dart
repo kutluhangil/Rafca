@@ -381,8 +381,39 @@ class AppLocalizationsTr extends AppLocalizations {
   String get exportJson => 'JSON Olarak Dışa Aktar';
 
   @override
+  String get cloudNotice =>
+      'Bulut açıldığında kitaplar, raflar, tarama sayıları, ödünç alanların adı, iletişim bilgileri ve notlar Supabase’e gönderilir. Yerel sıfırlama bulutu silmez.';
+
+  @override
+  String get restoreFile => 'JSON yedeğini yükle';
+
+  @override
+  String get restoreCloud => 'Buluttan geri yükle';
+
+  @override
+  String get backupEmail => 'Yedekleme için e-posta doğrula';
+
+  @override
+  String get backupCode => 'E-postadaki kodu gir';
+
+  @override
+  String get backupFailed =>
+      'İşlem tamamlanamadı. Dosyayı veya bağlantı ve hesap bilgilerini kontrol et.';
+
+  @override
+  String get restoreEmpty =>
+      'Yalnızca boş kütüphaneye yüklenebilir. Bekleyen eşitleme bulunmamalı.';
+
+  @override
+  String get restoreDone => 'Kütüphane geri yüklendi.';
+
+  @override
+  String get disableSyncFirst =>
+      'JSON yüklemeden önce bulut eşitlemesini kapat.';
+
+  @override
   String get exportJsonSubtitle =>
-      'Geliştiriciler ve yedekleme için tam veri dökümü';
+      'Fotoğrafsız, şifresiz yedek. Ödünç alanların bilgilerini içerebilir.';
 
   @override
   String get clearLibrary => 'Kütüphaneyi Sıfırla';
@@ -415,7 +446,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get privacyContent =>
-      'Fotoğraflar ve sırt kırpımları yalnızca cihazınızda saklanır. Sunucuya yalnızca OCR ile okunan düz metin gönderilir — o da yalnızca eşleştirme için.';
+      'Raf fotoğrafları cihazda kalır. Eşleştirme için OCR metni, yalnızca AI ile Netleştir seçildiğinde tek bir sırt kırpımı gönderilir.';
 
   @override
   String get nocturnalArchivist => 'Nocturnal Archivist Tasarım Sistemi';

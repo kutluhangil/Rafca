@@ -11,9 +11,9 @@
 
 | Question | Answer | Details |
 |---|---|---|
-| Does your app collect or share any of the required user data types? | **Yes** | Diagnostics / Crash logs & Search query text only. |
+| Does your app collect or share any of the required user data types? | **Yes** | Check diagnostics, search, optional cloud backup and AI Enhance for the submitted build. |
 | Is all of the user data collected by your app encrypted in transit? | **Yes** | All data in transit uses modern TLS 1.3 / HTTPS. |
-| Do you provide a way for users to request that their data be deleted? | **Yes** | Settings → "Kütüphaneyi Sıfırla" (Reset Library) deletes all records instantly. |
+| Do you provide a way for users to request that their data be deleted? | **Yes** | Local reset clears library records. Cloud deletion requests use the privacy contact. |
 
 ---
 
@@ -24,7 +24,7 @@
 - **Shared:** No
 
 ### B. Personal Info (Name, Email, User IDs)
-- **Collected:** No (Account-free local usage by default).
+- **Collected:** Optional for cloud builds. Email, user ID, library metadata, scan counts, borrower names, contact details, dates and notes are associated with an account.
 - **Shared:** No
 
 ### C. Financial Info
@@ -32,7 +32,7 @@
 - **Shared:** No
 
 ### D. Photos and Videos
-- **Collected:** **No** (Photos taken by camera stay strictly within local sandbox storage: `ApplicationDocumentsDirectory/spine/captures/`).
+- **Collected:** Shelf photos remain local. Review the single crop sent on request if AI Enhance is enabled.
 - **Shared:** **No**
 
 ### E. Audio Files

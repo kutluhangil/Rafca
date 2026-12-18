@@ -3,7 +3,7 @@
 **App Name:** Rafça (Bundle ID: `com.kutluhangil.rafca`)
 **Specification Authority:** `SPINE_BLUEPRINT.md` §5 & §445
 
-This document defines the exact responses required in App Store Connect under **App Privacy**.
+Check these draft disclosures against the features enabled in the submitted build.
 
 ---
 
@@ -16,10 +16,7 @@ This document defines the exact responses required in App Store Connect under **
 ---
 
 ## 2. Data Linked to You
-**None.**
-- No account registration is required to use the app.
-- All shelf captures, spine segments, library collections, and custom shelves are stored locally on the user's physical device.
-- Optional cloud sync uses ephemeral cryptographic anonymous tokens governed by Row-Level Security.
+Local use requires no account. For cloud builds disclose email and account ID for authentication, library and scan metadata, borrower names, contact details, dates and notes for backup and recovery. These records are linked to the account. Review the optional AI Enhance transfer of one crop separately.
 
 ---
 

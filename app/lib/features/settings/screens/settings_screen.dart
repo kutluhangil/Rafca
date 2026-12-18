@@ -1,4 +1,11 @@
+import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart'
+    show Supabase, OtpType, UserAttributes;
+
+import '../../../core/database/app_database.dart';
+import '../../../core/database/library_backup.dart';
+import '../../../core/sync/cloud_restore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/localization/locale_controller.dart';
@@ -20,10 +27,7 @@ export '../../../core/preferences/app_preferences.dart'
 
 /// Settings screen per SPINE_BLUEPRINT.md Faz 9.
 class SettingsScreen extends ConsumerStatefulWidget {
-  const SettingsScreen({
-    super.key,
-    this.exportService = const ExportService(),
-  });
+  const SettingsScreen({super.key, this.exportService = const ExportService()});
 
   final ExportService exportService;
 
@@ -34,6 +38,134 @@ class SettingsScreen extends ConsumerStatefulWidget {
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   bool _isExporting = false;
   bool _isSyncing = false;
+
+  LibraryBackup get _backup => LibraryBackup(ref.read(appDatabaseProvider));
+
+  void _notice(String text) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  Future<String?> _prompt(String title, {required bool code}) async {
+    final strings = AppLocalizations.of(context)!;
+    var value = '';
+    return showAdaptiveDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog.adaptive(
+        title: Text(title),
+        content: Material(
+          color: Colors.transparent,
+          child: TextField(
+            autofocus: true,
+            autocorrect: false,
+            keyboardType: code
+                ? TextInputType.number
+                : TextInputType.emailAddress,
+            autofillHints: [
+              code ? AutofillHints.oneTimeCode : AutofillHints.email,
+            ],
+            onChanged: (text) => value = text.trim(),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(strings.cancel),
+          ),
+          TextButton(
+            onPressed: () {
+              if (value.isNotEmpty) Navigator.pop(ctx, value);
+            },
+            child: Text(strings.confirm),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<bool> _authenticate({required bool restore}) async {
+    if (ref.read(remoteSyncGatewayProvider) is! SupabaseRemoteSyncGateway) {
+      return true;
+    }
+    final auth = Supabase.instance.client.auth;
+    final user = auth.currentUser;
+    if (user != null && !user.isAnonymous) return true;
+    final strings = AppLocalizations.of(context)!;
+    final email = await _prompt(strings.backupEmail, code: false);
+    if (email == null || !mounted) return false;
+    if (user == null) {
+      await auth.signInWithOtp(email: email, shouldCreateUser: !restore);
+    } else {
+      await auth.updateUser(UserAttributes(email: email));
+    }
+    if (!mounted) return false;
+    final code = await _prompt(strings.backupCode, code: true);
+    if (code == null) return false;
+    await auth.verifyOTP(
+      email: email,
+      token: code,
+      type: user == null ? OtpType.email : OtpType.emailChange,
+    );
+    if (auth.currentUser?.isAnonymous != false) throw const FormatException();
+    return true;
+  }
+
+  Future<void> _toggleSync(bool enabled) async {
+    final strings = AppLocalizations.of(context)!;
+    setState(() => _isSyncing = true);
+    try {
+      if (enabled && !await _authenticate(restore: false)) return;
+      if (!mounted) return;
+      ref.read(cloudSyncEnabledProvider.notifier).setEnabled(enabled);
+    } catch (_) {
+      _notice(strings.backupFailed);
+      return;
+    } finally {
+      if (mounted) setState(() => _isSyncing = false);
+    }
+    if (enabled && mounted) await _syncNow();
+  }
+
+  Future<void> _restore({required bool cloud}) async {
+    final strings = AppLocalizations.of(context)!;
+    if (!cloud && ref.read(cloudSyncEnabledProvider)) {
+      _notice(strings.disableSyncFirst);
+      return;
+    }
+    setState(() => _isSyncing = true);
+    try {
+      final backup = _backup;
+      await backup.requireEmpty();
+      if (!mounted) return;
+      if (cloud) {
+        if (!await _authenticate(restore: true) || !mounted) return;
+        await CloudRestore.supabase(backup, Supabase.instance.client).run();
+      } else {
+        final file = await openFile(
+          acceptedTypeGroups: const [
+            XTypeGroup(
+              label: 'JSON',
+              extensions: ['json'],
+              uniformTypeIdentifiers: ['public.json'],
+              mimeTypes: ['application/json'],
+            ),
+          ],
+        );
+        if (file == null || !mounted) return;
+        if (await file.length() > 32 * 1024 * 1024) {
+          throw const FormatException();
+        }
+        await backup.importJson(await file.readAsString());
+      }
+      _notice(strings.restoreDone);
+    } on LibraryNotEmpty {
+      _notice(strings.restoreEmpty);
+    } catch (_) {
+      _notice(strings.backupFailed);
+    } finally {
+      if (mounted) setState(() => _isSyncing = false);
+    }
+  }
 
   Future<void> _syncNow() async {
     if (_isSyncing) return;
@@ -81,6 +213,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         mimeType: 'text/csv',
         subject: 'Rafça Library Export (CSV)',
       );
+    } catch (_) {
+      if (mounted) _notice(AppLocalizations.of(context)!.backupFailed);
     } finally {
       if (mounted) setState(() => _isExporting = false);
     }
@@ -91,15 +225,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     setState(() => _isExporting = true);
 
     try {
-      final repo = ref.read(libraryRepositoryProvider);
-      final books = await repo.getAllBooks();
-      final json = widget.exportService.generateJson(books);
+      final json = await _backup.exportJson();
+      if (!mounted) return;
       await widget.exportService.shareExport(
         json,
         filename: 'rafca_library.json',
         mimeType: 'application/json',
         subject: 'Rafça Library Export (JSON)',
       );
+    } catch (_) {
+      if (mounted) _notice(AppLocalizations.of(context)!.backupFailed);
     } finally {
       if (mounted) setState(() => _isExporting = false);
     }
@@ -135,7 +270,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       await ref.read(libraryRepositoryProvider).clearAllData();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n?.libraryCleared ?? 'Kütüphane temizlendi.')),
+          SnackBar(
+            content: Text(l10n?.libraryCleared ?? 'Kütüphane temizlendi.'),
+          ),
         );
       }
     }
@@ -158,6 +295,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 style: SpineTypography.bodyMedium,
               ),
               const SizedBox(height: SpineSpacing.md),
+              Text(AppLocalizations.of(context)!.cloudNotice),
               Text(
                 l10n?.privacyBullets ??
                     '• Kameralar yalnızca raf analizi anında kullanılır; video kaydı tutulmaz.\n'
@@ -200,7 +338,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ),
       ),
       body: ListView(
-        padding: const EdgeInsets.symmetric(horizontal: SpineSpacing.md, vertical: SpineSpacing.md),
+        padding: const EdgeInsets.symmetric(
+          horizontal: SpineSpacing.md,
+          vertical: SpineSpacing.md,
+        ),
         children: [
           // Section: Appearance
           _SectionHeader(title: l10n?.appearanceSection ?? 'Görünüm'),
@@ -236,7 +377,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ],
                     selected: {themeMode},
                     onSelectionChanged: (selected) {
-                      ref.read(themeModeControllerProvider.notifier).set(selected.first);
+                      ref
+                          .read(themeModeControllerProvider.notifier)
+                          .set(selected.first);
                     },
                   ),
                 ],
@@ -279,16 +422,22 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       else if (currentLocale.languageCode == 'tr')
                         'tr'
                       else
-                        'en'
+                        'en',
                     },
                     onSelectionChanged: (selected) {
                       final val = selected.first;
                       if (val == 'system') {
-                        ref.read(localeControllerProvider.notifier).setLanguage(RafcaLanguage.system);
+                        ref
+                            .read(localeControllerProvider.notifier)
+                            .setLanguage(RafcaLanguage.system);
                       } else if (val == 'tr') {
-                        ref.read(localeControllerProvider.notifier).setLanguage(RafcaLanguage.turkish);
+                        ref
+                            .read(localeControllerProvider.notifier)
+                            .setLanguage(RafcaLanguage.turkish);
                       } else {
-                        ref.read(localeControllerProvider.notifier).setLanguage(RafcaLanguage.english);
+                        ref
+                            .read(localeControllerProvider.notifier)
+                            .setLanguage(RafcaLanguage.english);
                       }
                     },
                   ),
@@ -311,44 +460,48 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   subtitle: Text(
                     !syncConfigured
                         ? (l10n?.cloudSyncNotConfigured ??
-                            'Bu derlemede bulut sunucusu yapılandırılmamış; verileriniz yalnızca cihazda saklanır.')
+                              'Bu derlemede bulut sunucusu yapılandırılmamış; verileriniz yalnızca cihazda saklanır.')
                         : (pendingSyncCount > 0
-                            ? (l10n?.cloudSyncPendingCount(pendingSyncCount) ??
-                                '$pendingSyncCount değişiklik senkronizasyon bekliyor')
-                            : (l10n?.cloudSyncSubtitle ??
-                                'Değişiklikleri şifreli Supabase bulutuna yedekle')),
+                              ? (l10n?.cloudSyncPendingCount(
+                                      pendingSyncCount,
+                                    ) ??
+                                    '$pendingSyncCount değişiklik senkronizasyon bekliyor')
+                              : (l10n?.cloudSyncSubtitle ??
+                                    'Değişiklikleri şifreli Supabase bulutuna yedekle')),
                     style: SpineTypography.bodyMedium.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
                   value: syncConfigured && cloudSyncEnabled,
                   activeThumbColor: semantic.brass,
-                  onChanged: syncConfigured
-                      ? (val) {
-                          ref
-                              .read(cloudSyncEnabledProvider.notifier)
-                              .setEnabled(val);
-                          if (val) {
-                            _syncNow();
-                          }
-                        }
-                      : null,
+                  onChanged: syncConfigured && !_isSyncing ? _toggleSync : null,
                 ),
+                if (syncConfigured)
+                  ListTile(
+                    leading: const Icon(Icons.cloud_download_outlined),
+                    title: Text(l10n!.restoreCloud),
+                    subtitle: Text(l10n.cloudNotice),
+                    onTap: _isSyncing ? null : () => _restore(cloud: true),
+                  ),
                 if (syncConfigured && cloudSyncEnabled) ...[
                   const Divider(height: 1),
                   ListTile(
-                    leading: Icon(Icons.cloud_sync_outlined, color: semantic.brass),
+                    leading: Icon(
+                      Icons.cloud_sync_outlined,
+                      color: semantic.brass,
+                    ),
                     title: Text(
                       _isSyncing
-                          ? (l10n?.cloudSyncInProgress ?? 'Senkronize ediliyor...')
+                          ? (l10n?.cloudSyncInProgress ??
+                                'Senkronize ediliyor...')
                           : (l10n?.cloudSyncNow ?? 'Şimdi Senkronize Et'),
                     ),
                     subtitle: Text(
                       pendingSyncCount > 0
                           ? (l10n?.cloudSyncPendingCount(pendingSyncCount) ??
-                              '$pendingSyncCount değişiklik bekliyor')
+                                '$pendingSyncCount değişiklik bekliyor')
                           : (l10n?.cloudSyncUpToDate ??
-                              'Tüm kayıtlar bulutla güncel'),
+                                'Tüm kayıtlar bulutla güncel'),
                     ),
                     trailing: _isSyncing
                         ? const SizedBox(
@@ -371,9 +524,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             child: Column(
               children: [
                 ListTile(
-                  leading: Icon(Icons.auto_stories_outlined, color: semantic.brass),
-                  title: Text(l10n?.archivistWrappedTitle ?? 'Arşiv Özeti (Archivist Wrapped)'),
-                  subtitle: Text(l10n?.colorHarmonyTitle ?? 'Kütüphane DNA’sı ve infografik kart'),
+                  leading: Icon(
+                    Icons.auto_stories_outlined,
+                    color: semantic.brass,
+                  ),
+                  title: Text(
+                    l10n?.archivistWrappedTitle ??
+                        'Arşiv Özeti (Archivist Wrapped)',
+                  ),
+                  subtitle: Text(
+                    l10n?.colorHarmonyTitle ??
+                        'Kütüphane DNA’sı ve infografik kart',
+                  ),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () {
                     final analytics = ref.read(collectionAnalyticsProvider);
@@ -385,9 +547,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ),
                 const Divider(height: 1),
                 ListTile(
-                  leading: Icon(Icons.table_chart_outlined, color: semantic.brass),
+                  leading: Icon(
+                    Icons.table_chart_outlined,
+                    color: semantic.brass,
+                  ),
                   title: Text(l10n?.exportCsv ?? 'CSV Olarak Dışa Aktar'),
-                  subtitle: Text(l10n?.exportCsvSubtitle ?? 'Elektronik tablo formatında indir'),
+                  subtitle: Text(
+                    l10n?.exportCsvSubtitle ??
+                        'Elektronik tablo formatında indir',
+                  ),
                   trailing: _isExporting
                       ? const SizedBox(
                           width: 20,
@@ -407,14 +575,26 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ),
                 const Divider(height: 1),
                 ListTile(
-                  leading: Icon(Icons.delete_forever_outlined, color: theme.colorScheme.error),
+                  leading: Icon(Icons.restore, color: semantic.brass),
+                  title: Text(AppLocalizations.of(context)!.restoreFile),
+                  subtitle: Text(AppLocalizations.of(context)!.restoreEmpty),
+                  onTap: _isSyncing ? null : () => _restore(cloud: false),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: Icon(
+                    Icons.delete_forever_outlined,
+                    color: theme.colorScheme.error,
+                  ),
                   title: Text(
                     l10n?.clearLibrary ?? 'Kütüphaneyi Sıfırla',
                     style: TextStyle(color: theme.colorScheme.error),
                   ),
-                  subtitle: Text(l10n?.clearLibrarySubtitle ?? 'Tüm verileri sil'),
+                  subtitle: Text(
+                    l10n?.clearLibrarySubtitle ?? 'Tüm verileri sil',
+                  ),
                   trailing: const Icon(Icons.chevron_right),
-                  onTap: _showClearLibraryDialog,
+                  onTap: _isSyncing ? null : _showClearLibraryDialog,
                 ),
               ],
             ),
@@ -434,13 +614,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ),
                 const Divider(height: 1),
                 ListTile(
-                  leading: Icon(Icons.auto_stories_outlined, color: semantic.brass),
-                  title: Text(l10n?.appName ?? 'Rafça'),
-                  subtitle: Text(l10n?.nocturnalArchivist ?? 'Nocturnal Archivist Tasarım Sistemi'),
-                  trailing: Text(
-                    'v1.0.0',
-                    style: SpineTypography.metadataCaps,
+                  leading: Icon(
+                    Icons.auto_stories_outlined,
+                    color: semantic.brass,
                   ),
+                  title: Text(l10n?.appName ?? 'Rafça'),
+                  subtitle: Text(
+                    l10n?.nocturnalArchivist ??
+                        'Nocturnal Archivist Tasarım Sistemi',
+                  ),
+                  trailing: Text('v1.0.0', style: SpineTypography.metadataCaps),
                 ),
               ],
             ),
@@ -459,7 +642,10 @@ class _SectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(left: SpineSpacing.xs, bottom: SpineSpacing.xs),
+      padding: const EdgeInsets.only(
+        left: SpineSpacing.xs,
+        bottom: SpineSpacing.xs,
+      ),
       child: Text(
         uppercaseForLocale(title, Localizations.maybeLocaleOf(context)),
         style: SpineTypography.metadataCaps.copyWith(

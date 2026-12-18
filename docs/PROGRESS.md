@@ -3,6 +3,16 @@
 Kaynak plan: `SPINE_BLUEPRINT.md`. Her fazın sonunda kabul kriterleri burada
 işaretlenir.
 
+## 18 Aralık 2026 — Yayın öncesi Faz 1
+
+- [x] Kuyruğa yeniden eklenen kayda yeni kimlik verilir. Eş zamanlı gönderimler aynı işlemi bekler.
+- [x] Ayarlar üzerinden sürümlü JSON yedekleme ve geri yükleme eklendi. Kitaplar, bağlı katalog bilgileri, boş raflar, taramalar ve ödünç geçmişi aktarılır. Eski düz liste dosyaları, görseller, yerel yollar ve ayarlar kapsam dışı. İçe aktarma sınırı 32 MiB.
+- [x] Bulut kayıtları e-posta koduyla doğrulanan hesaptan geri alınabilir. Yalnızca sunucuya gönderilen alanlar döner. Yerel katalog kimliği yerine başlık ve yazar kullanılır. Eski anonim oturum kaybedilmeden önce e-posta bağlanmalıdır.
+- [x] Her iki yöntem boş kütüphane ve boş kuyruk gerektirir. JSON için eşitleme kapalı olmalıdır. Hatalı yüklemeler tek işlemde geri alınır.
+- [x] Android yayın derlemesinde debug imzasına geçiş kaldırıldı.
+- [x] Flutter analizi, 193 Flutter testi, performans kontrolü ve Android debug APK derlemesi geçti. Boyut denetimi önceki release APK’sını kullandı.
+- [ ] Canlı Supabase e-posta, hesap kurtarma ve ikinci cihaz testi ile mağaza işleri YAPILACAKLAR.md içinde.
+
 ## Kararlar
 
 | Konu | Karar | Tarih |

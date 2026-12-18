@@ -1,6 +1,6 @@
 # Rafça Gizlilik Politikası / Privacy Policy
 
-**Son Güncelleme / Last Updated:** 2 Aralık 2026
+**Son Güncelleme / Last Updated:** 18 Aralık 2026
 
 - **Canlı Gizlilik Sayfası / Live Privacy URL:** `https://rafca.kutluhangil.dev/privacy/`
 
@@ -20,12 +20,12 @@ Tasarımımızın temeli kullanıcı gizliliğine ve veri egemenliğine dayanır
 - **Kamera Erişimi:** Yalnızca raf tarama işlemi sırasında anlık fotoğraf çekmek ve roll/pitch tesviye sensörüyle düz açıyı sağlamak için kullanılır. Sürekli video kaydı yapılmaz.
 - **OCR Metinleri:** Kitap eşleştirmesi yapabilmek için sırt üzerinden okunan karakter dizileri Open Library / yerel katalog indeksinde sorgulanır.
 - **Kütüphane Kayıtları:** Eklediğiniz kitaplar, oluşturduğunuz raflar ve okuma durumları cihazınızdaki yerel SQLite (Drift) veritabanında tutulur.
-- **İsteğe Bağlı Bulut Yedekleme:** Ayarlar ekranından açıkça etkinleştirilmediği sürece hiçbir kütüphane verisi buluta iletilmez. Etkinleştirildiğinde veriler Supabase üzerinde uçtan uca kullanıcıya özel satır düzeyinde güvenlik (RLS) ile korunur.
+- **İsteğe Bağlı Bulut Yedekleme:** Bulut varsayılan olarak kapalıdır. Yedekleme ve geri yükleme için Supabase e-posta adresinizle kimliğinizi doğrular. Eşitlemeyi açarsanız hesap kimliğinizle birlikte kitap bilgileri, okuma durumları, raflar, tarama sayıları, ödünç alanların adları, iletişim bilgileri, tarihler ve notlar saklanır. Paylaşma izniniz olmayan bilgileri girmeyin. Erişim, hesap bazında satır düzeyi güvenlikle sınırlandırılır.
 - **Hata ve Tanılama Kayıtları:** Uygulamanın kararlılığını sağlamak amacıyla anonimleştirilmiş çökme raporları ve performans metrikleri (kişisel veya görsel veri içermeksizin) toplanabilir.
 
 ### 3. Kullanıcı Hakları ve Veri Kontrolü
-- **Tam Veri Dışa Aktarma:** Kütüphanenizi dilediğiniz zaman standart CSV veya JSON formatında tek tıkla dışa aktarabilirsiniz.
-- **Kalıcı Silme:** Ayarlar menüsünden "Kütüphaneyi Sıfırla" seçeneğiyle tüm yerel kayıtları ve sırt kırpımlarını kalıcı olarak silebilirsiniz.
+- **Dışa Aktarma:** CSV onaylanan kitapları içerir. JSON yedeği ödünç bilgilerini de içerir ve şifresizdir. Dosyayı güvenli bir yerde saklayın.
+- **Kalıcı Silme:** Kütüphaneyi Sıfırla yerel kütüphane kayıtlarını siler. Görsel dosyaları, dışa aktarılan yedekler ve bulut verileri ayrıca yönetilir. Bulut hesabınızı ve kayıtlarınızı silme talebi için aşağıdaki iletişim adresini kullanın.
 
 ---
 
@@ -43,12 +43,12 @@ Privacy by design is our foundation:
 - **Camera Access:** Used strictly during active shelf scanning to capture still images with roll/pitch guidance. No persistent video stream is recorded.
 - **OCR Text Tokens:** Text recognized on book spines is matched against our Open Library derived catalog index.
 - **Local Library Storage:** Book records, shelf arrangements, and reading statuses are stored locally on your device in an encrypted SQLite database via Drift.
-- **Optional Cloud Sync:** Disabled by default. If explicitly toggled in Settings, metadata synchronizes with encrypted cloud storage protected by PostgreSQL Row-Level Security (RLS).
+- **Optional Cloud Sync:** Cloud sync is off by default. Supabase uses your email for backup and recovery authentication. Enabling sync stores your account ID, book details, reading status, shelves, scan counts, borrower names and contact details, dates and notes. Only enter information you have permission to share. Row-level security restricts access by account.
 - **Diagnostics:** Optional, non-identifiable crash events and performance telemetry may be collected strictly to improve application stability.
 
 ### 3. User Ownership & Data Rights
-- **Export Anytime:** Download your full archival collection at any time in standardized RFC 4180 CSV or structured JSON format.
-- **Instant Library Wipe:** Use the "Reset Library" option under Settings to permanently delete all local databases and cached spine crops.
+- **Export Anytime:** CSV includes confirmed books. JSON backups include loan records and are unencrypted. Keep them private.
+- **Local Reset:** Reset Library clears local library records. Image files, exported backups and cloud copies are separate. Contact us below to request removal of your cloud account and records.
 
 ---
 

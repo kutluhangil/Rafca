@@ -378,7 +378,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exportJson => 'Export as JSON';
 
   @override
-  String get exportJsonSubtitle => 'Full data dump for developers and backup';
+  String get cloudNotice =>
+      'Cloud sync sends books, shelves, scan counts, borrower names, contact details and notes to Supabase. Local reset keeps cloud data.';
+
+  @override
+  String get restoreFile => 'Restore JSON backup';
+
+  @override
+  String get restoreCloud => 'Restore from cloud';
+
+  @override
+  String get backupEmail => 'Verify backup email';
+
+  @override
+  String get backupCode => 'Enter the code from your email';
+
+  @override
+  String get backupFailed =>
+      'Could not complete the operation. Check your file or your connection and account details.';
+
+  @override
+  String get restoreEmpty =>
+      'Requires an empty library with no pending changes.';
+
+  @override
+  String get restoreDone => 'Library restored.';
+
+  @override
+  String get disableSyncFirst => 'Turn off cloud sync before importing JSON.';
+
+  @override
+  String get exportJsonSubtitle =>
+      'Unencrypted backup without photos. May include borrower details.';
 
   @override
   String get clearLibrary => 'Reset Library';
@@ -411,7 +442,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyContent =>
-      'Photos and spine crops stay on your device. Only plain text read by OCR is sent to the server — and only for matching.';
+      'Shelf photos stay on your device. Matching sends OCR text. AI Enhance sends one spine crop only when requested.';
 
   @override
   String get nocturnalArchivist => 'Nocturnal Archivist Design System';

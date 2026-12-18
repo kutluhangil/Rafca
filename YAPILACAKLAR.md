@@ -1,35 +1,16 @@
 # Rafça — Yapılacaklar (Yayın Öncesi Manuel Adımlar)
 
-> **Tarih:** 2 Aralık 2026  
-> **Durum:** Kod tabanı, testler (Flutter 192/192, Dart 53/53, Go 36/36), GitHub Actions CI, canlı backend (`https://rafca-match.kutluhangil.dev`), canlı site + gizlilik politikası (`https://rafca.kutluhangil.dev/privacy/`), Android release APK (< 45 MB) ve iOS Xcode simulator derlemesi tamamlandı.  
-> Bu dosya yalnızca **geliştirici hesabın, fiziksel cihazların veya özel anahtarların** gerektiği son manuel adımları içerir.
+18 Aralık 2026 tarihinde güncellendi. Gerçek raf testleri ertelendi.
 
----
+## 1. Open Library
 
-## 1. Sunucudaki 13 GB Open Library Yüklemesini Kontrol Et (İsteğe Bağlı)
-
-- [ ] `macmini-server` üzerindeki 1 TB diskte (`/srv/data/apps/rafca-openlibrary/`) arka planda çalışan tam `ol_dump_2026-10-31` indirmesinin ve Postgres yüklemesinin bittiğini doğrula.
-  - Not: İndirme sürerken bile `rafca-match-postgres-1` zaten **672.567** kitapla (`5.464` Türkçe, `667.087` İngilizce) canlı hizmet veriyor.
-
-```bash
-# Mac terminalinde:
-ssh kutluhan@macmini-server 'tail -n 20 /srv/data/apps/rafca-openlibrary/ingest.log'
-```
-
-- [ ] Çıktıda `ALL DONE` gördükten sonra toplam kayıt sayısını kontrol et:
-
-```bash
-# Mac terminalinde:
-ssh kutluhan@macmini-server 'docker exec rafca-match-postgres-1 psql -U rafca -d rafca -c "SELECT count(*) AS total, count(*) FILTER (WHERE language='\''tur'\'') AS tur, count(*) FILTER (WHERE language='\''eng'\'') AS eng FROM books_index;"'
-```
-
----
+- [x] Yükleme 2 Aralık’ta tamamlandı. 18 Aralık kontrolünde 2.266.266 kitap ve 130.146 Türkçe kayıt doğrulandı.
 
 ## 2. Android Üretim İmzalama Anahtarını (Keystore) Oluştur
 
 > **Kritik uyarı:** `.jks` dosyasını ve şifrelerini güvenli bir yere (ör. şifre yöneticisi + şifreli harici yedek) kaydet. Keystore kaybolursa Google Play Store'da aynı paket adıyla (`com.kutluhangil.rafca`) güncelleme yayınlayamazsın. Bu dosyaları **asla** git'e commit etme (`.gitignore` koruyor).
 
-- [ ] Upload keystore oluştur:
+- [ ] Upload keystore oluştur. Anahtar yapılandırılmadan release derlemesi durur.
 
 ```bash
 # Mac terminalinde:
@@ -74,7 +55,8 @@ cd /Volumes/ProjectClaude/Rafca/deploy/match && docker --context macmini compose
 
 ### B. Supabase Bulut Senkronizasyonu (Opsiyonel Yedekleme)
 - [ ] [Supabase](https://supabase.com/) üzerinde yeni bir proje oluştur.
-- [ ] **Authentication → Providers → Anonymous Sign-Ins** seçeneğini aç.
+- [ ] Supabase e-posta girişini aç. Giriş, kayıt onayı ve eski anonim hesabı bağlama için e-posta şablonlarında tek kullanımlık kodu (`{{ .Token }}`) göster. Yeni telefonda aynı e-postayla boş kütüphaneye geri yüklemeyi test et.
+- [ ] Güncel gizlilik sayfasını yayınla ve bulut hesabı silme sürecini doğrula.
 - [ ] `supabase/migrations/` altındaki 4 SQL dosyasını tarih sırasıyla (20260827 → 20261202) SQL Editor veya `supabase db push` ile uygula:
   1. `20260827090000_extensions.sql`
   2. `20260827090100_books_index.sql`

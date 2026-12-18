@@ -3,6 +3,8 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rafca/core/database/app_database.dart';
 import 'package:rafca/core/database/tables.dart';
+import 'package:rafca/core/database/library_backup.dart';
+import 'package:rafca/core/sync/cloud_restore.dart';
 import 'package:rafca/core/sync/cloud_sync_service.dart';
 
 class _RecordingSyncGateway implements RemoteSyncGateway {
@@ -164,7 +166,15 @@ void main() {
         at: now,
       );
 
-      final report = await service.syncPending();
+      // Editing a parent after the loan must not invert foreign-key order.
+      await db.syncQueueDao.enqueue(
+        entity: SyncEntity.shelf,
+        rowId: 'shelf_living_room',
+        operation: SyncOperation.upsert,
+      );
+      final request = service.syncPending();
+      expect(service.syncPending(), same(request));
+      final report = await request;
       expect(report.synced, 4);
       expect(report.failed, 0);
       expect(await db.syncQueueDao.pending(), isEmpty);
@@ -180,6 +190,26 @@ void main() {
       final bookPayload = gateway.upserts[1].$2;
       final scanPayload = gateway.upserts[2].$2;
       final loanPayload = gateway.upserts[3].$2;
+
+      final restored = AppDatabase.forTesting(NativeDatabase.memory());
+      addTearDown(restored.close);
+      await CloudRestore(
+        LibraryBackup(restored),
+        (table, offset) async => gateway.upserts
+            .where((u) => u.$1 == table)
+            .skip(offset)
+            .map((u) => u.$2)
+            .toList(),
+      ).run();
+      final book = await restored.select(restored.userBooks).getSingle();
+      expect(book.shelfPosition, 3);
+      expect(book.manualTitle, 'Tutunamayanlar');
+      expect(book.pendingSync, isFalse);
+      expect(
+        (await restored.select(restored.bookLoans).getSingle()).userBookId,
+        book.id,
+      );
+      expect(await restored.syncQueueDao.pending(), isEmpty);
 
       // Foreign keys match deterministic UUIDs
       expect(bookPayload['shelf_id'], equals(shelfPayload['id']));

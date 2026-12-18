@@ -16,7 +16,9 @@ void main() {
   });
 
   Future<void> insertShelf(String id) {
-    return database.into(database.shelves).insert(
+    return database
+        .into(database.shelves)
+        .insert(
           ShelvesCompanion.insert(
             id: id,
             name: 'Salon',
@@ -26,9 +28,9 @@ void main() {
   }
 
   Future<Shelf> readShelf(String id) {
-    return (database.select(database.shelves)
-          ..where((row) => row.id.equals(id)))
-        .getSingle();
+    return (database.select(
+      database.shelves,
+    )..where((row) => row.id.equals(id))).getSingle();
   }
 
   group('schema', () {
@@ -39,29 +41,33 @@ void main() {
     });
 
     test('authors survive the round trip, empty list included', () async {
-      await database.into(database.catalogBooks).insert(
+      await database
+          .into(database.catalogBooks)
+          .insert(
             CatalogBooksCompanion.insert(
               id: Value(1),
               title: 'Tutunamayanlar',
               authors: const Value(['Oğuz Atay', 'Başkası']),
             ),
           );
-      await database.into(database.catalogBooks).insert(
-            CatalogBooksCompanion.insert(id: Value(2), title: 'Anonim'),
-          );
+      await database
+          .into(database.catalogBooks)
+          .insert(CatalogBooksCompanion.insert(id: Value(2), title: 'Anonim'));
 
       final books = await database.select(database.catalogBooks).get();
 
-      expect(
-        books.firstWhere((book) => book.id == 1).authors,
-        ['Oğuz Atay', 'Başkası'],
-      );
+      expect(books.firstWhere((book) => book.id == 1).authors, [
+        'Oğuz Atay',
+        'Başkası',
+      ]);
       expect(books.firstWhere((book) => book.id == 2).authors, isEmpty);
     });
 
     test('a user book cannot point at a shelf that is not there', () async {
       expect(
-        () => database.into(database.userBooks).insert(
+        () => database
+            .into(database.userBooks)
+            .insert(
               UserBooksCompanion.insert(
                 id: 'book-1',
                 confidence: MatchConfidence.review,
@@ -118,7 +124,9 @@ void main() {
 
     test('the same row id in two entities is two entries', () async {
       await insertShelf('same-id');
-      await database.into(database.userBooks).insert(
+      await database
+          .into(database.userBooks)
+          .insert(
             UserBooksCompanion.insert(
               id: 'same-id',
               confidence: MatchConfidence.matched,
@@ -177,30 +185,41 @@ void main() {
       expect((await readShelf('shelf-1')).pendingSync, isTrue);
     });
 
-    test('completing an entry twice is reported, not ignored', () async {
-      await insertShelf('shelf-1');
-      final dao = database.syncQueueDao;
-      await dao.enqueue(
-        entity: SyncEntity.shelf,
-        rowId: 'shelf-1',
-        operation: SyncOperation.upsert,
-      );
-      final entryId = (await dao.pending()).single.id;
-      await dao.markSynced(entryId);
-
-      expect(
-        () => dao.markSynced(entryId),
-        throwsA(isA<StateError>()),
-      );
-    });
+    test(
+      'late success and failure cannot remove or alter a newer edit',
+      () async {
+        await insertShelf('shelf-1');
+        final dao = database.syncQueueDao;
+        await dao.enqueue(
+          entity: SyncEntity.shelf,
+          rowId: 'shelf-1',
+          operation: SyncOperation.upsert,
+        );
+        final entryId = (await dao.pending()).single.id;
+        await dao.enqueue(
+          entity: SyncEntity.shelf,
+          rowId: 'shelf-1',
+          operation: SyncOperation.upsert,
+        );
+        await dao.markSynced(entryId);
+        await dao.markFailed(entryId, 'late');
+        final latest = (await dao.pending()).single;
+        expect(latest.id, isNot(entryId));
+        expect(latest.attempts, 0);
+        expect(
+          (await database.select(database.shelves).getSingle()).pendingSync,
+          isTrue,
+        );
+      },
+    );
 
     test('a deleted row can still be queued for deletion', () async {
       await insertShelf('shelf-1');
       final dao = database.syncQueueDao;
 
-      await (database.delete(database.shelves)
-            ..where((row) => row.id.equals('shelf-1')))
-          .go();
+      await (database.delete(
+        database.shelves,
+      )..where((row) => row.id.equals('shelf-1'))).go();
       await dao.enqueue(
         entity: SyncEntity.shelf,
         rowId: 'shelf-1',
@@ -230,10 +249,10 @@ void main() {
         operation: SyncOperation.upsert,
       );
 
-      expect(
-        (await dao.pending()).map((entry) => entry.rowId),
-        ['shelf-1', 'shelf-2'],
-      );
+      expect((await dao.pending()).map((entry) => entry.rowId), [
+        'shelf-1',
+        'shelf-2',
+      ]);
     });
   });
 }

@@ -45,13 +45,7 @@ android {
 
     buildTypes {
         release {
-            // Uses `android/key.properties` when present (production Play upload);
-            // falls back to debug signing for local release verification builds.
-            signingConfig = if (hasReleaseKeystore) {
-                signingConfigs.getByName("release")
-            } else {
-                signingConfigs.getByName("debug")
-            }
+            if (hasReleaseKeystore) signingConfig = signingConfigs.getByName("release")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -68,4 +62,12 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+tasks.matching { it.name == "preReleaseBuild" }.configureEach {
+    doFirst {
+        check(hasReleaseKeystore) {
+            "Release signing requires android/key.properties and an upload keystore."
+        }
+    }
 }

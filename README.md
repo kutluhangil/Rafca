@@ -69,7 +69,7 @@ The interface borrows the calm of a quiet library at midnight: an obsidian-ink b
 | **Onboarding** | A 3-screen Nocturnal Archivist walkthrough on first launch explaining shelf scanning, on-device privacy, and collection tools. |
 | **Archivist Wrapped** | A year-in-books summary with shareable cards. |
 | **Shelf cards** | Share a shelf as an image. |
-| **Local library & optional sync** | Drift on SQLite: opens instantly offline, with optional Supabase anonymous cloud backup (`--dart-define=SUPABASE_URL=...`) that never uploads photos. |
+| **Local library & optional sync** | Drift on SQLite: opens instantly offline, with optional Supabase email-code cloud backup (`--dart-define=SUPABASE_URL=...`) that never uploads photos. |
 
 <img src="docs/media/divider.svg" width="100%" alt="">
 
@@ -84,7 +84,7 @@ The interface borrows the calm of a quiet library at midnight: an obsidian-ink b
 | **Performance budgets** | Budget evaluation tests, a synthetic pipeline benchmark, and a hard 15 MB cap on bundled fonts and design assets |
 | **Database** | The Supabase schema, row-level security and pgTAP tests live with the code |
 
-Before any feature work, a phase-0 accuracy spike ran the whole pipeline end to end on a labelled shelf set; the golden test keeps the result within ±3 % from then on. A signed release checklist closes every phase.
+Before any feature work, a phase-0 accuracy spike ran the whole pipeline end to end on a labelled synthetic shelf set; the golden test keeps the result within ±3 % from then on. A signed release checklist closes every phase.
 
 <img src="docs/media/divider.svg" width="100%" alt="">
 

@@ -315,7 +315,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(AlertDialog), findsOneWidget);
-      expect(find.textContaining('Fotoğraflar ve sırt kırpımları yalnızca cihazınızda saklanır'), findsOneWidget);
+      expect(find.textContaining('Raf fotoğrafları cihazda kalır'), findsOneWidget);
 
       await tester.tap(find.byType(PrimaryButton));
       await tester.pumpAndSettle();

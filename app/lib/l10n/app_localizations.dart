@@ -800,10 +800,64 @@ abstract class AppLocalizations {
   /// **'JSON Olarak Dışa Aktar'**
   String get exportJson;
 
+  /// No description provided for @cloudNotice.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bulut açıldığında kitaplar, raflar, tarama sayıları, ödünç alanların adı, iletişim bilgileri ve notlar Supabase’e gönderilir. Yerel sıfırlama bulutu silmez.'**
+  String get cloudNotice;
+
+  /// No description provided for @restoreFile.
+  ///
+  /// In tr, this message translates to:
+  /// **'JSON yedeğini yükle'**
+  String get restoreFile;
+
+  /// No description provided for @restoreCloud.
+  ///
+  /// In tr, this message translates to:
+  /// **'Buluttan geri yükle'**
+  String get restoreCloud;
+
+  /// No description provided for @backupEmail.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yedekleme için e-posta doğrula'**
+  String get backupEmail;
+
+  /// No description provided for @backupCode.
+  ///
+  /// In tr, this message translates to:
+  /// **'E-postadaki kodu gir'**
+  String get backupCode;
+
+  /// No description provided for @backupFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'İşlem tamamlanamadı. Dosyayı veya bağlantı ve hesap bilgilerini kontrol et.'**
+  String get backupFailed;
+
+  /// No description provided for @restoreEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yalnızca boş kütüphaneye yüklenebilir. Bekleyen eşitleme bulunmamalı.'**
+  String get restoreEmpty;
+
+  /// No description provided for @restoreDone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kütüphane geri yüklendi.'**
+  String get restoreDone;
+
+  /// No description provided for @disableSyncFirst.
+  ///
+  /// In tr, this message translates to:
+  /// **'JSON yüklemeden önce bulut eşitlemesini kapat.'**
+  String get disableSyncFirst;
+
   /// No description provided for @exportJsonSubtitle.
   ///
   /// In tr, this message translates to:
-  /// **'Geliştiriciler ve yedekleme için tam veri dökümü'**
+  /// **'Fotoğrafsız, şifresiz yedek. Ödünç alanların bilgilerini içerebilir.'**
   String get exportJsonSubtitle;
 
   /// No description provided for @clearLibrary.
@@ -863,7 +917,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyContent.
   ///
   /// In tr, this message translates to:
-  /// **'Fotoğraflar ve sırt kırpımları yalnızca cihazınızda saklanır. Sunucuya yalnızca OCR ile okunan düz metin gönderilir — o da yalnızca eşleştirme için.'**
+  /// **'Raf fotoğrafları cihazda kalır. Eşleştirme için OCR metni, yalnızca AI ile Netleştir seçildiğinde tek bir sırt kırpımı gönderilir.'**
   String get privacyContent;
 
   /// No description provided for @nocturnalArchivist.

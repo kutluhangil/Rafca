@@ -40,15 +40,8 @@ class SyncQueueDao extends DatabaseAccessor<AppDatabase>
           operation: operation,
           enqueuedAt: now,
         ),
-        onConflict: DoUpdate(
-          (_) => SyncQueueEntriesCompanion(
-            operation: Value(operation),
-            enqueuedAt: Value(now),
-            attempts: const Value(0),
-            lastError: const Value(null),
-          ),
-          target: [syncQueueEntries.entity, syncQueueEntries.rowId],
-        ),
+        // A fresh autoincrement id keeps stale network replies from clearing a later edit.
+        mode: InsertMode.insertOrReplace,
       );
       await _setPendingSync(entity: entity, rowId: rowId, pending: true);
     });
@@ -56,18 +49,19 @@ class SyncQueueDao extends DatabaseAccessor<AppDatabase>
 
   /// Everything the server still owes, oldest first.
   Future<List<SyncQueueEntry>> pending() {
-    return (select(syncQueueEntries)
-          ..orderBy([(entry) => OrderingTerm.asc(entry.id)]))
-        .get();
+    return (select(
+      syncQueueEntries,
+    )..orderBy([(entry) => OrderingTerm.asc(entry.id)])).get();
   }
 
   /// Drops [entryId] and clears its row's flag, after the server accepted it.
   Future<void> markSynced(int entryId) {
     return transaction(() async {
-      final entry = await _require(entryId);
-      await (delete(syncQueueEntries)
-            ..where((queued) => queued.id.equals(entryId)))
-          .go();
+      final entry = await _find(entryId);
+      if (entry == null) return;
+      await (delete(
+        syncQueueEntries,
+      )..where((queued) => queued.id.equals(entryId))).go();
       await _setPendingSync(
         entity: entry.entity,
         rowId: entry.rowId,
@@ -82,10 +76,11 @@ class SyncQueueDao extends DatabaseAccessor<AppDatabase>
   /// to say why without anyone having to reproduce it.
   Future<void> markFailed(int entryId, String error) {
     return transaction(() async {
-      final entry = await _require(entryId);
-      await (update(syncQueueEntries)
-            ..where((queued) => queued.id.equals(entryId)))
-          .write(
+      final entry = await _find(entryId);
+      if (entry == null) return;
+      await (update(
+        syncQueueEntries,
+      )..where((queued) => queued.id.equals(entryId))).write(
         SyncQueueEntriesCompanion(
           attempts: Value(entry.attempts + 1),
           lastError: Value(error),
@@ -94,19 +89,9 @@ class SyncQueueDao extends DatabaseAccessor<AppDatabase>
     });
   }
 
-  Future<SyncQueueEntry> _require(int entryId) async {
-    final entry = await (select(syncQueueEntries)
-          ..where((queued) => queued.id.equals(entryId)))
-        .getSingleOrNull();
-    if (entry == null) {
-      throw StateError(
-        'Sync queue entry $entryId does not exist. It was either already '
-        'completed or never enqueued; completing an entry twice means the '
-        'drainer lost track of what it leased.',
-      );
-    }
-    return entry;
-  }
+  Future<SyncQueueEntry?> _find(int entryId) => (select(
+    syncQueueEntries,
+  )..where((queued) => queued.id.equals(entryId))).getSingleOrNull();
 
   /// A [SyncOperation.delete] leaves no row to flag, so an update that matches
   /// nothing is the expected outcome there, not a failure.
@@ -118,17 +103,21 @@ class SyncQueueDao extends DatabaseAccessor<AppDatabase>
     final flag = Value(pending);
     switch (entity) {
       case SyncEntity.shelf:
-        await (update(shelves)..where((row) => row.id.equals(rowId)))
-            .write(ShelvesCompanion(pendingSync: flag));
+        await (update(shelves)..where((row) => row.id.equals(rowId))).write(
+          ShelvesCompanion(pendingSync: flag),
+        );
       case SyncEntity.userBook:
-        await (update(userBooks)..where((row) => row.id.equals(rowId)))
-            .write(UserBooksCompanion(pendingSync: flag));
+        await (update(userBooks)..where((row) => row.id.equals(rowId))).write(
+          UserBooksCompanion(pendingSync: flag),
+        );
       case SyncEntity.scan:
-        await (update(scans)..where((row) => row.id.equals(rowId)))
-            .write(ScansCompanion(pendingSync: flag));
+        await (update(scans)..where((row) => row.id.equals(rowId))).write(
+          ScansCompanion(pendingSync: flag),
+        );
       case SyncEntity.loan:
-        await (update(bookLoans)..where((row) => row.id.equals(rowId)))
-            .write(BookLoansCompanion(pendingSync: flag));
+        await (update(bookLoans)..where((row) => row.id.equals(rowId))).write(
+          BookLoansCompanion(pendingSync: flag),
+        );
     }
   }
 }

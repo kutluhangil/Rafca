@@ -101,12 +101,7 @@ class SupabaseRemoteSyncGateway implements RemoteSyncGateway {
     final existing = _resolvedClient.auth.currentUser;
     if (existing != null) return existing.id;
 
-    final response = await _resolvedClient.auth.signInAnonymously();
-    final user = response.user ?? _resolvedClient.auth.currentUser;
-    if (user == null) {
-      throw StateError('Supabase anonymous sign-in returned no user.');
-    }
-    return user.id;
+    throw StateError('Sign in before syncing.');
   }
 
   @override
@@ -140,7 +135,12 @@ class CloudSyncService {
 
   bool get isConfigured => gateway.isConfigured;
 
-  Future<SyncReport> syncPending() async {
+  Future<SyncReport>? _running;
+
+  Future<SyncReport> syncPending() =>
+      _running ??= _drain().whenComplete(() => _running = null);
+
+  Future<SyncReport> _drain() async {
     if (!gateway.isConfigured) {
       return const SyncReport(
         synced: 0,
@@ -149,7 +149,7 @@ class CloudSyncService {
       );
     }
 
-    final entries = await db.syncQueueDao.pending();
+    final entries = (await db.syncQueueDao.pending()).toList();
     if (entries.isEmpty) {
       return const SyncReport(synced: 0, failed: 0);
     }
@@ -169,6 +169,11 @@ class CloudSyncService {
     var failed = 0;
     String? lastError;
 
+    // Re-enqueuing a shelf or book can move it behind its dependants.
+    entries.sort((a, b) {
+      final order = a.entity.index.compareTo(b.entity.index);
+      return order == 0 ? a.id.compareTo(b.id) : order;
+    });
     for (final entry in entries) {
       try {
         await _syncEntry(entry, userId);

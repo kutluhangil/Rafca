@@ -30,6 +30,10 @@
 - [x] **iOS CocoaPods & Xcode Build:** `sentry_flutter ^10.7.0` güncellemesiyle Xcode 27 / SPM uyumluluğu sağlandı; `pod install` ve `flutter build ios --simulator --no-codesign` (`Runner.app`) hatasız derlendi.
 - [x] **Veri Şeması & RLS:** Supabase `user_books.shelf_position` ve `book_loans` migration'ı (`supabase/migrations/20261202090000_book_loans_and_shelf_position.sql`) PostgreSQL 16/17 üzerinde doğrulandı; `CloudSyncService` + `SyncQueueDao` drainer'ı ham fotoğraf (`capture_path`) aktarmadan senkronize eder.
 
+- [x] Faz 1 için yerel JSON ve sahte sunucuyla bulut geri yükleme, kuyruk yarışları ve imzasız release engeli sınandı.
+- [ ] Üretim anahtarıyla yeni sürümün boyutunu tekrar ölç. Önceki APK boyutu yeni paketi doğrulamaz.
+- [ ] E-posta koduyla giriş ve ikinci cihazda kurtarmayı canlı Supabase üzerinde test et. Gizlilik sayfasının güncel metnini yayınla.
+
 ### C. Canlı Altyapı (`macmini-server` + Cloudflare Tunnel)
 - [x] **Eşleştirme API'si:** `https://rafca-match.kutluhangil.dev` (`/v1/health`, `/v1/match`, `/v1/enhance`), TLS/HTTPS, PostgreSQL 17 `pg_trgm` + `tsvector` + Open Library Search fallback.
 - [x] **Tanıtım & Gizlilik Politikası Sitesi:** `https://rafca.kutluhangil.dev` ve `https://rafca.kutluhangil.dev/privacy/` HTTP 200 canlı.

@@ -157,7 +157,7 @@
     <header>
       <div class="badge">Nocturnal Archivist</div>
       <h1>Rafça Gizlilik Politikası</h1>
-      <div class="updated">Son Güncelleme / Last Updated: 2 Aralık 2026</div>
+      <div class="updated">Son Güncelleme / Last Updated: 18 Aralık 2026</div>
       <div class="lang-switch">
         <button class="lang-btn active" id="btn-tr" onclick="setLang('tr')">Türkçe</button>
         <button class="lang-btn" id="btn-en" onclick="setLang('en')">English</button>
@@ -183,7 +183,7 @@
           <li><strong>Kamera Erişimi:</strong> Yalnızca raf tarama işlemi sırasında anlık fotoğraf çekmek ve açı tesviyesi (su terazisi) ile doğru kadrajı sağlamak için kullanılır. Sürekli video kaydı yapılmaz.</li>
           <li><strong>OCR Metinleri:</strong> Kitap eşleştirmesi yapabilmek için sırt üzerinden okunan karakter dizileri Open Library ve yerel katalog indeksinde sorgulanır.</li>
           <li><strong>Kütüphane Kayıtları:</strong> Eklediğiniz kitaplar, oluşturduğunuz raflar ve okuma durumları cihazınızdaki yerel SQLite veritabanında tutulur.</li>
-          <li><strong>İsteğe Bağlı Bulut Yedekleme:</strong> Ayarlar ekranından açıkça etkinleştirilmediği sürece hiçbir kütüphane verisi buluta iletilmez. Etkinleştirildiğinde veriler uçtan uca kullanıcıya özel satır düzeyinde güvenlik (RLS) ile korunur.</li>
+          <li><strong>İsteğe Bağlı Bulut Yedekleme:</strong> Bulut varsayılan olarak kapalıdır. Yedekleme ve geri yükleme için Supabase e-posta adresinizle kimliğinizi doğrular. Eşitlemeyi açarsanız hesap kimliğinizle birlikte kitap bilgileri, okuma durumları, raflar, tarama sayıları, ödünç alanların adları, iletişim bilgileri, tarihler ve notlar saklanır. Paylaşma izniniz olmayan bilgileri girmeyin. Erişim, hesap bazında satır düzeyi güvenlikle sınırlandırılır.</li>
           <li><strong>Hata ve Tanılama Kayıtları:</strong> Uygulamanın kararlılığını sağlamak amacıyla anonimleştirilmiş çökme raporları (Sentry) ve performans metrikleri (kişisel veya görsel veri içermeksizin) toplanabilir.</li>
         </ul>
       </div>
@@ -191,8 +191,8 @@
       <div class="section-card">
         <h2>3. Kullanıcı Hakları ve Veri Kontrolü</h2>
         <ul>
-          <li><strong>Tam Veri Dışa Aktarma:</strong> Kütüphanenizi dilediğiniz zaman standart RFC 4180 CSV veya JSON formatında tek tıkla dışa aktarabilirsiniz.</li>
-          <li><strong>Kalıcı Silme:</strong> Ayarlar menüsünden "Kütüphaneyi Sıfırla" seçeneğiyle tüm yerel kayıtları ve sırt kırpımlarını kalıcı olarak silebilirsiniz.</li>
+          <li><strong>Dışa Aktarma:</strong> CSV onaylanan kitapları içerir. JSON yedeği ödünç bilgilerini de içerir ve şifresizdir. Dosyayı güvenli bir yerde saklayın.</li>
+          <li><strong>Kalıcı Silme:</strong> Kütüphaneyi Sıfırla yerel kütüphane kayıtlarını siler. Görsel dosyaları, dışa aktarılan yedekler ve bulut verileri ayrıca yönetilir. Bulut hesabınızı ve kayıtlarınızı silme talebi için aşağıdaki iletişim adresini kullanın.</li>
         </ul>
       </div>
     </main>
@@ -216,7 +216,7 @@
           <li><strong>Camera Access:</strong> Used strictly during active shelf scanning to capture still images with roll/pitch guidance. No persistent video stream is recorded.</li>
           <li><strong>OCR Text Tokens:</strong> Text recognized on book spines is matched against our Open Library derived catalog index.</li>
           <li><strong>Local Library Storage:</strong> Book records, shelf arrangements, and reading statuses are stored locally on your device in an encrypted SQLite database via Drift.</li>
-          <li><strong>Optional Cloud Sync:</strong> Disabled by default. If explicitly toggled in Settings, metadata synchronizes with encrypted cloud storage protected by PostgreSQL Row-Level Security (RLS).</li>
+          <li><strong>Optional Cloud Sync:</strong> Cloud sync is off by default. Supabase uses your email for backup and recovery authentication. Enabling sync stores your account ID, book details, reading status, shelves, scan counts, borrower names and contact details, dates and notes. Only enter information you have permission to share. Row-level security restricts access by account.</li>
           <li><strong>Diagnostics:</strong> Optional, non-identifiable crash events (Sentry) and performance telemetry may be collected strictly to improve application stability.</li>
         </ul>
       </div>
@@ -224,8 +224,8 @@
       <div class="section-card">
         <h2>3. User Ownership & Data Rights</h2>
         <ul>
-          <li><strong>Export Anytime:</strong> Download your full archival collection at any time in standardized RFC 4180 CSV or structured JSON format.</li>
-          <li><strong>Instant Library Wipe:</strong> Use the "Reset Library" option under Settings to permanently delete all local databases and cached spine crops.</li>
+          <li><strong>Export Anytime:</strong> CSV includes confirmed books. JSON backups include loan records and are unencrypted. Keep them private.</li>
+          <li><strong>Local Reset:</strong> Reset Library clears local library records. Image files, exported backups and cloud copies are separate. Contact us below to request removal of your cloud account and records.</li>
         </ul>
       </div>
     </main>
