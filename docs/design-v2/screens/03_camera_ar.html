@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="tr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Rafça — Canlı AR Raf Tarayıcı</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-container-lowest": "#0c0e13",
+            "on-secondary-fixed-variant": "#005047",
+            "on-surface": "#e2e2e9",
+            "surface-container-low": "#1a1b21",
+            "surface-container": "#1e1f25",
+            "surface-variant": "#33353a",
+            "surface-bright": "#37393f",
+            "secondary": "#44e2cd",
+            "on-surface-variant": "#d8c3ad",
+            "surface-dim": "#111318",
+            "error-container": "#93000a",
+            "error": "#ffb4ab",
+            "on-secondary": "#003731",
+            "on-tertiary": "#131e8c",
+            "on-tertiary-container": "#2c36a0",
+            "surface-tint": "#ffb95f",
+            "tertiary": "#c5c9ff",
+            "outline": "#a08e7a",
+            "secondary-container": "#03c6b2",
+            "inverse-on-surface": "#2e3036",
+            "primary-fixed": "#ffddb8",
+            "surface-container-high": "#282a2f",
+            "outline-variant": "#534434",
+            "on-tertiary-fixed": "#000767",
+            "background": "#111318",
+            "inverse-primary": "#855300",
+            "primary-fixed-dim": "#ffb95f",
+            "primary-container": "#f59e0b",
+            "tertiary-fixed-dim": "#bdc2ff",
+            "on-error": "#690005",
+            "on-tertiary-fixed-variant": "#2f3aa3",
+            "primary": "#ffc174",
+            "surface-container-highest": "#33353a",
+            "on-secondary-container": "#004d44",
+            "secondary-fixed": "#62fae3",
+            "tertiary-fixed": "#e0e0ff",
+            "on-background": "#e2e2e9",
+            "on-primary-fixed-variant": "#653e00",
+            "on-primary-container": "#613b00",
+            "inverse-surface": "#e2e2e9",
+            "tertiary-container": "#a3abff",
+            "on-secondary-fixed": "#00201c",
+            "on-primary-fixed": "#2a1700",
+            "surface": "#111318",
+            "secondary-fixed-dim": "#3cddc7",
+            "on-primary": "#472a00",
+            "on-error-container": "#ffdad6"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "gutter": "1rem",
+            "space-xs": "0.25rem",
+            "space-sm": "0.5rem",
+            "margin": "1.25rem",
+            "space-xl": "2rem",
+            "space-md": "1rem",
+            "space-lg": "1.5rem"
+          },
+          "fontFamily": {
+            "label-md": ["JetBrains Mono"],
+            "label-sm": ["JetBrains Mono"],
+            "headline-sm": ["Plus Jakarta Sans"],
+            "body-md": ["Inter"],
+            "label-lg": ["JetBrains Mono"],
+            "headline-md": ["Plus Jakarta Sans"],
+            "body-lg": ["Inter"],
+            "display-lg-mobile": ["Plus Jakarta Sans"],
+            "display-lg": ["Plus Jakarta Sans"],
+            "headline-lg": ["Plus Jakarta Sans"],
+            "body-sm": ["Inter"]
+          },
+          "fontSize": {
+            "label-md": ["11px", { "lineHeight": "16px", "letterSpacing": "0.06em", "fontWeight": "500" }],
+            "label-sm": ["10px", { "lineHeight": "14px", "letterSpacing": "0.08em", "fontWeight": "500" }],
+            "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-lg": ["13px", { "lineHeight": "18px", "letterSpacing": "0.04em", "fontWeight": "600" }],
+            "headline-md": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "display-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "display-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+
+    @keyframes laserSweep {
+      0% {
+        top: 12%;
+        opacity: 0.35;
+      }
+      15% {
+        opacity: 1;
+      }
+      50% {
+        top: 84%;
+        opacity: 1;
+      }
+      85% {
+        opacity: 1;
+      }
+      100% {
+        top: 12%;
+        opacity: 0.35;
+      }
+    }
+
+    .animate-laser-sweep {
+      animation: laserSweep 4.2s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+    }
+
+    @keyframes pulseAura {
+      0%, 100% {
+        transform: scale(1);
+        opacity: 0.55;
+      }
+      50% {
+        transform: scale(1.12);
+        opacity: 0.85;
+      }
+    }
+
+    .animate-pulse-aura {
+      animation: pulseAura 2.6s ease-in-out infinite;
+    }
+
+    @keyframes floatBadge {
+      0%, 100% {
+        transform: translateY(0px);
+      }
+      50% {
+        transform: translateY(-3px);
+      }
+    }
+
+    .animate-float-slow {
+      animation: floatBadge 3.8s ease-in-out infinite;
+    }
+  </style>
+  <link rel="stylesheet" href="kinetic.css">
+</head>
+<body class="bg-surface text-on-surface antialiased selection:bg-primary-container selection:text-on-primary-container overflow-hidden">
+<!-- Full-bleed Mobile Optical Camera & AR Viewport -->
+<main class="relative w-full h-[100dvh] max-w-md mx-auto overflow-hidden bg-surface-container-lowest shadow-2xl">
+<!-- Live Camera Preview Background -->
+<img alt="Rafça canlı kamera önizlemesi" class="absolute inset-0 w-full h-full object-cover object-center scale-[1.02]" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB3P5Cfc670FtRjalBIMKophLTFKvUbJLDQlsmVum_sNaeEbrFzh2USXsCrJ3lBrsg-vesAaLreOZpQ-rnk4cmp4cvz4A_Ir6WoM2pyfpYRO0wbEmK5eay-M5STypisV8cZmI_pqhLk8vNFDc-kNauRsvlGPiKJyV1-z0j6YA21Gq8DvPG8JqUaouqSq_rCwhfDCmBAQd1bevZ5R4ddZaK1dL5t_XdUQ-Te0yNld9A5dXw9DdrlImHZPiOTKvAh"/>
+<!-- Atmospheric Vignette & Contrast Scrims -->
+<div class="absolute inset-0 bg-gradient-to-b from-surface-container-lowest/75 via-transparent to-surface-container-lowest/90 pointer-events-none"></div>
+<div class="absolute inset-0 bg-surface-container-lowest/20 pointer-events-none"></div>
+<!-- 1. Top Frosted Glass HUD Bar -->
+<header class="relative z-30 flex items-center justify-between px-margin pt-4 pb-2">
+<!-- Circular Close Button (X) -->
+<button aria-label="Kapat" class="w-10 h-10 rounded-full bg-surface-container-lowest/65 backdrop-blur-md border border-on-surface/15 flex items-center justify-center text-on-surface hover:bg-surface-container-high/80 active:scale-95 transition-all duration-200 shadow-lg" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+<!-- Precision Gyroscope Level Indicator Pill -->
+<div class="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface-container-lowest/70 backdrop-blur-md border border-secondary/40 shadow-[0_0_18px_rgba(68,226,205,0.22)]">
+<span class="relative flex h-2 w-2">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-secondary"></span>
+</span>
+<span class="font-label-md text-label-md text-secondary tracking-wider">0.2° PARALEL · HAZIR</span>
+</div>
+<!-- Circular Flash Toggle Button -->
+<button aria-label="Flaş" aria-pressed="false" class="w-10 h-10 rounded-full bg-surface-container-lowest/65 backdrop-blur-md border border-on-surface/15 flex items-center justify-center text-on-surface hover:bg-surface-container-high/80 active:scale-95 transition-all duration-200 shadow-lg" id="flash-toggle" type="button">
+<span class="material-symbols-outlined text-[20px]" id="flash-icon">flash_off</span>
+</button>
+</header>
+<!-- 2. Middle Active Scan Zone: Viewfinder Brackets, Laser Beam & AR Spine Overlays -->
+<section class="relative z-20 w-full h-[calc(100dvh-230px)] px-margin flex items-center justify-center">
+<!-- Viewfinder Frame -->
+<div class="relative w-full h-[84%] rounded-xl">
+<!-- Sleek Illuminated Corner Brackets -->
+<!-- Top-Left -->
+<div class="absolute top-0 left-0 w-7 h-7 border-t-2 border-l-2 border-secondary rounded-tl-xl shadow-[0_0_12px_rgba(68,226,205,0.45)]"></div>
+<!-- Top-Right -->
+<div class="absolute top-0 right-0 w-7 h-7 border-t-2 border-r-2 border-secondary rounded-tr-xl shadow-[0_0_12px_rgba(68,226,205,0.45)]"></div>
+<!-- Bottom-Left -->
+<div class="absolute bottom-0 left-0 w-7 h-7 border-b-2 border-l-2 border-primary-container rounded-bl-xl shadow-[0_0_12px_rgba(245,158,11,0.45)]"></div>
+<!-- Bottom-Right -->
+<div class="absolute bottom-0 right-0 w-7 h-7 border-b-2 border-r-2 border-primary-container rounded-br-xl shadow-[0_0_12px_rgba(245,158,11,0.45)]"></div>
+<!-- Shimmering Horizontal Teal-to-Amber Optical Laser Scan Beam -->
+<div class="animate-laser-sweep absolute inset-x-1 pointer-events-none z-20">
+<!-- Subtle Vertical Light Trail -->
+<div class="w-full h-14 -mt-14 bg-gradient-to-t from-secondary/20 via-primary-container/10 to-transparent"></div>
+<!-- Core Laser Line -->
+<div class="w-full h-[2px] bg-gradient-to-r from-secondary via-primary to-primary-container shadow-[0_0_16px_rgba(68,226,205,0.85),0_0_24px_rgba(245,158,11,0.55)]"></div>
+</div>
+<!-- 3. Floating AR Recognition Bounding Boxes & Micro Badges over Book Spines -->
+<!-- Spine 1: Green-Teal Glowing Pill ("✓ OKUNDU · Kara Kitap") -->
+<div class="absolute left-[6%] top-[18%] w-[24%] h-[58%] rounded-lg border border-secondary/70 bg-secondary/10 backdrop-blur-[2px] shadow-[0_0_20px_rgba(68,226,205,0.2)]">
+<!-- Corner Anchor Dots -->
+<span class="absolute -top-1 -left-1 w-2 h-2 rounded-full bg-secondary"></span>
+<span class="absolute -bottom-1 -right-1 w-2 h-2 rounded-full bg-secondary"></span>
+<!-- Floating Micro Badge -->
+<button class="animate-float-slow absolute -top-4 left-1/2 -translate-x-1/2 whitespace-nowrap px-2.5 py-1 rounded-full bg-surface-container-lowest/85 backdrop-blur-md border border-secondary/60 shadow-[0_0_14px_rgba(68,226,205,0.35)] flex items-center gap-1 active:scale-95 transition-transform" type="button">
+<span class="font-label-sm text-label-sm text-secondary font-semibold">✓ OKUNDU · Kara Kitap</span>
+</button>
+</div>
+<!-- Spine 2: Amber Glowing Pill ("★ OKUNACAK · Dune") -->
+<div class="absolute left-[37%] top-[12%] w-[23%] h-[64%] rounded-lg border border-primary-container/80 bg-primary-container/10 backdrop-blur-[2px] shadow-[0_0_20px_rgba(245,158,11,0.25)]">
+<span class="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-primary"></span>
+<span class="absolute -bottom-1 -left-1 w-2 h-2 rounded-full bg-primary"></span>
+<!-- Floating Micro Badge -->
+<button class="animate-float-slow absolute top-[42%] left-1/2 -translate-x-1/2 whitespace-nowrap px-2.5 py-1 rounded-full bg-surface-container-lowest/85 backdrop-blur-md border border-primary-container/70 shadow-[0_0_14px_rgba(245,158,11,0.4)] flex items-center gap-1 active:scale-95 transition-transform" style="animation-delay: 0.8s;" type="button">
+<span class="font-label-sm text-label-sm text-primary font-semibold">★ OKUNACAK · Dune</span>
+</button>
+</div>
+<!-- Spine 3: White Frosted Glass Action Pill ("+ LİSTEYE EKLE · Körlük") -->
+<div class="absolute right-[6%] top-[22%] w-[25%] h-[56%] rounded-lg border border-on-surface/55 bg-on-surface/10 backdrop-blur-[2px] shadow-[0_0_18px_rgba(226,226,233,0.18)]">
+<span class="absolute -top-1 -left-1 w-2 h-2 rounded-full bg-on-surface"></span>
+<span class="absolute -bottom-1 -right-1 w-2 h-2 rounded-full bg-on-surface"></span>
+<!-- Interactive Action Pill -->
+<button class="animate-float-slow absolute -bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap px-2.5 py-1 rounded-full bg-on-surface/20 backdrop-blur-xl border border-on-surface/45 shadow-lg flex items-center gap-1 hover:bg-on-surface/30 active:scale-95 transition-all" id="add-korluk-btn" style="animation-delay: 1.4s;" type="button">
+<span class="font-label-sm text-label-sm text-on-surface font-semibold" id="add-korluk-text">+ LİSTEYE EKLE · Körlük</span>
+</button>
+</div>
+</div>
+</section>
+<!-- 4. Bottom Control Dock -->
+<footer class="absolute bottom-0 inset-x-0 z-30 px-margin pb-6 pt-3 flex flex-col items-center gap-4">
+<!-- Floating Frosted Glass Segmented Mode Switcher Pill -->
+<div aria-label="Tarama Modu" class="inline-flex items-center p-1 rounded-full bg-surface-container-lowest/75 backdrop-blur-xl border border-on-surface/15 shadow-xl" role="tablist">
+<button aria-selected="false" class="mode-btn px-3.5 py-1.5 rounded-full font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-all duration-200" data-mode="RAF SIRTI" role="tab" type="button">
+          RAF SIRTI
+        </button>
+<button aria-selected="false" class="mode-btn px-3.5 py-1.5 rounded-full font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-all duration-200" data-mode="BARKOD" role="tab" type="button">
+          BARKOD
+        </button>
+<button aria-selected="true" class="mode-btn px-3.5 py-1.5 rounded-full font-label-md text-label-md bg-primary-container text-on-primary-container font-semibold shadow-[0_0_16px_rgba(245,158,11,0.45)] transition-all duration-200" data-mode="CANLI AR" role="tab" type="button">
+          CANLI AR
+        </button>
+</div>
+<!-- Shutter & Flanking Controls Row -->
+<div class="w-full flex items-center justify-between px-2">
+<!-- Left: Library Count Pill ("48 Cilt") -->
+<button class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-surface-container-lowest/75 backdrop-blur-xl border border-on-surface/15 text-on-surface hover:bg-surface-container-high/80 active:scale-95 transition-all shadow-lg" type="button">
+<span class="material-symbols-outlined text-[18px] text-primary">auto_stories</span>
+<span class="font-label-lg text-label-lg">48 Cilt</span>
+</button>
+<!-- Center: Tactile Glowing Double-Ring Optical Shutter Button -->
+<div class="relative flex items-center justify-center">
+<!-- Subtle Amber Aura -->
+<div class="animate-pulse-aura absolute w-20 h-20 rounded-full bg-primary-container/30 blur-md pointer-events-none"></div>
+<button aria-label="Rafı Tara" class="relative w-[72px] h-[72px] rounded-full p-1 border-2 border-primary/80 bg-surface-container-lowest/50 backdrop-blur-md shadow-[0_0_24px_rgba(245,158,11,0.4)] active:scale-90 transition-transform duration-150 flex items-center justify-center" id="shutter-btn" type="button">
+<span class="w-full h-full rounded-full bg-gradient-to-tr from-primary-container via-primary to-secondary flex items-center justify-center shadow-inner">
+<span class="material-symbols-outlined text-[28px] text-on-primary-container" style="font-variation-settings: 'FILL' 1;">center_focus_strong</span>
+</span>
+</button>
+</div>
+<!-- Right: Recent Scan Thumbnail Preview -->
+<button aria-label="Son Tarama Önizlemesi" class="relative w-12 h-12 rounded-xl overflow-hidden border-2 border-on-surface/25 bg-surface-container-low shadow-lg hover:border-secondary active:scale-95 transition-all" type="button">
+<img class="w-full h-full object-cover" data-alt="Close-up editorial photograph of a modern hardcover book spine in deep teal and warm amber gold foil lettering resting on a dark oak shelf, soft studio rim lighting, shallow depth of field, high-contrast kinetic glass aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA9phhP4wNJHXyuTQ9p4f_u36uNNIZnWv29fbNgOHhd--vpZVvuefgf9KdLcTHOHPzWLHc6RPPkdd5KOJ5lD8pGzXFkWvzyNQGjjkGEyrZdI39ln1-nnjZJVnjleTxP62LJ_3BpfMgGGuZpR3o8BfZpM89nNU2-OiTp4Gym5Y6CGEea7ve8Vm1DETKwisT2oe-W5Hc0dSdaQWVZpxH0UlHznA3zBay5MZhkjYW9j4gzNmxhYfg-8dpaJUzwkyMb"/>
+<span class="absolute bottom-0.5 right-0.5 w-2.5 h-2.5 rounded-full bg-secondary border border-surface-container-lowest"></span>
+</button>
+</div>
+</footer>
+</main>
+<script>
+    // Flash toggle interaction
+    const flashBtn = document.getElementById('flash-toggle');
+    const flashIcon = document.getElementById('flash-icon');
+    let flashOn = false;
+
+    flashBtn.addEventListener('click', () => {
+      flashOn = !flashOn;
+      flashBtn.setAttribute('aria-pressed', String(flashOn));
+      flashIcon.textContent = flashOn ? 'flash_on' : 'flash_off';
+      flashBtn.classList.toggle('text-primary', flashOn);
+      flashBtn.classList.toggle('border-primary/60', flashOn);
+    });
+
+    // Mode switcher interaction
+    const modeBtns = document.querySelectorAll('.mode-btn');
+    modeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        modeBtns.forEach((b) => {
+          b.setAttribute('aria-selected', 'false');
+          b.classList.remove('bg-primary-container', 'text-on-primary-container', 'font-semibold', 'shadow-[0_0_16px_rgba(245,158,11,0.45)]');
+          b.classList.add('text-on-surface-variant');
+        });
+        btn.setAttribute('aria-selected', 'true');
+        btn.classList.remove('text-on-surface-variant');
+        btn.classList.add('bg-primary-container', 'text-on-primary-container', 'font-semibold', 'shadow-[0_0_16px_rgba(245,158,11,0.45)]');
+      });
+    });
+
+    // AR Spine Action Pill toggle ("+ LİSTEYE EKLE · Körlük")
+    const addKorlukBtn = document.getElementById('add-korluk-btn');
+    const addKorlukText = document.getElementById('add-korluk-text');
+    let korlukAdded = false;
+
+    addKorlukBtn.addEventListener('click', () => {
+      korlukAdded = !korlukAdded;
+      if (korlukAdded) {
+        addKorlukText.textContent = '✓ LİSTEDE · Körlük';
+        addKorlukBtn.classList.remove('bg-on-surface/20', 'border-on-surface/45');
+        addKorlukBtn.classList.add('bg-secondary/25', 'border-secondary/70');
+        addKorlukText.classList.remove('text-on-surface');
+        addKorlukText.classList.add('text-secondary');
+      } else {
+        addKorlukText.textContent = '+ LİSTEYE EKLE · Körlük';
+        addKorlukBtn.classList.add('bg-on-surface/20', 'border-on-surface/45');
+        addKorlukBtn.classList.remove('bg-secondary/25', 'border-secondary/70');
+        addKorlukText.classList.add('text-on-surface');
+        addKorlukText.classList.remove('text-secondary');
+      }
+    });
+  </script>
+  <script src="kinetic.js"></script>
+</body></html>

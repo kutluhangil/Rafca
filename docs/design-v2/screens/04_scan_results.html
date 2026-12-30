@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="tr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Rafça — Tarama Sonuçları</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-primary-container": "#613b00",
+            "tertiary-fixed": "#e0e0ff",
+            "on-primary": "#472a00",
+            "primary-container": "#f59e0b",
+            "on-secondary-fixed": "#00201c",
+            "secondary-fixed-dim": "#3cddc7",
+            "surface-variant": "#33353a",
+            "surface-tint": "#ffb95f",
+            "surface-dim": "#111318",
+            "surface-container": "#1e1f25",
+            "primary-fixed-dim": "#ffb95f",
+            "error": "#ffb4ab",
+            "secondary-fixed": "#62fae3",
+            "surface-container-highest": "#33353a",
+            "on-error-container": "#ffdad6",
+            "surface": "#111318",
+            "surface-container-lowest": "#0c0e13",
+            "surface-bright": "#37393f",
+            "on-secondary": "#003731",
+            "secondary-container": "#03c6b2",
+            "tertiary-container": "#a3abff",
+            "on-surface-variant": "#d8c3ad",
+            "primary": "#ffc174",
+            "primary-fixed": "#ffddb8",
+            "tertiary-fixed-dim": "#bdc2ff",
+            "surface-container-high": "#282a2f",
+            "outline": "#a08e7a",
+            "on-secondary-container": "#004d44",
+            "background": "#111318",
+            "inverse-on-surface": "#2e3036",
+            "on-tertiary": "#131e8c",
+            "inverse-primary": "#855300",
+            "on-error": "#690005",
+            "on-surface": "#e2e2e9",
+            "secondary": "#44e2cd",
+            "on-tertiary-container": "#2c36a0",
+            "on-tertiary-fixed-variant": "#2f3aa3",
+            "surface-container-low": "#1a1b21",
+            "error-container": "#93000a",
+            "tertiary": "#c5c9ff",
+            "inverse-surface": "#e2e2e9",
+            "outline-variant": "#534434",
+            "on-primary-fixed": "#2a1700",
+            "on-secondary-fixed-variant": "#005047",
+            "on-primary-fixed-variant": "#653e00",
+            "on-background": "#e2e2e9",
+            "on-tertiary-fixed": "#000767"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "gutter": "1rem",
+            "margin": "1.25rem",
+            "space-sm": "0.5rem",
+            "space-lg": "1.5rem",
+            "space-md": "1rem",
+            "space-xl": "2rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "body-lg": ["Inter"],
+            "headline-sm": ["Plus Jakarta Sans"],
+            "label-lg": ["JetBrains Mono"],
+            "display-lg": ["Plus Jakarta Sans"],
+            "body-md": ["Inter"],
+            "headline-lg": ["Plus Jakarta Sans"],
+            "label-md": ["JetBrains Mono"],
+            "label-sm": ["JetBrains Mono"],
+            "body-sm": ["Inter"],
+            "headline-md": ["Plus Jakarta Sans"],
+            "display-lg-mobile": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "label-lg": ["13px", { "lineHeight": "18px", "letterSpacing": "0.04em", "fontWeight": "600" }],
+            "display-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "label-md": ["11px", { "lineHeight": "16px", "letterSpacing": "0.06em", "fontWeight": "500" }],
+            "label-sm": ["10px", { "lineHeight": "14px", "letterSpacing": "0.08em", "fontWeight": "500" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "headline-md": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "display-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    .glass-card {
+      background: rgba(30, 31, 37, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      border-left: 1px solid rgba(255, 255, 255, 0.06);
+      border-right: 1px solid rgba(255, 255, 255, 0.06);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    }
+    .glass-pill {
+      background: rgba(26, 27, 33, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    @keyframes scanPulse {
+      0%, 100% { opacity: 0.75; }
+      50% { opacity: 1; }
+    }
+    .animate-scan-pulse {
+      animation: scanPulse 2.4s ease-in-out infinite;
+    }
+  </style>
+  <link rel="stylesheet" href="kinetic.css">
+</head>
+<body class="bg-surface-container-lowest text-on-surface font-body-md antialiased min-h-screen relative overflow-x-hidden selection:bg-secondary/30 selection:text-secondary-fixed">
+<!-- Ambient Mesh Glow Orbs -->
+<div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+<div class="absolute -top-24 -left-20 w-72 h-72 rounded-full bg-secondary/15 blur-3xl"></div>
+<div class="absolute top-36 -right-24 w-80 h-80 rounded-full bg-primary-container/15 blur-3xl"></div>
+<div class="absolute bottom-24 left-1/3 w-64 h-64 rounded-full bg-tertiary-container/10 blur-3xl"></div>
+</div>
+<!-- Top App Bar -->
+<header class="sticky top-0 z-40 bg-surface/70 dark:bg-surface/70 backdrop-blur-md shadow-sm dark:shadow-none flex justify-between items-center w-full px-5 py-3">
+<div class="flex items-center gap-3">
+<button aria-label="Geri" class="w-10 h-10 rounded-full glass-pill flex items-center justify-center text-on-surface hover:bg-surface-container-high active:scale-95 transition-all duration-200" type="button">
+<span class="material-symbols-outlined text-[20px]">arrow_back</span>
+</button>
+<h1 class="font-headline-sm text-headline-sm font-bold text-on-surface tracking-tight">Tarama Sonuçları</h1>
+</div>
+<div class="px-3 py-1.5 rounded-full glass-pill border border-secondary/30 flex items-center gap-1.5 shadow-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span>
+<span class="font-label-md text-label-md text-secondary font-semibold">14 / 16 EŞLEŞTİ</span>
+</div>
+</header>
+<!-- Main Content -->
+<main class="relative z-10 max-w-md mx-auto px-5 pt-3 pb-32 space-y-4">
+<!-- Top Hero Card: Collapsible Bookshelf Preview -->
+<section class="glass-card rounded-xl overflow-hidden shadow-lg transition-all duration-300">
+<div class="px-4 py-3 flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[18px]">view_in_ar</span>
+<span class="font-label-lg text-label-lg text-on-surface">OPTİK RAF ÖNİZLEMESİ</span>
+</div>
+<button aria-label="Önizlemeyi daralt veya genişlet" class="w-8 h-8 rounded-full bg-surface-container-high/80 hover:bg-surface-container-highest flex items-center justify-center text-on-surface-variant active:scale-95 transition-all duration-200" id="togglePreviewBtn" type="button">
+<span class="material-symbols-outlined text-[20px] transition-transform duration-300" id="togglePreviewIcon">expand_less</span>
+</button>
+</div>
+<div class="transition-all duration-300 ease-out overflow-hidden" id="previewContainer">
+<div class="relative mx-4 mb-3 rounded-lg overflow-hidden bg-surface-container-lowest h-48">
+<img alt="Taranan kitaplık rafı önizlemesi" class="w-full h-full object-cover opacity-90" src="shelf_bg.png"/>
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container-lowest/80 via-transparent to-surface-container-lowest/30"></div>
+<!-- Glowing Bounding Boxes over Book Spines -->
+<!-- Matched Spine 1 (Teal) -->
+<div class="absolute top-6 left-[18%] w-7 h-32 rounded-sm border-2 border-secondary bg-secondary/15 shadow-lg animate-scan-pulse">
+<span class="absolute -top-2.5 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded-full bg-secondary text-on-secondary font-label-sm text-label-sm font-bold">99%</span>
+</div>
+<!-- Matched Spine 2 (Teal) -->
+<div class="absolute top-5 left-[34%] w-9 h-36 rounded-sm border-2 border-secondary bg-secondary/15 shadow-lg animate-scan-pulse">
+<span class="absolute -top-2.5 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded-full bg-secondary text-on-secondary font-label-sm text-label-sm font-bold">98%</span>
+</div>
+<!-- Review Spine 3 (Amber) -->
+<div class="absolute top-7 left-[56%] w-8 h-32 rounded-sm border-2 border-primary-container bg-primary-container/20 shadow-lg">
+<span class="absolute -top-2.5 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label-sm text-label-sm font-bold">74%</span>
+</div>
+<!-- Unknown Spine 4 (Coral Rose / Error) -->
+<div class="absolute top-8 left-[74%] w-6 h-28 rounded-sm border-2 border-error bg-error/20 shadow-lg">
+<span class="absolute -top-2.5 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded-full bg-error text-on-error font-label-sm text-label-sm font-bold">?</span>
+</div>
+</div>
+</div>
+<!-- Smooth Horizontal Color-Spectrum Ribbon Strip -->
+<div class="px-4 pb-3.5 pt-1">
+<div class="flex items-center justify-between mb-1.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant">TESPİT EDİLEN SIRT SPEKTRUMU</span>
+<span class="font-label-sm text-label-sm text-secondary">16 SIRT</span>
+</div>
+<div class="h-2 w-full rounded-full overflow-hidden flex bg-surface-container-lowest p-0.5 gap-0.5">
+<div class="h-full w-[14%] rounded-l-full bg-secondary"></div>
+<div class="h-full w-[18%] bg-primary-container"></div>
+<div class="h-full w-[12%] bg-tertiary"></div>
+<div class="h-full w-[16%] bg-secondary-container"></div>
+<div class="h-full w-[15%] bg-primary"></div>
+<div class="h-full w-[10%] bg-error"></div>
+<div class="h-full w-[15%] rounded-r-full bg-secondary"></div>
+</div>
+</div>
+</section>
+<!-- Segmented Status Filter Tabs -->
+<section aria-label="Durum filtreleri" class="glass-pill rounded-full p-1 flex items-center justify-between gap-1" role="tablist">
+<button class="filter-tab flex-1 py-2 px-2.5 rounded-full bg-secondary/20 text-secondary border border-secondary/30 font-label-md text-label-md font-semibold flex items-center justify-center gap-1.5 transition-all duration-200 active:scale-95" data-filter="matched" type="button">
+<span>Eşleşenler (12)</span>
+</button>
+<button class="filter-tab flex-1 py-2 px-2.5 rounded-full text-on-surface-variant hover:text-primary font-label-md text-label-md font-medium flex items-center justify-center gap-1.5 transition-all duration-200 active:scale-95" data-filter="review" type="button">
+<span>İncele (3)</span>
+</button>
+<button class="filter-tab flex-1 py-2 px-2.5 rounded-full text-on-surface-variant hover:text-error font-label-md text-label-md font-medium flex items-center justify-center gap-1.5 transition-all duration-200 active:scale-95" data-filter="unknown" type="button">
+<span>Tanınamadı (1)</span>
+</button>
+</section>
+<!-- Result Cards List -->
+<section class="space-y-3" id="cardsList">
+<!-- Card 1 (Matched) -->
+<article class="result-card glass-card rounded-xl overflow-hidden flex items-stretch hover:bg-surface-container-high/80 transition-all duration-200" data-status="matched">
+<!-- Flush Cropped Vertical Spine Strip -->
+<div class="w-3 shrink-0 bg-gradient-to-b from-secondary via-secondary-container to-on-secondary-container"></div>
+<div class="flex-1 p-3.5 flex items-center gap-3.5">
+<!-- Mini Cover Thumbnail -->
+<div class="w-12 h-16 rounded-lg overflow-hidden shrink-0 bg-surface-container-lowest shadow-md border border-on-surface/10">
+<img alt="Saatleri Ayarlama Enstitüsü kapak" class="w-full h-full object-cover" data-alt="Minimalist modern Turkish literary classic book cover for Saatleri Ayarlama Enstitüsü featuring abstract geometric clockwork lines in luminous teal and warm amber against a deep obsidian dark background, sleek contemporary editorial design." src="https://lh3.googleusercontent.com/aida-public/AB6AXuArOnwaLDEU5IWCLystAboo2hKH-Wgzpeu1grnSHtE_rT66KpbpxfyYF9KtqsZPui3YjGcTQkrPv9DlzUzE_OXxGMGHPQCADrxseBaX09UCvcc52lQqGFcrQNuSt2Toz_daLF_R4H65TvlwSoA8Lgk_Q-cZaiAaBZhbciwgKWpjiE-b-oYQD3YFaOqUw4UwNHUEKeUfFHzhaEreikp8UBypNXhlezfdNXqKYku-GdpFdCF5vCwx4jZhZvQnoIVT"/>
+</div>
+<!-- Details -->
+<div class="flex-1 min-w-0">
+<h2 class="font-headline-sm text-headline-sm text-on-surface truncate">Saatleri Ayarlama Enstitüsü</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate mt-0.5">Ahmet Hamdi Tanpınar</p>
+<div class="mt-2.5 space-y-1">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-secondary font-semibold">99% EŞLEŞTİ</span>
+<span class="material-symbols-outlined text-secondary text-[16px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+<div class="h-1.5 w-full rounded-full bg-surface-container-lowest overflow-hidden">
+<div class="h-full w-[99%] rounded-full bg-gradient-to-r from-secondary-container to-secondary"></div>
+</div>
+</div>
+</div>
+</div>
+</article>
+<!-- Card 2 (Matched) -->
+<article class="result-card glass-card rounded-xl overflow-hidden flex items-stretch hover:bg-surface-container-high/80 transition-all duration-200" data-status="matched">
+<!-- Flush Cropped Vertical Spine Strip -->
+<div class="w-3 shrink-0 bg-gradient-to-b from-primary-container via-primary to-on-primary-container"></div>
+<div class="flex-1 p-3.5 flex items-center gap-3.5">
+<!-- Mini Cover Thumbnail -->
+<div class="w-12 h-16 rounded-lg overflow-hidden shrink-0 bg-surface-container-lowest shadow-md border border-on-surface/10">
+<img alt="Dune kapak" class="w-full h-full object-cover" data-alt="Futuristic sci-fi book cover for Dune featuring sweeping desert dunes under a glowing amber sun and deep obsidian night sky with subtle teal atmospheric highlights, modern spatial glassmorphism aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCXm6_ICb2ndTCTJ339XNNZIM0dsZsDJJGU2NzQYaEzCNT6EonEp2RijShQPoDGIBQ2-EUOb_1Pi-p4QAdcvwFPyCoUiT9Iv-2aPDrT4I3Jk3tKG0bD7gH8nJ0ayq7rr6Ms7RVxLSKALe9e2hLxJWzzPnIMTrLqhvY-U-bZRowlMagUnr0ggePQV0Gn7jDo6OpLpeL4jdVjOuiUH777ksJDyqQNQ9a5uVtHciYn7DhfnmVvu4XkL0-tHYabTM79"/>
+</div>
+<!-- Details -->
+<div class="flex-1 min-w-0">
+<h2 class="font-headline-sm text-headline-sm text-on-surface truncate">Dune</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate mt-0.5">Frank Herbert</p>
+<div class="mt-2.5 space-y-1">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-secondary font-semibold">98% EŞLEŞTİ</span>
+<span class="material-symbols-outlined text-secondary text-[16px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+<div class="h-1.5 w-full rounded-full bg-surface-container-lowest overflow-hidden">
+<div class="h-full w-[98%] rounded-full bg-gradient-to-r from-secondary-container to-secondary"></div>
+</div>
+</div>
+</div>
+</div>
+</article>
+<!-- Card 3 (Review) -->
+<article class="result-card glass-card rounded-xl overflow-hidden flex items-stretch hover:bg-surface-container-high/80 transition-all duration-200" data-status="review">
+<!-- Flush Cropped Vertical Spine Strip -->
+<div class="w-3 shrink-0 bg-gradient-to-b from-primary-container via-primary to-on-primary"></div>
+<div class="flex-1 p-3.5 flex items-center gap-3.5">
+<!-- Mini Cover Thumbnail -->
+<div class="w-12 h-16 rounded-lg overflow-hidden shrink-0 bg-surface-container-lowest shadow-md border border-primary-container/30">
+<img alt="Suç ve Ceza kapak" class="w-full h-full object-cover" data-alt="Classic Russian literature book cover for Crime and Punishment featuring dramatic chiaroscuro shadows, architectural St. Petersburg silhouettes, and warm amber accents on a dark obsidian background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB-Orm4YeezSecHleD8FuZBTqr-W_xMhHJHwonR2-uf7pMqB3Zfy5RXXedHcFGKkRNCXQjdGhjkR3gXzYYOSBJvmkGtPCto4k5DuS0r-19dEoqjUDoBKpNz5P8vvhFCWY9QZzWBhc0IWYKPOmzSaA2P68nKR33qETZUFKjqwcOZmPGTXiGvWsbkvvXRaOVe1PsyASETpq9-HzS5037WAeQbsoSpExicy55MhzKha02KbsFnUwpcjwVKuez8jF9_"/>
+</div>
+<!-- Details -->
+<div class="flex-1 min-w-0">
+<div class="flex items-start justify-between gap-2">
+<div class="min-w-0">
+<h2 class="font-headline-sm text-headline-sm text-on-surface truncate">Suç ve Ceza</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate mt-0.5">Fyodor Dostoyevski</p>
+</div>
+</div>
+<div class="mt-2.5 space-y-2">
+<div class="h-1.5 w-full rounded-full bg-surface-container-lowest overflow-hidden">
+<div class="h-full w-[74%] rounded-full bg-gradient-to-r from-primary-container to-primary"></div>
+</div>
+<div class="flex items-center justify-between">
+<button class="px-2.5 py-1 rounded-full bg-primary-container/20 border border-primary-container/40 text-primary font-label-sm text-label-sm font-semibold hover:bg-primary-container/30 active:scale-95 transition-all duration-200 flex items-center gap-1" type="button">
+<span>74% İNCELE · Baskı Seç</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</article>
+<!-- Card 4 (Unknown) -->
+<article class="result-card glass-card rounded-xl overflow-hidden flex items-stretch hover:bg-surface-container-high/80 transition-all duration-200" data-status="unknown">
+<!-- Flush Cropped Vertical Spine Strip -->
+<div class="w-3 shrink-0 bg-gradient-to-b from-error via-error-container to-surface-container-lowest"></div>
+<div class="flex-1 p-3.5 flex items-center gap-3.5">
+<!-- Mini Unknown Placeholder -->
+<div class="w-12 h-16 rounded-lg shrink-0 bg-surface-container-lowest border border-error/30 flex items-center justify-center text-error">
+<span class="material-symbols-outlined text-[24px]">help_outline</span>
+</div>
+<!-- Details -->
+<div class="flex-1 min-w-0">
+<h2 class="font-headline-sm text-headline-sm text-on-surface truncate">Bilinmeyen Sırt #14</h2>
+<p class="font-body-sm text-body-sm text-error truncate mt-0.5">Yazar tespit edilemedi</p>
+<div class="mt-2.5 flex items-center justify-between gap-2">
+<button class="px-3 py-1.5 rounded-full bg-gradient-to-r from-tertiary-container/30 to-primary-container/30 border border-tertiary/40 text-on-surface font-label-md text-label-md font-semibold flex items-center gap-1.5 shadow-md hover:from-tertiary-container/40 hover:to-primary-container/40 active:scale-95 transition-all duration-200" type="button">
+<span class="material-symbols-outlined text-primary text-[16px]" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+<span>AI ile Netleştir</span>
+</button>
+</div>
+</div>
+</div>
+</article>
+</section>
+</main>
+<!-- Sticky Detached Frosted Glass Bottom Action Bar -->
+<div class="fixed bottom-4 inset-x-0 z-50 px-5 pointer-events-none">
+<div class="max-w-md mx-auto glass-pill rounded-full p-2 shadow-2xl flex items-center gap-2.5 pointer-events-auto">
+<button class="flex-1 py-3 px-4 rounded-full bg-surface-container-high/80 hover:bg-surface-container-highest border border-on-surface/10 text-on-surface font-label-lg text-label-lg font-semibold active:scale-95 transition-all duration-200 text-center" type="button">
+        3 Sorunu İncele
+      </button>
+<button class="flex-1 py-3 px-4 rounded-full bg-gradient-to-r from-primary-container to-primary text-on-primary-fixed font-label-lg text-label-lg font-bold shadow-lg shadow-primary-container/25 hover:brightness-110 active:scale-95 transition-all duration-200 text-center" type="button">
+        12 Kitabı Ekle
+      </button>
+</div>
+</div>
+<script>
+    // Collapsible Hero Preview
+    const toggleBtn = document.getElementById('togglePreviewBtn');
+    const previewContainer = document.getElementById('previewContainer');
+    const toggleIcon = document.getElementById('togglePreviewIcon');
+    let isExpanded = true;
+
+    toggleBtn.addEventListener('click', () => {
+      isExpanded = !isExpanded;
+      if (isExpanded) {
+        previewContainer.style.maxHeight = '300px';
+        previewContainer.style.opacity = '1';
+        toggleIcon.style.transform = 'rotate(0deg)';
+      } else {
+        previewContainer.style.maxHeight = '0px';
+        previewContainer.style.opacity = '0';
+        toggleIcon.style.transform = 'rotate(180deg)';
+      }
+    });
+
+    // Segmented Filter Tabs
+    const filterTabs = document.querySelectorAll('.filter-tab');
+    const resultCards = document.querySelectorAll('.result-card');
+
+    filterTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        const filter = tab.dataset.filter;
+
+        // Reset all tabs
+        filterTabs.forEach(t => {
+          t.classList.remove('bg-secondary/20', 'text-secondary', 'border', 'border-secondary/30', 'bg-primary-container/20', 'text-primary', 'border-primary-container/30', 'bg-error/20', 'text-error', 'border-error/30', 'font-semibold');
+          t.classList.add('text-on-surface-variant', 'font-medium');
+        });
+
+        // Apply active style based on tab type
+        tab.classList.remove('text-on-surface-variant', 'font-medium');
+        tab.classList.add('font-semibold', 'border');
+        if (filter === 'matched') {
+          tab.classList.add('bg-secondary/20', 'text-secondary', 'border-secondary/30');
+        } else if (filter === 'review') {
+          tab.classList.add('bg-primary-container/20', 'text-primary', 'border-primary-container/30');
+        } else if (filter === 'unknown') {
+          tab.classList.add('bg-error/20', 'text-error', 'border-error/30');
+        }
+
+        // Filter cards
+        resultCards.forEach(card => {
+          if (card.dataset.status === filter) {
+            card.style.display = 'flex';
+          } else {
+            card.style.display = 'none';
+          }
+        });
+      });
+    });
+  </script>
+  <script src="kinetic.js"></script>
+</body></html>
