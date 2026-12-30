@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+
+<html lang="tr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Rafça — AR Raf Tarayıcı</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-tint": "#005eb3",
+            "secondary": "#006e28",
+            "secondary-fixed": "#72fe88",
+            "on-error": "#ffffff",
+            "on-secondary-fixed": "#002107",
+            "outline-variant": "#c0c6d6",
+            "surface-dim": "#d9dade",
+            "tertiary-container": "#b55d00",
+            "on-tertiary-fixed": "#301400",
+            "on-surface": "#1a1c1f",
+            "on-surface-variant": "#404754",
+            "on-secondary": "#ffffff",
+            "surface-variant": "#e2e2e7",
+            "surface-bright": "#f9f9fe",
+            "inverse-on-surface": "#f0f0f5",
+            "surface-container": "#ededf2",
+            "tertiary-fixed": "#ffdcc5",
+            "surface-container-low": "#f3f3f8",
+            "secondary-fixed-dim": "#53e16f",
+            "on-background": "#1a1c1f",
+            "on-tertiary-container": "#fffbff",
+            "inverse-surface": "#2e3034",
+            "primary-fixed": "#d5e3ff",
+            "primary": "#005baf",
+            "on-secondary-fixed-variant": "#00531c",
+            "secondary-container": "#6ffb85",
+            "error": "#ba1a1a",
+            "surface-container-lowest": "#ffffff",
+            "primary-fixed-dim": "#a8c8ff",
+            "on-tertiary": "#ffffff",
+            "on-primary": "#ffffff",
+            "background": "#f9f9fe",
+            "outline": "#717785",
+            "on-secondary-container": "#00732a",
+            "primary-container": "#0074db",
+            "error-container": "#ffdad6",
+            "surface-container-high": "#e8e8ed",
+            "tertiary": "#904900",
+            "inverse-primary": "#a8c8ff",
+            "on-tertiary-fixed-variant": "#703700",
+            "on-primary-fixed": "#001b3c",
+            "on-primary-container": "#fefcff",
+            "surface": "#f9f9fe",
+            "on-error-container": "#93000a"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "gutter": "1rem",
+            "margin": "1rem",
+            "space-md": "1rem",
+            "space-xs": "0.25rem",
+            "space-lg": "1.25rem",
+            "space-xl": "2rem",
+            "space-sm": "0.5rem"
+          },
+          "fontFamily": {
+            "caption": ["Inter"],
+            "title-1": ["Inter"],
+            "callout": ["Inter"],
+            "subheadline": ["Inter"],
+            "large-title-mobile": ["Inter"],
+            "large-title": ["Inter"],
+            "footnote": ["Inter"],
+            "title-2": ["Inter"],
+            "headline": ["Inter"],
+            "body": ["Inter"],
+            "title-3": ["Inter"]
+          },
+          "fontSize": {
+            "caption": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "title-1": ["28px", { "lineHeight": "34px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "callout": ["16px", { "lineHeight": "21px", "fontWeight": "400" }],
+            "subheadline": ["15px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "large-title-mobile": ["30px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "large-title": ["34px", { "lineHeight": "41px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "footnote": ["13px", { "lineHeight": "18px", "fontWeight": "500" }],
+            "title-2": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+            "headline": ["17px", { "lineHeight": "22px", "fontWeight": "600" }],
+            "body": ["17px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "title-3": ["20px", { "lineHeight": "25px", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .liquid-glass-clear {
+      background: rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.45), 0 8px 24px rgba(0, 0, 0, 0.16);
+    }
+    .liquid-glass-frosted {
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.85), 0 8px 24px rgba(0, 0, 0, 0.18);
+    }
+  </style>
+  <link rel="stylesheet" href="apple-motion.css">
+</head>
+<body class="bg-on-surface text-on-primary antialiased overflow-hidden select-none">
+<!-- Full-bleed Camera Viewfinder Container -->
+<main class="relative w-full h-[100dvh] max-w-md mx-auto overflow-hidden bg-on-surface">
+<!-- Live Camera Feed: Natural Warm Daylight Bookshelf -->
+<img alt="Ahşap kitaplık" class="absolute inset-0 w-full h-full object-cover object-center" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBRd9dWcl5NMyXBXV5xTgBKHpLlRopjkmnUTlNghL6zRempEgZhYKUm3CZ70YhgLbvFOb0ser_XRVENsNKwaBIYDEyiCgVBvajN7INvqtT_UPBguxYzJEf4gx-H1kAuDhxpNdDx39fXBTA1uz0seSo1YEFylHQp3QCeCDHn1rphv-AxvALhncjTb61LRn4lHcf0xd1BEgl2N9kcYKxI9BdUG8LIsU0r1ytLVOCBzHvJnruXUDoku0IrV0hC5iIjDA"/>
+<!-- Subtle Top & Bottom Scrims for Legibility -->
+<div class="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/45 via-black/15 to-transparent pointer-events-none"></div>
+<div class="absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-black/75 via-black/35 to-transparent pointer-events-none"></div>
+<!-- Shutter Flash Overlay -->
+<div class="absolute inset-0 bg-surface-container-lowest opacity-0 pointer-events-none transition-opacity duration-150 z-40" id="shutter-flash"></div>
+<!-- Top Safe Area: Close, Spirit-Level Pill, Flash -->
+<header class="relative z-20 flex items-center justify-between px-4 pt-12 pb-3">
+<!-- Left Close Button -->
+<button aria-label="Kapat" class="liquid-glass-clear w-10 h-10 rounded-full flex items-center justify-center text-on-primary active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+<!-- Center Spirit-Level Pill -->
+<div class="liquid-glass-clear h-8 px-3.5 rounded-full flex items-center gap-2.5">
+<div class="relative w-10 h-[1.5px] bg-on-primary/60 rounded-full flex items-center justify-center">
+<span class="w-2 h-2 rounded-full bg-secondary-fixed shadow-sm"></span>
+</div>
+<span class="font-caption text-caption text-on-primary tracking-tight">0° Düz</span>
+</div>
+<!-- Right Flash-Off Button -->
+<button aria-label="Flaş" class="liquid-glass-clear w-10 h-10 rounded-full flex items-center justify-center text-on-primary active:scale-95 transition-transform duration-150" id="flash-btn" type="button">
+<span class="material-symbols-outlined text-[20px]" id="flash-icon">flash_off</span>
+</button>
+</header>
+<!-- AR Visual Intelligence Book Spine Overlays -->
+<section aria-label="Tanınan Kitaplar" class="relative z-10 w-full h-[calc(100dvh-260px)]">
+<!-- Spine 1: Okundu · Kara Kitap -->
+<div class="absolute top-[14%] left-[12%] w-[13%] h-[42%] border border-on-primary/65 rounded-lg pointer-events-none"></div>
+<button class="spine-tag liquid-glass-frosted absolute top-[18%] left-[16%] z-20 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-on-surface active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined text-secondary text-[16px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span class="font-footnote text-footnote text-on-surface whitespace-nowrap">Okundu · Kara Kitap</span>
+</button>
+<!-- Spine 2: Okunacak · Dune -->
+<div class="absolute top-[22%] left-[44%] w-[15%] h-[46%] border border-on-primary/65 rounded-lg pointer-events-none"></div>
+<button class="spine-tag liquid-glass-frosted absolute top-[36%] left-[34%] z-20 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-on-surface active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined text-primary text-[16px]" style="font-variation-settings: 'FILL' 1;">bookmark</span>
+<span class="font-footnote text-footnote text-on-surface whitespace-nowrap">Okunacak · Dune</span>
+</button>
+<!-- Spine 3: + Ekle · Körlük -->
+<div class="absolute top-[18%] right-[14%] w-[13%] h-[44%] border border-on-primary/65 rounded-lg pointer-events-none"></div>
+<button class="spine-tag liquid-glass-frosted absolute top-[54%] right-[10%] z-20 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-on-surface active:scale-95 transition-transform duration-150" id="add-korluk-btn" type="button">
+<span class="material-symbols-outlined text-on-surface text-[16px]" id="add-korluk-icon">add</span>
+<span class="font-footnote text-footnote text-on-surface whitespace-nowrap" id="add-korluk-text">+ Ekle · Körlük</span>
+</button>
+</section>
+<!-- Bottom Camera Controls -->
+<footer class="absolute inset-x-0 bottom-0 z-20 px-5 pb-9 pt-4 flex flex-col items-center gap-5">
+<!-- Horizontal Sliding Text Mode Selector -->
+<div aria-label="Tarama Modu" class="flex items-center justify-center gap-2" role="tablist">
+<button aria-selected="false" class="mode-tab px-3 py-1 rounded-full font-caption text-caption text-on-primary/75 transition-all duration-200" role="tab" type="button">RAF SIRTI</button>
+<button aria-selected="false" class="mode-tab px-3 py-1 rounded-full font-caption text-caption text-on-primary/75 transition-all duration-200" role="tab" type="button">BARKOD</button>
+<button aria-selected="true" class="mode-tab px-3.5 py-1 rounded-full font-caption text-caption bg-surface-container-lowest text-on-surface font-semibold shadow-sm transition-all duration-200" role="tab" type="button">CANLI AR</button>
+</div>
+<!-- Shutter Row: Book Count Pill, Shutter Button, Recent Capture Thumbnail -->
+<div class="w-full flex items-center justify-between">
+<!-- Left: Book Count Pill -->
+<div class="liquid-glass-clear px-3.5 py-2 rounded-full flex items-center gap-1.5">
+<span class="font-footnote text-footnote text-on-primary">48 kitap</span>
+</div>
+<!-- Center: Iconic Apple White Circular Shutter Button -->
+<button aria-label="Fotoğraf Çek" class="w-[74px] h-[74px] rounded-full border-[3.5px] border-surface-container-lowest p-[4px] flex items-center justify-center active:scale-90 transition-transform duration-150" id="shutter-btn" type="button">
+<span class="w-full h-full rounded-full bg-surface-container-lowest block"></span>
+</button>
+<!-- Right: Rounded Square Recent Capture Thumbnail -->
+<button aria-label="Son Çekim" class="w-12 h-12 rounded-xl overflow-hidden border border-on-primary/40 shadow-md active:scale-95 transition-transform duration-150" type="button">
+<img alt="Son çekilen raf" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBRd9dWcl5NMyXBXV5xTgBKHpLlRopjkmnUTlNghL6zRempEgZhYKUm3CZ70YhgLbvFOb0ser_XRVENsNKwaBIYDEyiCgVBvajN7INvqtT_UPBguxYzJEf4gx-H1kAuDhxpNdDx39fXBTA1uz0seSo1YEFylHQp3QCeCDHn1rphv-AxvALhncjTb61LRn4lHcf0xd1BEgl2N9kcYKxI9BdUG8LIsU0r1ytLVOCBzHvJnruXUDoku0IrV0hC5iIjDA"/>
+</button>
+</div>
+</footer>
+</main>
+<script>
+    // Mode selector interaction
+    const modeTabs = document.querySelectorAll('.mode-tab');
+    modeTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        modeTabs.forEach(t => {
+          t.setAttribute('aria-selected', 'false');
+          t.className = 'mode-tab px-3 py-1 rounded-full font-caption text-caption text-on-primary/75 transition-all duration-200';
+        });
+        tab.setAttribute('aria-selected', 'true');
+        tab.className = 'mode-tab px-3.5 py-1 rounded-full font-caption text-caption bg-surface-container-lowest text-on-surface font-semibold shadow-sm transition-all duration-200';
+      });
+    });
+
+    // Shutter flash micro-interaction
+    const shutterBtn = document.getElementById('shutter-btn');
+    const shutterFlash = document.getElementById('shutter-flash');
+    shutterBtn.addEventListener('click', () => {
+      shutterFlash.classList.remove('opacity-0');
+      shutterFlash.classList.add('opacity-70');
+      setTimeout(() => {
+        shutterFlash.classList.remove('opacity-70');
+        shutterFlash.classList.add('opacity-0');
+      }, 120);
+    });
+
+    // Flash toggle
+    const flashBtn = document.getElementById('flash-btn');
+    const flashIcon = document.getElementById('flash-icon');
+    let flashOn = false;
+    flashBtn.addEventListener('click', () => {
+      flashOn = !flashOn;
+      flashIcon.textContent = flashOn ? 'flash_on' : 'flash_off';
+    });
+
+    // Quick add book interaction
+    const addKorlukBtn = document.getElementById('add-korluk-btn');
+    const addKorlukIcon = document.getElementById('add-korluk-icon');
+    const addKorlukText = document.getElementById('add-korluk-text');
+    let added = false;
+    addKorlukBtn.addEventListener('click', () => {
+      added = !added;
+      if (added) {
+        addKorlukIcon.textContent = 'check_circle';
+        addKorlukIcon.className = 'material-symbols-outlined text-secondary text-[16px]';
+        addKorlukIcon.style.fontVariationSettings = "'FILL' 1";
+        addKorlukText.textContent = 'Eklendi · Körlük';
+      } else {
+        addKorlukIcon.textContent = 'add';
+        addKorlukIcon.className = 'material-symbols-outlined text-on-surface text-[16px]';
+        addKorlukIcon.style.fontVariationSettings = "'FILL' 0";
+        addKorlukText.textContent = '+ Ekle · Körlük';
+      }
+    });
+  </script>
+  <script src="apple-motion.js"></script>
+</body></html>

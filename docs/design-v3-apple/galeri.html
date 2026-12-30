@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rafça · Apple iOS 26 Liquid Glass — Canlı Mockup</title>
+  <style>
+    :root {
+      --bg: #F5F5F7;
+      --surface: #FFFFFF;
+      --glass: rgba(255, 255, 255, 0.72);
+      --border: rgba(0, 0, 0, 0.08);
+      --label: #1D1D1F;
+      --secondary: rgba(60, 60, 67, 0.65);
+      --tertiary: rgba(60, 60, 67, 0.36);
+      --blue: #0088FF;
+      --green: #34C759;
+      --orange: #FF8D28;
+      --red: #FF383C;
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--label);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    /* Sticky translucent Apple.com style top bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(245, 245, 247, 0.78);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    }
+    .topbar-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+    }
+    .brand-pill {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--secondary);
+      background: rgba(0, 0, 0, 0.05);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    /* Native iOS Segmented Control */
+    .segmented {
+      display: inline-flex;
+      background: rgba(118, 118, 128, 0.12);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .seg-btn {
+      border: 0;
+      background: transparent;
+      color: var(--secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 220ms var(--spring);
+    }
+    .seg-btn.active {
+      background: #FFFFFF;
+      color: var(--label);
+      font-weight: 600;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+    }
+
+    .wrap {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 40px 28px 96px;
+    }
+
+    .hero-head {
+      text-align: center;
+      max-width: 720px;
+      margin: 0 auto 44px;
+    }
+    .hero-eyebrow {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--blue);
+      letter-spacing: -0.005em;
+      margin-bottom: 8px;
+    }
+    h1 {
+      font-size: clamp(32px, 4vw, 48px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+      color: var(--label);
+    }
+    .hero-sub {
+      font-size: 17px;
+      line-height: 1.48;
+      color: var(--secondary);
+      margin-top: 12px;
+    }
+
+    /* Main 3-column Apple showcase stage */
+    .stage {
+      display: grid;
+      grid-template-columns: 300px 410px 1fr;
+      gap: 32px;
+      align-items: start;
+      margin-bottom: 72px;
+    }
+    @media (max-width: 1160px) {
+      .stage { grid-template-columns: 1fr; justify-items: center; }
+      .panel { width: 100%; max-width: 560px; }
+    }
+
+    .panel {
+      background: var(--surface);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04), 0 0 0 0.5px rgba(0, 0, 0, 0.05);
+    }
+    .panel-kicker {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--secondary);
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Screen selector list (iOS Grouped Row feel) */
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .nav-row {
+      width: 100%;
+      border: 0;
+      text-align: left;
+      background: transparent;
+      border-radius: 14px;
+      padding: 12px 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: background-color 180ms ease, transform 180ms var(--spring);
+      color: var(--label);
+    }
+    .nav-row:hover { background: #F5F5F7; }
+    .nav-row:active { transform: scale(0.985); }
+    .nav-row.active {
+      background: rgba(0, 136, 255, 0.1);
+    }
+    .row-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: #F2F2F7;
+      color: var(--secondary);
+      font-size: 13px;
+      font-weight: 600;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+    .nav-row.active .row-num {
+      background: var(--blue);
+      color: #FFFFFF;
+    }
+    .row-title {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .row-sub {
+      font-size: 13px;
+      color: var(--secondary);
+      margin-top: 1px;
+    }
+
+    /* iPhone 17 Pro Titanium Frame */
+    .phone-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .iphone {
+      width: 400px;
+      height: 834px;
+      padding: 11px;
+      border-radius: 54px;
+      background: linear-gradient(145deg, #E2E2E7, #B9B9C2 48%, #E6E6EB);
+      box-shadow:
+        0 34px 70px rgba(0, 0, 0, 0.16),
+        0 8px 20px rgba(0, 0, 0, 0.08),
+        inset 0 0 0 1.5px rgba(255, 255, 255, 0.75);
+    }
+    .iphone-bezel {
+      width: 100%;
+      height: 100%;
+      background: #0D0D0F;
+      border-radius: 44px;
+      padding: 4px;
+      display: flex;
+      flex-direction: column;
+    }
+    .iphone-screen {
+      width: 100%;
+      height: 100%;
+      background: #FFFFFF;
+      border-radius: 40px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    .status-strip {
+      height: 38px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      background: #FFFFFF;
+      color: #1D1D1F;
+      transition: background-color 220ms ease, color 220ms ease;
+    }
+    .status-strip.dark-cam {
+      background: #1B1510;
+      color: #FFFFFF;
+    }
+    .status-strip.grouped {
+      background: #F2F2F7;
+      color: #1D1D1F;
+    }
+    .island {
+      width: 98px;
+      height: 24px;
+      background: #000000;
+      border-radius: 999px;
+    }
+
+    #liveFrame {
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      border: 0;
+      transition: opacity 220ms ease, transform 280ms var(--spring);
+    }
+    #liveFrame.switching {
+      opacity: 0;
+      transform: scale(0.985);
+    }
+    #liveImg {
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      object-fit: cover;
+      object-position: top;
+      display: none;
+    }
+    .phone-caption {
+      font-size: 13px;
+      color: var(--secondary);
+      text-align: center;
+    }
+
+    /* Right Spec Panel */
+    .spec-title {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+    .spec-body {
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--secondary);
+      margin-bottom: 20px;
+    }
+    .notes-group {
+      background: #F5F5F7;
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+    .note-row {
+      padding: 13px 16px;
+      border-bottom: 1px solid rgba(60, 60, 67, 0.1);
+    }
+    .note-row:last-child { border-bottom: 0; }
+    .note-t { font-size: 14px; font-weight: 600; color: var(--label); }
+    .note-d { font-size: 13px; color: var(--secondary); margin-top: 2px; line-height: 1.45; }
+
+    .swatches {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+    .sw {
+      background: #F5F5F7;
+      border-radius: 12px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+    .sw-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      margin: 0 auto 6px;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+    }
+    .sw span {
+      display: block;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* All 5 screens grid */
+    .grid-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+    .grid-head h2 {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .grid-head span { font-size: 14px; color: var(--secondary); }
+
+    .grid-five {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 18px;
+    }
+    @media (max-width: 1100px) {
+      .grid-five { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+    }
+    .thumb-card {
+      background: var(--surface);
+      border-radius: 22px;
+      padding: 12px;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04), 0 0 0 0.5px rgba(0, 0, 0, 0.05);
+      cursor: pointer;
+      transition: transform 280ms var(--spring), box-shadow 280ms ease;
+    }
+    .thumb-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.09);
+    }
+    .thumb-card.active {
+      box-shadow: 0 0 0 2px var(--blue), 0 18px 36px rgba(0, 136, 255, 0.14);
+    }
+    .thumb-frame {
+      width: 100%;
+      aspect-ratio: 9 / 19.5;
+      border-radius: 15px;
+      overflow: hidden;
+      background: #F2F2F7;
+      border: 0.5px solid rgba(0, 0, 0, 0.08);
+      margin-bottom: 10px;
+      position: relative;
+    }
+    .thumb-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top;
+      display: block;
+    }
+    .thumb-frame iframe {
+      width: 390px;
+      height: 844px;
+      border: 0;
+      transform-origin: top left;
+      pointer-events: none;
+    }
+    .thumb-title {
+      font-size: 14px;
+      font-weight: 600;
+      padding: 0 4px;
+    }
+    .thumb-sub {
+      font-size: 12px;
+      color: var(--secondary);
+      padding: 2px 4px 0;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span>Rafça</span>
+        <span class="brand-pill">Apple iOS 26 · Liquid Glass</span>
+      </div>
+      <div class="segmented" role="tablist">
+        <button class="seg-btn active" id="btnLive" onclick="setMode('live')">Canlı İnteraktif</button>
+        <button class="seg-btn" id="btnPng" onclick="setMode('png')">Stitch PNG</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="hero-head">
+      <div class="hero-eyebrow">Google Stitch · Apple HIG + iOS 26 Liquid Glass</div>
+      <h1>Sade. Aydınlık. Gerçek Apple.</h1>
+      <p class="hero-sub">
+        Neon yok, karanlık efekt kalabalığı yok. Opak beyaz içerik katmanı üzerinde yalnızca yüzen kontrollerde
+        gerçek Liquid Glass, SF Pro tipografi hiyerarşisi ve iOS spring fiziği.
+      </p>
+    </div>
+
+    <section class="stage">
+      <!-- Left: Screen Selector -->
+      <aside class="panel">
+        <div class="panel-kicker">
+          <span>Ekranlar</span>
+          <span>5 Ekran</span>
+        </div>
+        <div class="nav-list" id="navList"></div>
+      </aside>
+
+      <!-- Center: iPhone 17 Pro Live Preview -->
+      <div class="phone-col">
+        <div class="iphone">
+          <div class="iphone-bezel">
+            <div class="iphone-screen">
+              <div class="status-strip" id="statusStrip">
+                <span>09:41</span>
+                <div class="island"></div>
+                <span>5G · 100%</span>
+              </div>
+              <iframe id="liveFrame" src="screens/01_welcome.html" title="Rafça Apple Liquid Glass Önizleme"></iframe>
+              <img id="liveImg" src="screens/01_welcome.png" alt="Stitch Ekran Görüntüsü">
+            </div>
+          </div>
+        </div>
+        <p class="phone-caption">Telefonun içinde sırtlara, filtrelere, butonlara ve kapağa dokunabilirsin.</p>
+      </div>
+
+      <!-- Right: HIG Spec & Motion -->
+      <aside class="panel">
+        <div class="panel-kicker">
+          <span>Apple HIG &amp; Hareket</span>
+          <span id="specCode" style="color: var(--blue);">01 · KARŞILAMA</span>
+        </div>
+        <h2 class="spec-title" id="specTitle"></h2>
+        <p class="spec-body" id="specBody"></p>
+        <div class="notes-group" id="specNotes"></div>
+
+        <div class="panel-kicker">
+          <span>iOS 26 Sistem Paleti</span>
+          <span>SF Pro · Inter</span>
+        </div>
+        <div class="swatches">
+          <div class="sw"><div class="sw-dot" style="background:#F2F2F7"></div><span>#F2F2F7</span></div>
+          <div class="sw"><div class="sw-dot" style="background:#FFFFFF"></div><span>#FFFFFF</span></div>
+          <div class="sw"><div class="sw-dot" style="background:#0088FF"></div><span>#0088FF</span></div>
+          <div class="sw"><div class="sw-dot" style="background:#34C759"></div><span>#34C759</span></div>
+          <div class="sw"><div class="sw-dot" style="background:#FF8D28"></div><span>#FF8D28</span></div>
+        </div>
+      </aside>
+    </section>
+
+    <section>
+      <div class="grid-head">
+        <h2>Tüm Ekranlar</h2>
+        <span>Canlı telefona yüklemek için karta tıkla</span>
+      </div>
+      <div class="grid-five" id="gridFive"></div>
+    </section>
+  </main>
+
+  <script>
+    const SCREENS = [
+      {
+        id: "01_welcome",
+        num: "01",
+        code: "01 · KARŞILAMA",
+        strip: "white",
+        title: "Rafça'ya Hoş Geldin",
+        short: "Apple Journal tarzı sade giriş",
+        body: "Saf beyaz zemin, yumuşak gölgeli 3D ikon, 34pt Bold başlık, üç net özellik satırı ve tek bir Apple Blue 'Devam Et' butonu. Gereksiz hiçbir süs yok.",
+        notes: [
+          ["Apple Karşılama Ritmi", "Tek fikir, bol nefes alanı ve kullanıcıyı yormayan 3 satırlık net değer önerisi."],
+          ["Anlık Dokunma Tepkisi", "Pointer-down anında gecikmesiz 0.965x baskı tepkisi — Android ripple yok."],
+          ["Gizlilik Güvencesi", "Apple uygulamalarındaki gibi butonun hemen üstünde sakin, dürüst gizlilik notu."]
+        ]
+      },
+      {
+        id: "02_library",
+        num: "02",
+        code: "02 · KÜTÜPHANE",
+        strip: "grouped",
+        title: "Kütüphane & Liquid Glass Dock",
+        short: "Large Title + Raf Şeridi + Yüzen Tab Bar",
+        body: "İçerik saf beyaz kartlarda ve #F2F2F7 iOS zemininde; renk yalnızca gerçek kitap kapakları ve sırtlarından geliyor. Altta iOS 26 yüzen Liquid Glass tab bar ve ayrık kamera düğmesi.",
+        notes: [
+          ["iOS 26 Floating Liquid Glass", "Alt sekme çubuğu (Kütüphane · Raflar · Ara) cam kapsül; kamera sağda ayrı yüzen küre."],
+          ["Dokunsal Raf Şeridi", "Kitap sırtlarına dokununca iOS spring yayıyla öne kalkar ve seçili raf sırasını gösterir."],
+          ["Inset Grouped Liste", "Saf beyaz kart içinde ince hizalı ayırıcılar, gerçek kitap kapakları ve sade durum etiketleri."]
+        ]
+      },
+      {
+        id: "03_camera_ar",
+        num: "03",
+        code: "03 · CANLI AR",
+        strip: "dark-cam",
+        title: "Kamera & Visual Intelligence",
+        short: "Otantik iPhone Kamera + cam AR etiketler",
+        body: "Sci-fi lazer veya neon kutular tamamen kaldırıldı. iPhone Kamera ve Apple Visual Intelligence dilinde ince beyaz çerçeveler, '0° Düz' su terazisi ve clear Liquid Glass etiketler.",
+        notes: [
+          ["Clear Liquid Glass Etiketler", "Fotoğrafın üzerinde nefes alan buzlu cam haplar: Okundu, Okunacak ve + Ekle."],
+          ["Otantik iOS Kamera Kromu", "Üstte dairesel cam kapat/flaş, altta kaydırmalı mod seçici ve saf beyaz halka deklanşör."],
+          ["Sıfır Görsel Gürültü", "Kitaplığın kendisi başrolde; arayüz fotoğrafın önüne geçmez."]
+        ]
+      },
+      {
+        id: "04_scan_results",
+        num: "04",
+        code: "04 · SONUÇLAR",
+        strip: "grouped",
+        title: "Tarama Sonuçları",
+        short: "iOS Segmented Control + toplu onay",
+        body: "Üstte taranan raf fotoğrafı üzerinde sade numaralı pimler ve renk şeridi; altında yerel iOS Segmented Control ve saf beyaz Inset Grouped eşleşme listesi.",
+        notes: [
+          ["Tek Prominent Aksiyon", "HIG kuralına göre sayfada yalnızca ana aksiyon (Ekle) Apple Blue dolgulu."],
+          ["Native Segmented Control", "Eşleşenler, İncele ve Tanınamadı arasında net, hızlı iOS geçişi."],
+          ["Sakin AI Netleştirme", "Tanınamayan sırtlarda göze batmayan açık mavi Apple kapsülü ile tek dokunuş."]
+        ]
+      },
+      {
+        id: "05_book_detail",
+        num: "05",
+        code: "05 · KİTAP DETAYI",
+        strip: "grouped",
+        title: "Kitap Detayı",
+        short: "Apple Books düzeni + Yakalama Kanıtı",
+        body: "Apple Books ve Apple Music albüm sayfalarından ilham alan sakin detay görünümü: fiziksel gölgeli kapak, iki temiz aksiyon hapı, Yakalama Kanıtı ve iOS Ayarlar stili bilgi grupları.",
+        notes: [
+          ["Fiziksel Kapak & Hafif 3D Tilt", "Fare/eğim hareketine zarif tepki veren yumuşak gölgeli gerçek kitap kapağı."],
+          ["Yakalama Kanıtı Kartı", "Fiziksel raftan kesilen sırt fotoğrafı ve 5 doğal renk noktası tek sakin kartta."],
+          ["Ödünç Takipçisi", "Zeynep Kaya iade tarihi ve tek dokunuşluk 'İade Al' aksiyonu iOS grup kartında."]
+        ]
+      }
+    ];
+
+    let activeId = "02_library";
+    let mode = "live";
+
+    const navList = document.getElementById("navList");
+    const gridFive = document.getElementById("gridFive");
+    const liveFrame = document.getElementById("liveFrame");
+    const liveImg = document.getElementById("liveImg");
+    const statusStrip = document.getElementById("statusStrip");
+
+    function render() {
+      navList.innerHTML = SCREENS.map(s => `
+        <button class="nav-row ${s.id === activeId ? 'active' : ''}" onclick="selectScreen('${s.id}')">
+          <span class="row-num">${s.num}</span>
+          <div>
+            <div class="row-title">${s.title}</div>
+            <div class="row-sub">${s.short}</div>
+          </div>
+        </button>
+      `).join("");
+
+      gridFive.innerHTML = SCREENS.map(s => `
+        <div class="thumb-card ${s.id === activeId ? 'active' : ''}" onclick="selectScreen('${s.id}', true)">
+          <div class="thumb-frame">
+            ${s.id === "04_scan_results"
+              ? `<iframe src="screens/${s.id}.html" scrolling="no" tabindex="-1" style="transform: scale(0.56); width: 390px; height: 844px;"></iframe>`
+              : `<img src="screens/${s.id}.png" alt="${s.title}" loading="lazy">`
+            }
+          </div>
+          <div class="thumb-title">${s.title}</div>
+          <div class="thumb-sub">${s.short}</div>
+        </div>
+      `).join("");
+    }
+
+    function updateSpec(s) {
+      document.getElementById("specCode").textContent = s.code;
+      document.getElementById("specTitle").textContent = s.title;
+      document.getElementById("specBody").textContent = s.body;
+      document.getElementById("specNotes").innerHTML = s.notes.map(([t, d]) => `
+        <div class="note-row">
+          <div class="note-t">${t}</div>
+          <div class="note-d">${d}</div>
+        </div>
+      `).join("");
+
+      statusStrip.className = "status-strip" + (s.strip === "dark-cam" ? " dark-cam" : (s.strip === "grouped" ? " grouped" : ""));
+    }
+
+    function selectScreen(id, scrollTop = false) {
+      const s = SCREENS.find(x => x.id === id);
+      if (!s) return;
+      activeId = id;
+      render();
+      updateSpec(s);
+
+      liveFrame.classList.add("switching");
+      setTimeout(() => {
+        liveFrame.src = `screens/${id}.html`;
+        liveImg.src = `screens/${id}.png`;
+        liveFrame.onload = () => liveFrame.classList.remove("switching");
+        setTimeout(() => liveFrame.classList.remove("switching"), 420);
+      }, 110);
+
+      if (scrollTop) window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function setMode(m) {
+      mode = m;
+      document.getElementById("btnLive").classList.toggle("active", m === "live");
+      document.getElementById("btnPng").classList.toggle("active", m === "png");
+      liveFrame.style.display = m === "live" ? "block" : "none";
+      liveImg.style.display = m === "png" ? "block" : "none";
+    }
+
+    window.addEventListener("message", (ev) => {
+      if (ev.data && ev.data.type === "rafca-v3-nav" && ev.data.screen) {
+        selectScreen(ev.data.screen);
+      }
+    });
+
+    // Start directly on Kütüphane so the Liquid Glass tab bar + Shelf Strip is immediately visible
+    selectScreen("02_library");
+  </script>
+</body>
+</html>

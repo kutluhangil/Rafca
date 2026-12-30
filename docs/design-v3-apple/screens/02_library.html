@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+
+<html lang="tr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
+<title>Rafça — Kütüphane</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "tertiary-fixed": "#ffdcc5",
+            "surface-container-low": "#f3f3f8",
+            "primary-fixed-dim": "#a8c8ff",
+            "on-tertiary-fixed": "#301400",
+            "error": "#ba1a1a",
+            "on-primary-fixed": "#001b3c",
+            "surface-container-lowest": "#ffffff",
+            "primary-container": "#0074db",
+            "on-tertiary-container": "#fffbff",
+            "primary-fixed": "#d5e3ff",
+            "surface-dim": "#d9dade",
+            "surface-bright": "#f9f9fe",
+            "surface": "#f9f9fe",
+            "surface-tint": "#005eb3",
+            "on-background": "#1a1c1f",
+            "outline": "#717785",
+            "secondary-fixed": "#72fe88",
+            "secondary": "#006e28",
+            "on-secondary-container": "#00732a",
+            "on-primary-container": "#fefcff",
+            "tertiary-fixed-dim": "#ffb783",
+            "inverse-on-surface": "#f0f0f5",
+            "surface-container-high": "#e8e8ed",
+            "on-tertiary": "#ffffff",
+            "on-surface-variant": "#404754",
+            "tertiary": "#904900",
+            "secondary-container": "#6ffb85",
+            "on-secondary-fixed-variant": "#00531c",
+            "on-error": "#ffffff",
+            "on-error-container": "#93000a",
+            "background": "#f9f9fe",
+            "on-primary-fixed-variant": "#004689",
+            "outline-variant": "#c0c6d6",
+            "tertiary-container": "#b55d00",
+            "on-tertiary-fixed-variant": "#703700",
+            "primary": "#005baf",
+            "on-secondary-fixed": "#002107",
+            "inverse-surface": "#2e3034",
+            "surface-container": "#ededf2",
+            "on-surface": "#1a1c1f",
+            "surface-container-highest": "#e2e2e7",
+            "error-container": "#ffdad6",
+            "on-secondary": "#ffffff",
+            "surface-variant": "#e2e2e7",
+            "inverse-primary": "#a8c8ff",
+            "on-primary": "#ffffff",
+            "secondary-fixed-dim": "#53e16f"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-sm": "0.5rem",
+            "space-xl": "2rem",
+            "margin": "1rem",
+            "space-lg": "1.25rem",
+            "space-md": "1rem",
+            "gutter": "1rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "title-3": ["Inter"],
+            "large-title": ["Inter"],
+            "large-title-mobile": ["Inter"],
+            "callout": ["Inter"],
+            "footnote": ["Inter"],
+            "title-2": ["Inter"],
+            "caption": ["Inter"],
+            "body": ["Inter"],
+            "subheadline": ["Inter"],
+            "title-1": ["Inter"],
+            "headline": ["Inter"]
+          },
+          "fontSize": {
+            "title-3": ["20px", { "lineHeight": "25px", "fontWeight": "600" }],
+            "large-title": ["34px", { "lineHeight": "41px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "large-title-mobile": ["30px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "callout": ["16px", { "lineHeight": "21px", "fontWeight": "400" }],
+            "footnote": ["13px", { "lineHeight": "18px", "fontWeight": "500" }],
+            "title-2": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+            "caption": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "body": ["17px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "subheadline": ["15px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "title-1": ["28px", { "lineHeight": "34px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "headline": ["17px", { "lineHeight": "22px", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      user-select: none;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .liquid-glass {
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+    .book-spine-shadow {
+      box-shadow: 2px 4px 10px rgba(0, 0, 0, 0.14), inset -1px 0 2px rgba(0, 0, 0, 0.08), inset 1px 0 1px rgba(255, 255, 255, 0.25);
+    }
+    .book-cover-shadow {
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12), 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+    <link rel="stylesheet" href="apple-motion.css">
+</head>
+<body class="bg-surface-container-low text-on-surface antialiased selection:bg-primary-fixed selection:text-on-primary-fixed min-h-screen pb-32">
+<!-- Top Navigation Header -->
+<header class="sticky top-0 z-30 bg-surface-container-low/85 backdrop-blur-xl px-4 pt-4 pb-3 max-w-4xl mx-auto">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-3">
+<h1 class="font-large-title-mobile text-large-title-mobile md:font-large-title md:text-large-title text-on-surface tracking-tight">Kütüphane</h1>
+</div>
+<!-- Desktop Inline Navigation (Hidden on Mobile) -->
+<nav class="hidden md:flex items-center gap-2 bg-surface-container-lowest/75 backdrop-blur-xl px-2 py-1.5 rounded-full shadow-sm">
+<a class="flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-primary-fixed text-primary font-footnote text-footnote font-semibold transition-all active:scale-95" href="#">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">library_books</span>
+<span>Kütüphane</span>
+</a>
+<a class="flex items-center gap-1.5 px-4 py-1.5 rounded-full text-on-surface-variant hover:bg-surface-container font-footnote text-footnote transition-all active:scale-95" href="#">
+<span class="material-symbols-outlined text-[18px]">shelves</span>
+<span>Raflar</span>
+</a>
+<a class="flex items-center gap-1.5 px-4 py-1.5 rounded-full text-on-surface-variant hover:bg-surface-container font-footnote text-footnote transition-all active:scale-95" href="#">
+<span class="material-symbols-outlined text-[18px]">search</span>
+<span>Ara</span>
+</a>
+</nav>
+<!-- Top Right Liquid Glass Circular Buttons -->
+<div class="flex items-center gap-2.5">
+<button aria-label="Paylaş" class="liquid-glass w-10 h-10 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container-lowest transition-all duration-200 active:scale-95" type="button">
+<span class="material-symbols-outlined text-[20px]">ios_share</span>
+</button>
+<button aria-label="Ayarlar" class="liquid-glass w-10 h-10 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container-lowest transition-all duration-200 active:scale-95" type="button">
+<span class="material-symbols-outlined text-[20px]">settings</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="max-w-4xl mx-auto px-4 space-y-5">
+<!-- Signature Minimalist Apple "Raf Şeridi" (Shelf Strip) Card -->
+<section aria-label="Raf Şeridi" class="bg-surface-container-lowest rounded-[22px] p-4 shadow-sm">
+<div class="flex items-center justify-between mb-3">
+<span class="font-headline text-headline text-on-surface">Raf Şeridi</span>
+<span class="font-caption text-caption text-on-surface-variant">48 kitap · 1,4 m</span>
+</div>
+<!-- Tactile Book Spines on Subtle Light Ledge -->
+<div class="relative pt-4 pb-1">
+<div class="flex items-end justify-start gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar px-1 pb-2" id="shelf-spines">
+<!-- Spine 1: Deep Burgundy -->
+<button class="spine-item group relative flex-shrink-0 w-7 h-28 rounded-t-sm bg-error book-spine-shadow transition-transform duration-300 hover:-translate-y-1 focus:outline-none" data-title="Kürk Mantolu Madonna · Raf #01" type="button">
+<span class="sr-only">Kürk Mantolu Madonna</span>
+<div class="absolute inset-x-1 top-2 h-0.5 bg-on-error/30 rounded-full"></div>
+</button>
+<!-- Spine 2: Forest Green -->
+<button class="spine-item group relative flex-shrink-0 w-9 h-32 rounded-t-sm bg-secondary book-spine-shadow transition-transform duration-300 hover:-translate-y-1 focus:outline-none" data-title="Suç ve Ceza · Raf #02" type="button">
+<span class="sr-only">Suç ve Ceza</span>
+<div class="absolute inset-x-1.5 top-3 h-1 bg-on-secondary/25 rounded-full"></div>
+<div class="absolute inset-x-1.5 bottom-3 h-0.5 bg-on-secondary/25 rounded-full"></div>
+</button>
+<!-- Spine 3: Warm Ochre -->
+<button class="spine-item group relative flex-shrink-0 w-8 h-30 rounded-t-sm bg-tertiary-container book-spine-shadow transition-transform duration-300 hover:-translate-y-1 focus:outline-none" data-title="Dune · Raf #03" type="button">
+<span class="sr-only">Dune</span>
+<div class="absolute inset-x-1 top-2.5 h-0.5 bg-on-tertiary/30 rounded-full"></div>
+</button>
+<!-- Spine 4: Lifted Active Spine (Slate Blue) -->
+<button class="spine-item active-spine group relative flex-shrink-0 w-8 h-32 -translate-y-3 rounded-t-sm bg-primary book-spine-shadow transition-transform duration-300 focus:outline-none" data-title="Saatleri Ayarlama Enstitüsü · Raf #04" type="button">
+<span class="sr-only">Saatleri Ayarlama Enstitüsü</span>
+<div class="absolute inset-x-1.5 top-3 h-0.5 bg-on-primary/40 rounded-full"></div>
+<div class="absolute inset-x-1.5 bottom-3 h-0.5 bg-on-primary/40 rounded-full"></div>
+</button>
+<!-- Spine 5: Cream -->
+<button class="spine-item group relative flex-shrink-0 w-6 h-28 rounded-t-sm bg-tertiary-fixed book-spine-shadow transition-transform duration-300 hover:-translate-y-1 focus:outline-none" data-title="Beyaz Kale · Raf #05" type="button">
+<span class="sr-only">Beyaz Kale</span>
+<div class="absolute inset-x-1 top-2 h-0.5 bg-on-tertiary-fixed/20 rounded-full"></div>
+</button>
+<!-- Spine 6: Terracotta -->
+<button class="spine-item group relative flex-shrink-0 w-10 h-32 rounded-t-sm bg-tertiary book-spine-shadow transition-transform duration-300 hover:-translate-y-1 focus:outline-none" data-title="Tutunamayanlar · Raf #06" type="button">
+<span class="sr-only">Tutunamayanlar</span>
+<div class="absolute inset-x-1.5 top-3 h-1 bg-on-tertiary/25 rounded-full"></div>
+</button>
+<!-- Spine 7: Slate -->
+<button class="spine-item group relative flex-shrink-0 w-7 h-28 rounded-t-sm bg-on-surface-variant book-spine-shadow transition-transform duration-300 hover:-translate-y-1 focus:outline-none" data-title="1984 · Raf #07" type="button">
+<span class="sr-only">1984</span>
+</button>
+<!-- Spine 8: Muted Blue -->
+<button class="spine-item group relative flex-shrink-0 w-6 h-26 rounded-t-sm bg-primary-container book-spine-shadow transition-transform duration-300 hover:-translate-y-1 focus:outline-none" data-title="Simyacı · Raf #08" type="button">
+<span class="sr-only">Simyacı</span>
+</button>
+<!-- Spine 9: Soft Sage -->
+<button class="spine-item group relative flex-shrink-0 w-8 h-30 rounded-t-sm bg-on-secondary-container book-spine-shadow transition-transform duration-300 hover:-translate-y-1 focus:outline-none" data-title="İnce Memed · Raf #09" type="button">
+<span class="sr-only">İnce Memed</span>
+</button>
+<!-- Spine 10: Warm Sand -->
+<button class="spine-item group relative flex-shrink-0 w-7 h-28 rounded-t-sm bg-tertiary-fixed-dim book-spine-shadow transition-transform duration-300 hover:-translate-y-1 focus:outline-none" data-title="Serenad · Raf #10" type="button">
+<span class="sr-only">Serenad</span>
+</button>
+<!-- Spine 11: Charcoal -->
+<button class="spine-item group relative flex-shrink-0 w-6 h-27 rounded-t-sm bg-inverse-surface book-spine-shadow transition-transform duration-300 hover:-translate-y-1 focus:outline-none" data-title="Yabancı · Raf #11" type="button">
+<span class="sr-only">Yabancı</span>
+</button>
+</div>
+<!-- Subtle Light Shelf Ledge -->
+<div class="h-1.5 w-full bg-surface-container rounded-full shadow-inner"></div>
+</div>
+<!-- Lifted Spine Caption -->
+<div class="mt-2.5 flex items-center justify-between">
+<p class="font-caption text-caption text-on-surface-variant" id="active-spine-caption">
+          Saatleri Ayarlama Enstitüsü · Raf #04
+        </p>
+<span class="font-caption text-caption text-primary">Tümünü Gör</span>
+</div>
+</section>
+<!-- Horizontal Scrollable iOS Pill Filter Bar -->
+<section aria-label="Filtreler" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5" id="filter-pills">
+<button class="filter-pill flex-shrink-0 px-4 py-1.5 rounded-full bg-on-surface text-surface-container-lowest font-footnote text-footnote transition-all active:scale-95" type="button">
+        Tümü
+      </button>
+<button class="filter-pill flex-shrink-0 px-4 py-1.5 rounded-full bg-surface-container-lowest text-on-surface font-footnote text-footnote shadow-sm hover:bg-surface-container transition-all active:scale-95" type="button">
+        Okunuyor
+      </button>
+<button class="filter-pill flex-shrink-0 px-4 py-1.5 rounded-full bg-surface-container-lowest text-on-surface font-footnote text-footnote shadow-sm hover:bg-surface-container transition-all active:scale-95" type="button">
+        Okunacak
+      </button>
+<button class="filter-pill flex-shrink-0 px-4 py-1.5 rounded-full bg-surface-container-lowest text-on-surface font-footnote text-footnote shadow-sm hover:bg-surface-container transition-all active:scale-95" type="button">
+        Okundu
+      </button>
+<button class="filter-pill flex-shrink-0 px-4 py-1.5 rounded-full bg-surface-container-lowest text-on-surface font-footnote text-footnote shadow-sm hover:bg-surface-container transition-all active:scale-95" type="button">
+        Ödünçte
+      </button>
+</section>
+<!-- Main Content: iOS Inset Grouped Book List -->
+<section aria-label="Kitaplar" class="bg-surface-container-lowest rounded-2xl shadow-sm overflow-hidden">
+<div class="divide-y divide-outline-variant/40">
+<!-- Book 1 -->
+<a class="flex items-center gap-3.5 px-4 py-3.5 hover:bg-surface-container-low/60 transition-colors active:bg-surface-container" href="#">
+<div class="w-12 h-16 flex-shrink-0 rounded-md overflow-hidden book-cover-shadow bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="A minimalist, high-key studio photograph of a hardcover Turkish classic novel book cover titled Saatleri Ayarlama Enstitüsü. The cover features clean cream matte paper with subtle geometric clockwork line art in slate blue and charcoal. Soft natural daylight casts a gentle contact shadow on a pure white surface, matching an Apple Books iOS aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB9FAiOi0qW069Kb9Jv_HKxDLAaQAYGdSeoWsebQkwWh62smmpGocPyR6GvJjAIjgur403d6tfQyik-KyugDXpRt1K3M5lP3FZtBV1GcflUMPMh1Epl9VQ3bmViyXZMOhjNFugtQTB5RWXOW_3qUS7oXFLvLHSE5gK3iii1C1H3clehCJykzoUTmtr0DtHPSyonvhY2NbK29qSm5cR3cdvCKaeg6t4ziOLnNjOShez8lCCFdPmUbukorIMDheh3ww"/>
+</div>
+<div class="flex-1 min-w-0">
+<h2 class="font-headline text-headline text-on-surface truncate">Saatleri Ayarlama Enstitüsü</h2>
+<p class="font-subheadline text-subheadline text-on-surface-variant truncate">Ahmet Hamdi Tanpınar</p>
+<div class="mt-1 flex items-center gap-1 text-secondary">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span class="font-caption text-caption">Eşleşti</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline text-[20px] flex-shrink-0">chevron_right</span>
+</a>
+<!-- Book 2 -->
+<a class="flex items-center gap-3.5 px-4 py-3.5 hover:bg-surface-container-low/60 transition-colors active:bg-surface-container" href="#">
+<div class="w-12 h-16 flex-shrink-0 rounded-md overflow-hidden book-cover-shadow bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="A clean, tactile studio photograph of a classic literary paperback book cover for Suç ve Ceza. Deep forest green matte cover with crisp white serif typography and subtle gold foil accent. Illuminated by soft diffused daylight on a bright white background, evoking a refined Apple iOS library aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCxYM9dTLHLlNpXBkpHQnFECF25sgT95SOaQUj-jjpfoypBGx3f5RW8SnD9w9H-S8TTUYkckSvIitPl8CPkUOO1x92tqOagablxS8ArndwJXFuOmFNE3RNSXvuuSvB3oQ8FtBCW9beJZW8aGWC6ArJtlgWGHj5fYjT1IY88BnXecxdZBg5BuHSpeYN4K4FmVZTUGhLVUGWxx7Ei2En_OeEoBiNnYmrtyABJccCOpIfzM1E4XpNGcKoM5S0AdE0Yxw"/>
+</div>
+<div class="flex-1 min-w-0">
+<h2 class="font-headline text-headline text-on-surface truncate">Suç ve Ceza</h2>
+<p class="font-subheadline text-subheadline text-on-surface-variant truncate">Fyodor Dostoyevski</p>
+<div class="mt-1 flex items-center gap-1 text-secondary">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span class="font-caption text-caption">Eşleşti</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline text-[20px] flex-shrink-0">chevron_right</span>
+</a>
+<!-- Book 3 -->
+<a class="flex items-center gap-3.5 px-4 py-3.5 hover:bg-surface-container-low/60 transition-colors active:bg-surface-container" href="#">
+<div class="w-12 h-16 flex-shrink-0 rounded-md overflow-hidden book-cover-shadow bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="A crisp, high-key product photograph of a modern hardcover edition of Dune. Warm ochre and terracotta desert dune minimalist illustration on textured matte paper with bold clean typography. Soft natural lighting creates a subtle physical shadow on a pure light canvas." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCoq6WUJIvh27HCCkkqxc3iPjom7ANSVBDwAJDxMC1qYezaT3FptlExB9hBDTbZb2dIyFgTJacE5xieDI8LC8AWE8e_kG27xhEIkmyjpy1UebpXxVV_fGPI8IGtYuZ_8ZWyZ983a_O6TyyFFREP5l7G5vNLJtn94SaaXT1JPka-rYz6yDGYNgl_nhGer4VYSoRSwF3Ux4wqi6Whno8fzkMfd5lRbJpdR3EtcHqefl2FQkRzQoA-KqX0f4h057C5Ew"/>
+</div>
+<div class="flex-1 min-w-0">
+<h2 class="font-headline text-headline text-on-surface truncate">Dune</h2>
+<p class="font-subheadline text-subheadline text-on-surface-variant truncate">Frank Herbert</p>
+<div class="mt-1 flex items-center gap-1 text-tertiary">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">schedule</span>
+<span class="font-caption text-caption">Ödünçte</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline text-[20px] flex-shrink-0">chevron_right</span>
+</a>
+<!-- Book 4 -->
+<a class="flex items-center gap-3.5 px-4 py-3.5 hover:bg-surface-container-low/60 transition-colors active:bg-surface-container" href="#">
+<div class="w-12 h-16 flex-shrink-0 rounded-md overflow-hidden book-cover-shadow bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="A bright, minimalist studio photograph of the Turkish literary novel Beyaz Kale. Off-white linen-textured cover featuring a delicate monochrome architectural engraving and clean modern typography. Soft natural daylight and gentle shadow, fitting a clean Apple iOS 26 library interface." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDuLczfaA-VLDNY7XbKtbx1cxnLJ9FFXTX6mZdOZitT8yxA0etXTv--nQtHLR5utPeFJEFk5DJTWo-H2FFgAE30aSGUIXuGahbSXRWoivCAiYxnVcggBm7iFbqrdmD18jcUxIdDFrrcuJcCAgDceXNwdsHVQUtbtxFVsNeygBbTO0cDoKonWL_f4IeuAMpsS_wuZ7e6N_nDvIZFaBfCAt_hUnlL3ULJS7hUbUL1KizDeGFeZAD6D5Ot-vwtjTab_g"/>
+</div>
+<div class="flex-1 min-w-0">
+<h2 class="font-headline text-headline text-on-surface truncate">Beyaz Kale</h2>
+<p class="font-subheadline text-subheadline text-on-surface-variant truncate">Orhan Pamuk</p>
+<div class="mt-1 flex items-center gap-1 text-secondary">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span class="font-caption text-caption">Eşleşti</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline text-[20px] flex-shrink-0">chevron_right</span>
+</a>
+</div>
+</section>
+</main>
+<!-- Mobile Bottom Navigation: iOS 26 Floating Liquid Glass Capsule Tab Bar + Detached Camera Orb -->
+<div class="md:hidden fixed bottom-0 inset-x-0 z-50 px-4 pb-5 pt-2 flex items-center justify-between gap-3 pointer-events-none">
+<!-- Floating Liquid Glass Capsule Tab Bar -->
+<nav aria-label="Alt Menü" class="pointer-events-auto liquid-glass flex-1 max-w-[270px] rounded-full p-1.5 flex items-center justify-around">
+<a class="flex flex-col items-center justify-center bg-primary-fixed text-primary rounded-full px-4 py-1.5 transition-all duration-200 active:scale-95" href="#">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">library_books</span>
+<span class="font-caption text-caption mt-0.5">Kütüphane</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-on-surface rounded-full px-3.5 py-1.5 transition-all duration-200 active:scale-95" href="#">
+<span class="material-symbols-outlined text-[20px]">shelves</span>
+<span class="font-caption text-caption mt-0.5">Raflar</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-on-surface rounded-full px-3.5 py-1.5 transition-all duration-200 active:scale-95" href="#">
+<span class="material-symbols-outlined text-[20px]">search</span>
+<span class="font-caption text-caption mt-0.5">Ara</span>
+</a>
+</nav>
+<!-- Detached Circular Floating Liquid Glass Camera Scan Button -->
+<button aria-label="Rafı Tara" class="pointer-events-auto liquid-glass w-14 h-14 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container-lowest transition-all duration-200 active:scale-95" type="button">
+<span class="material-symbols-outlined text-[24px]">photo_camera</span>
+</button>
+</div>
+<script>
+    // Interactive Filter Pills
+    const filterPills = document.querySelectorAll('.filter-pill');
+    filterPills.forEach(pill => {
+      pill.addEventListener('click', () => {
+        filterPills.forEach(p => {
+          p.classList.remove('bg-on-surface', 'text-surface-container-lowest');
+          p.classList.add('bg-surface-container-lowest', 'text-on-surface', 'shadow-sm');
+        });
+        pill.classList.remove('bg-surface-container-lowest', 'text-on-surface', 'shadow-sm');
+        pill.classList.add('bg-on-surface', 'text-surface-container-lowest');
+      });
+    });
+
+    // Interactive Shelf Spines
+    const spines = document.querySelectorAll('.spine-item');
+    const spineCaption = document.getElementById('active-spine-caption');
+    spines.forEach(spine => {
+      spine.addEventListener('click', () => {
+        spines.forEach(s => s.classList.remove('-translate-y-3', 'active-spine'));
+        spine.classList.add('-translate-y-3', 'active-spine');
+        if (spineCaption && spine.dataset.title) {
+          spineCaption.textContent = spine.dataset.title;
+        }
+      });
+    });
+  </script>
+  <script src="apple-motion.js"></script>
+</body></html>

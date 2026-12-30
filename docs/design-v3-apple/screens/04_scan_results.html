@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+
+<html class="light" lang="tr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
+<title>Tarama Sonuçları — Rafça</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "background": "#f9f9fe",
+            "surface": "#f9f9fe",
+            "on-error-container": "#93000a",
+            "surface-variant": "#e2e2e7",
+            "inverse-surface": "#2e3034",
+            "surface-container-low": "#f3f3f8",
+            "on-primary-fixed": "#001b3c",
+            "tertiary-fixed": "#ffdcc5",
+            "surface-tint": "#005eb3",
+            "on-secondary-fixed": "#002107",
+            "inverse-on-surface": "#f0f0f5",
+            "surface-container-highest": "#e2e2e7",
+            "error": "#ba1a1a",
+            "secondary-fixed-dim": "#53e16f",
+            "on-primary": "#ffffff",
+            "primary-container": "#0074db",
+            "surface-bright": "#f9f9fe",
+            "on-tertiary-container": "#fffbff",
+            "surface-container": "#ededf2",
+            "on-secondary": "#ffffff",
+            "tertiary-container": "#b55d00",
+            "tertiary": "#904900",
+            "on-surface": "#1a1c1f",
+            "secondary-container": "#6ffb85",
+            "surface-container-high": "#e8e8ed",
+            "on-primary-fixed-variant": "#004689",
+            "on-secondary-fixed-variant": "#00531c",
+            "outline": "#717785",
+            "inverse-primary": "#a8c8ff",
+            "error-container": "#ffdad6",
+            "on-primary-container": "#fefcff",
+            "tertiary-fixed-dim": "#ffb783",
+            "surface-container-lowest": "#ffffff",
+            "primary-fixed": "#d5e3ff",
+            "primary": "#005baf",
+            "secondary-fixed": "#72fe88",
+            "on-tertiary": "#ffffff",
+            "on-error": "#ffffff",
+            "on-tertiary-fixed-variant": "#703700",
+            "primary-fixed-dim": "#a8c8ff",
+            "on-background": "#1a1c1f",
+            "outline-variant": "#c0c6d6",
+            "on-surface-variant": "#404754",
+            "secondary": "#006e28",
+            "surface-dim": "#d9dade",
+            "on-tertiary-fixed": "#301400"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "margin": "1rem",
+            "space-xl": "2rem",
+            "gutter": "1rem",
+            "space-xs": "0.25rem",
+            "space-md": "1rem",
+            "space-sm": "0.5rem",
+            "space-lg": "1.25rem"
+          },
+          "fontFamily": {
+            "caption": ["Inter"],
+            "title-2": ["Inter"],
+            "footnote": ["Inter"],
+            "title-3": ["Inter"],
+            "large-title": ["Inter"],
+            "title-1": ["Inter"],
+            "body": ["Inter"],
+            "subheadline": ["Inter"],
+            "callout": ["Inter"],
+            "large-title-mobile": ["Inter"],
+            "headline": ["Inter"]
+          },
+          "fontSize": {
+            "caption": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "title-2": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+            "footnote": ["13px", { "lineHeight": "18px", "fontWeight": "500" }],
+            "title-3": ["20px", { "lineHeight": "25px", "fontWeight": "600" }],
+            "large-title": ["34px", { "lineHeight": "41px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "title-1": ["28px", { "lineHeight": "34px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "body": ["17px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "subheadline": ["15px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "callout": ["16px", { "lineHeight": "21px", "fontWeight": "400" }],
+            "large-title-mobile": ["30px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "headline": ["17px", { "lineHeight": "22px", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .liquid-glass {
+      background: rgba(255, 255, 255, 0.76);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      box-shadow: 0 8px 32px rgba(26, 28, 31, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+    .liquid-glass-subtle {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(16px) saturate(160%);
+      -webkit-backdrop-filter: blur(16px) saturate(160%);
+      box-shadow: 0 2px 10px rgba(26, 28, 31, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+    .ios-hairline-b {
+      box-shadow: inset 0 -0.5px 0 rgba(60, 60, 67, 0.16);
+    }
+  </style>
+  <link rel="stylesheet" href="apple-motion.css">
+</head>
+<body class="bg-surface-container-low text-on-surface min-h-screen pb-32">
+<!-- Top Navigation Bar (Task-Focused Review Header) -->
+<header class="sticky top-0 z-40 bg-surface-container-low/80 backdrop-blur-xl">
+<div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between">
+<!-- Left: Circular Frosted Liquid Glass Back Chevron Button -->
+<button aria-label="Geri" class="liquid-glass-subtle w-10 h-10 rounded-full flex items-center justify-center text-on-surface active:scale-95 transition-all duration-200" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="arrow_back_ios_new">arrow_back_ios_new</span>
+</button>
+<!-- Center: 17pt Semibold Title -->
+<h1 class="font-headline text-headline font-semibold text-on-surface tracking-tight">Tarama Sonuçları</h1>
+<!-- Right: Prominent Primary Capsule Button -->
+<button class="bg-primary-container text-on-primary-container font-footnote text-footnote font-semibold px-4 py-2 rounded-full shadow-sm active:scale-95 transition-all duration-200" type="button">
+        Ekle (12)
+      </button>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="max-w-3xl mx-auto px-4 pt-2 space-y-5">
+<!-- Top Card: Scanned Bookshelf Preview + Numbered Pins + Spectrum Bar -->
+<section class="bg-surface-container-lowest rounded-[20px] p-3 shadow-sm">
+<div class="relative w-full h-56 sm:h-72 rounded-xl overflow-hidden bg-surface-container">
+<img alt="Taranan ahşap kitaplık" class="w-full h-full object-cover object-center" src="shelf_bg.png"/>
+<!-- Subtle Numbered White Pill Pins over Detected Spines -->
+<button class="pin-btn absolute top-10 left-[18%] liquid-glass-subtle text-on-surface font-caption text-caption font-semibold px-2.5 py-0.5 rounded-full active:scale-95 transition-transform" data-pin="1" type="button">
+          1
+        </button>
+<button class="pin-btn absolute top-16 left-[39%] liquid-glass-subtle text-on-surface font-caption text-caption font-semibold px-2.5 py-0.5 rounded-full active:scale-95 transition-transform" data-pin="2" type="button">
+          2
+        </button>
+<button class="pin-btn absolute top-12 left-[61%] liquid-glass-subtle text-on-surface font-caption text-caption font-semibold px-2.5 py-0.5 rounded-full active:scale-95 transition-transform" data-pin="3" type="button">
+          3
+        </button>
+<button class="pin-btn absolute top-20 left-[80%] liquid-glass-subtle text-on-surface font-caption text-caption font-semibold px-2.5 py-0.5 rounded-full active:scale-95 transition-transform" data-pin="4" type="button">
+          4
+        </button>
+</div>
+<!-- Bottom of Card: Compact Horizontal Color Spectrum Bar & Caption -->
+<div class="pt-3 px-1">
+<div class="h-2 w-full rounded-full overflow-hidden flex gap-0.5 bg-surface-container">
+<div class="h-full flex-[2] bg-primary rounded-l-full"></div>
+<div class="h-full flex-[1.5] bg-tertiary"></div>
+<div class="h-full flex-[2] bg-secondary"></div>
+<div class="h-full flex-[1] bg-on-surface"></div>
+<div class="h-full flex-[2.5] bg-primary-container"></div>
+<div class="h-full flex-[1.5] bg-tertiary-container"></div>
+<div class="h-full flex-[1.5] bg-outline"></div>
+<div class="h-full flex-[2] bg-on-primary-fixed-variant rounded-r-full"></div>
+</div>
+<div class="mt-2 flex items-center justify-between">
+<p class="font-caption text-caption text-on-surface-variant">16 sırt algılandı · 12 eşleşti</p>
+<span class="font-caption text-caption text-primary font-medium">Raf #04</span>
+</div>
+</div>
+</section>
+<!-- Native iOS 3-Segment Segmented Control -->
+<section aria-label="Sonuç Filtreleri">
+<div class="bg-surface-container-high p-1 rounded-full grid grid-cols-3 gap-1">
+<button class="seg-btn bg-surface-container-lowest text-on-surface font-footnote text-footnote font-semibold py-2 px-3 rounded-full shadow-sm transition-all duration-200" data-tab="matched" type="button">
+          Eşleşenler 12
+        </button>
+<button class="seg-btn text-on-surface-variant font-footnote text-footnote font-medium py-2 px-3 rounded-full transition-all duration-200" data-tab="review" type="button">
+          İncele 3
+        </button>
+<button class="seg-btn text-on-surface-variant font-footnote text-footnote font-medium py-2 px-3 rounded-full transition-all duration-200" data-tab="unknown" type="button">
+          Tanınamadı 1
+        </button>
+</div>
+</section>
+<!-- Main List: Pure White iOS Inset Grouped 16pt Rounded List -->
+<section class="bg-surface-container-lowest rounded-2xl overflow-hidden shadow-sm">
+<ul class="divide-y divide-outline-variant/40" id="results-list">
+<!-- Row 1: Saatleri Ayarlama Enstitüsü -->
+<li class="result-row flex items-center gap-3.5 px-4 py-3.5 active:bg-surface-container-low transition-colors" data-category="matched" data-row="1">
+<!-- Vertical Mini Spine Strip + Book Cover Thumbnail -->
+<div class="flex items-center gap-1.5 shrink-0">
+<span class="w-1.5 h-12 rounded-full bg-primary"></span>
+<img class="w-9 h-12 rounded object-cover shadow-sm bg-surface-container" data-alt="Minimalist Turkish literary classic book cover for Saatleri Ayarlama Enstitüsü, warm cream paper texture with refined dark navy geometric clockwork motif, crisp editorial typography, soft studio daylight, clean white background aesthetic" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAhrSdBFShP85BujEBWRcfDwb2-0FjhK0w216ZLuExoMkO_bwvj1p4bJb7uJyEmIvUOygaKLyTtZbl9BeDTXpIf76z00elJoUz-iJutpY-2AmMf51rxtBvLcTp0Zm8sG41amJGU01mFFjwFq4keWB4_ikh-a1StKxZ_Ta754_EVE1Z_MHilL-_dqNHQneuByQWrst5mW7rEgzo44zCT_lPR2NjlSdPdeiKMETijx0cvWMVbWEmeMaG_as9jWLLB2g"/>
+</div>
+<!-- Title & Author/Publisher -->
+<div class="min-w-0 flex-1">
+<p class="font-headline text-headline text-on-surface truncate">Saatleri Ayarlama Enstitüsü</p>
+<p class="font-subheadline text-subheadline text-on-surface-variant truncate">Ahmet Hamdi Tanpınar · Dergah Yayınları</p>
+</div>
+<!-- Status Indicator -->
+<div class="shrink-0 flex items-center gap-1 text-secondary">
+<span class="material-symbols-outlined text-[18px]" data-icon="check_circle" data-weight="fill" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span class="font-caption text-caption font-semibold">99% Eşleşti</span>
+</div>
+</li>
+<!-- Row 2: Dune -->
+<li class="result-row flex items-center gap-3.5 px-4 py-3.5 active:bg-surface-container-low transition-colors" data-category="matched" data-row="2">
+<div class="flex items-center gap-1.5 shrink-0">
+<span class="w-1.5 h-12 rounded-full bg-tertiary"></span>
+<img class="w-9 h-12 rounded object-cover shadow-sm bg-surface-container" data-alt="Modern editorial science fiction book cover for Dune, warm desert ochre and deep amber sand dunes, minimalist geometric sun emblem, clean matte paper finish, soft natural lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDV8xdurz1F7riOVoPmL6FG_I7PGGuhSd7wkNN3wymGkzGutnMfj3Fj1G6B8RblZ79XTKYXrtUCpiXX05oSDWwuduIl0Y7gj6k4T5t_MB4tM_VZNtQzNgTn9QOVP4zijH6LjQRjTVADEez_BoKBaHnN0-P_NsKPxNH442_5Uk46bVVC_Usxo3fnkp9cTUsNgrdI0miphaYtxFsVuaCd2Y__Nc20Wn5ZadpoE8oVUh4nP8HsLC6RBsvmtbq2C98xhQ"/>
+</div>
+<div class="min-w-0 flex-1">
+<p class="font-headline text-headline text-on-surface truncate">Dune</p>
+<p class="font-subheadline text-subheadline text-on-surface-variant truncate">Frank Herbert · İthaki Yayınları</p>
+</div>
+<div class="shrink-0 flex items-center gap-1 text-secondary">
+<span class="material-symbols-outlined text-[18px]" data-icon="check_circle" data-weight="fill" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span class="font-caption text-caption font-semibold">98% Eşleşti</span>
+</div>
+</li>
+<!-- Row 3: Suç ve Ceza -->
+<li class="result-row flex items-center gap-3.5 px-4 py-3.5 active:bg-surface-container-low transition-colors cursor-pointer" data-category="review" data-row="3">
+<div class="flex items-center gap-1.5 shrink-0">
+<span class="w-1.5 h-12 rounded-full bg-on-surface"></span>
+<img class="w-9 h-12 rounded object-cover shadow-sm bg-surface-container" data-alt="Classic Russian literature paperback cover for Suç ve Ceza, stark charcoal and ivory editorial design, subtle architectural Saint Petersburg silhouette, crisp serif title, clean studio light" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBfuY_l_g6FUEb_6tWA2KCfMx5_frd7IpVSkhaX_OqScUuWRNudyRdGzzXxXgta8ZYNr_jyG3qiPrVIxTfhQABB6NTXzg35ZrwxUafM-zZOAYz5jZFIGyVNTcOSyFEvuoSCulV2m46NQNXqhNI1-EUpT1d5U1SN7YKn0srBr6e7DKbdmlQtLEGbMUMSJqOhFA0jPRyY3E2-xHfuS5GeMXdwVoyihis3qdonZQlxjz_bE1cVYp-1KIM-8_i_0XXXCg"/>
+</div>
+<div class="min-w-0 flex-1">
+<p class="font-headline text-headline text-on-surface truncate">Suç ve Ceza</p>
+<p class="font-subheadline text-subheadline text-on-surface-variant truncate">Fyodor Dostoyevski · İş Bankası Kültür</p>
+</div>
+<div class="shrink-0 flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-tertiary-container"></span>
+<span class="font-caption text-caption text-tertiary font-semibold">Baskı Seç</span>
+<span class="material-symbols-outlined text-[18px] text-outline" data-icon="chevron_right">chevron_right</span>
+</div>
+</li>
+<!-- Row 4: Bilinmeyen Sırt #14 -->
+<li class="result-row flex items-center gap-3.5 px-4 py-3.5 active:bg-surface-container-low transition-colors" data-category="unknown" data-row="4">
+<div class="flex items-center gap-1.5 shrink-0">
+<span class="w-1.5 h-12 rounded-full bg-outline-variant"></span>
+<div class="w-9 h-12 rounded bg-surface-container flex items-center justify-center text-outline">
+<span class="material-symbols-outlined text-[20px]" data-icon="menu_book">menu_book</span>
+</div>
+</div>
+<div class="min-w-0 flex-1">
+<p class="font-headline text-headline text-on-surface truncate">Bilinmeyen Sırt #14</p>
+<p class="font-subheadline text-subheadline text-on-surface-variant truncate">Raf #04 · Netlik düşük</p>
+</div>
+<div class="shrink-0">
+<button class="bg-primary-fixed text-on-primary-fixed-variant font-caption text-caption font-semibold px-3 py-1.5 rounded-full active:scale-95 transition-all duration-200" type="button">
+              ✨ AI ile Netleştir
+            </button>
+</div>
+</li>
+</ul>
+</section>
+</main>
+<!-- Bottom Floating Liquid Glass Pill Bar -->
+<div class="fixed bottom-0 left-0 right-0 z-50 px-4 pb-5 pt-2 pointer-events-none">
+<div class="max-w-3xl mx-auto flex justify-center">
+<div class="liquid-glass pointer-events-auto rounded-full p-1.5 flex items-center gap-2 w-full sm:w-auto">
+<button class="flex-1 sm:flex-initial bg-surface-container/80 text-on-surface font-footnote text-footnote font-semibold px-4 py-3 rounded-full active:scale-95 transition-all duration-200 whitespace-nowrap" type="button">
+          3 Sorunu İncele
+        </button>
+<button class="flex-[1.5] sm:flex-initial bg-primary-container text-on-primary-container font-footnote text-footnote font-semibold px-5 py-3 rounded-full shadow-sm active:scale-95 transition-all duration-200 whitespace-nowrap" type="button">
+          12 Kitabı Kütüphaneye Ekle
+        </button>
+</div>
+</div>
+</div>
+<script>
+    (function () {
+      const segButtons = document.querySelectorAll('.seg-btn');
+      const rows = document.querySelectorAll('.result-row');
+      const pins = document.querySelectorAll('.pin-btn');
+
+      segButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          segButtons.forEach((b) => {
+            b.classList.remove('bg-surface-container-lowest', 'text-on-surface', 'font-semibold', 'shadow-sm');
+            b.classList.add('text-on-surface-variant', 'font-medium');
+          });
+          btn.classList.add('bg-surface-container-lowest', 'text-on-surface', 'font-semibold', 'shadow-sm');
+          btn.classList.remove('text-on-surface-variant', 'font-medium');
+
+          const tab = btn.getAttribute('data-tab');
+          rows.forEach((row) => {
+            if (tab === 'matched' || row.getAttribute('data-category') === tab) {
+              row.classList.remove('hidden');
+            } else {
+              row.classList.add('hidden');
+            }
+          });
+        });
+      });
+
+      pins.forEach((pin) => {
+        pin.addEventListener('click', () => {
+          const targetId = pin.getAttribute('data-pin');
+          rows.forEach((row) => {
+            row.classList.remove('bg-primary-fixed/30');
+            if (row.getAttribute('data-row') === targetId) {
+              row.classList.remove('hidden');
+              row.classList.add('bg-primary-fixed/30');
+              row.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+          });
+        });
+      });
+    })();
+  </script>
+  <script src="apple-motion.js"></script>
+</body></html>
