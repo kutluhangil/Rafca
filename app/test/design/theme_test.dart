@@ -8,25 +8,26 @@ void main() {
   group('SpineTheme.dark', () {
     final theme = SpineTheme.dark;
 
-    test('carries the DESIGN.md palette, not a seeded approximation', () {
-      // These are the values the shipped mockups were rendered from. A seeded
-      // ColorScheme would move them, which is why the scheme is written out.
-      expect(theme.colorScheme.surface, const Color(0xFF151311));
-      expect(theme.colorScheme.primary, const Color(0xFFF5BD62));
-      expect(theme.colorScheme.primaryContainer, const Color(0xFFC9963F));
-      expect(theme.colorScheme.onSurfaceVariant, const Color(0xFFD3C4B2));
-      expect(theme.colorScheme.outlineVariant, const Color(0xFF4F4537));
+    test('carries the Apple iOS 26 dark palette, not a seeded approximation', () {
+      expect(theme.colorScheme.surface, const Color(0xFF000000));
+      expect(theme.colorScheme.surfaceContainerLow, const Color(0xFF1C1C1E));
+      expect(theme.colorScheme.primary, const Color(0xFF0091FF));
+      expect(theme.colorScheme.onSurface, const Color(0xFFF5F5F7));
+      expect(theme.colorScheme.onSurfaceVariant, const Color(0xFFAEAEB2));
+      expect(theme.colorScheme.outlineVariant, const Color(0xFF38383A));
     });
 
-    test('exposes the confidence colours as a theme extension', () {
+    test('exposes the semantic and Liquid Glass colours as a theme extension', () {
       final semantic = theme.extension<SpineSemanticColors>();
       expect(semantic, isNotNull);
-      expect(semantic!.matched, const Color(0xFFC8ECC1));
-      expect(semantic.review, const Color(0xFFF5BD62));
-      expect(semantic.unknown, const Color(0xFFFFB4AB));
+      expect(semantic!.matched, const Color(0xFF30D158));
+      expect(semantic.review, const Color(0xFFFF9F0A));
+      expect(semantic.unknown, const Color(0xFFFF453A));
+      expect(semantic.glassFill, const Color(0xC21C1C1E));
     });
 
-    test('paints no shadows anywhere — depth is hairlines and luminance', () {
+    test('uses zero Material elevation and disables Android ripples', () {
+      expect(theme.splashFactory, NoSplash.splashFactory);
       expect(theme.appBarTheme.elevation, 0);
       expect(theme.appBarTheme.scrolledUnderElevation, 0);
       expect(theme.cardTheme.elevation, 0);
@@ -70,21 +71,27 @@ void main() {
   group('SpineTheme.light', () {
     final theme = SpineTheme.light;
 
-    test('uses the parchment ground', () {
-      expect(theme.colorScheme.surface, const Color(0xFFF5F0E8));
+    test('uses the Apple iOS 26 grouped light canvas and opaque white cards', () {
+      expect(theme.colorScheme.surface, const Color(0xFFF2F2F7));
+      expect(theme.colorScheme.surfaceContainerLow, const Color(0xFFFFFFFF));
       expect(theme.colorScheme.brightness, Brightness.light);
     });
 
-    test('darkens the brass so it survives on a light ground', () {
-      expect(theme.colorScheme.primary, const Color(0xFF7F5700));
+    test('uses Apple Blue primary tint distinct from dark primary', () {
+      expect(theme.colorScheme.primary, const Color(0xFF0088FF));
       expect(theme.colorScheme.primary, isNot(SpineColors.darkPrimary));
     });
 
-    test('also carries the confidence extension', () {
-      expect(theme.extension<SpineSemanticColors>(), isNotNull);
+    test('also carries the semantic and Liquid Glass extension', () {
+      final semantic = theme.extension<SpineSemanticColors>();
+      expect(semantic, isNotNull);
+      expect(semantic!.matched, const Color(0xFF248A3D));
+      expect(semantic.review, const Color(0xFFC96A00));
+      expect(semantic.unknown, const Color(0xFFD70015));
+      expect(semantic.glassFill, const Color(0xC4FFFFFF));
     });
 
-    test('paints no shadows either', () {
+    test('paints zero Material elevation', () {
       expect(theme.cardTheme.elevation, 0);
       expect(theme.appBarTheme.elevation, 0);
     });
@@ -92,9 +99,6 @@ void main() {
 
   group('SpineTypography', () {
     test('drives variable font weight through the wght axis', () {
-      // Literata and Inter are declared once each in pubspec.yaml. Without an
-      // explicit axis value they would render at their default weight and the
-      // engine would fake the rest.
       final wght = SpineTypography.displayLarge.fontVariations!.firstWhere(
         (v) => v.axis == 'wght',
       );
@@ -102,33 +106,29 @@ void main() {
       expect(SpineTypography.displayLarge.fontWeight, FontWeight.w700);
     });
 
-    test('sets optical size from the point size', () {
-      final opsz = SpineTypography.displayLarge.fontVariations!.firstWhere(
+    test('clamps optical size into Inter published opsz range [14, 32]', () {
+      final displayOpsz = SpineTypography.displayLarge.fontVariations!.firstWhere(
         (v) => v.axis == 'opsz',
       );
-      expect(opsz.value, 48);
-    });
+      expect(displayOpsz.value, 32);
 
-    test('clamps optical size into the axis range the face publishes', () {
-      // Inter's opsz axis stops at 32; an unclamped 48 would be ignored and
-      // the style would silently fall back to the default instance.
-      final opsz = SpineTypography.bodyLarge.fontVariations!.firstWhere(
+      final bodyOpsz = SpineTypography.bodyLarge.fontVariations!.firstWhere(
         (v) => v.axis == 'opsz',
       );
-      expect(opsz.value, greaterThanOrEqualTo(14));
-      expect(opsz.value, lessThanOrEqualTo(32));
+      expect(bodyOpsz.value, greaterThanOrEqualTo(14));
+      expect(bodyOpsz.value, lessThanOrEqualTo(32));
     });
 
-    test('metadata caps are letterspaced mono, as system output must be', () {
-      expect(SpineTypography.metadataCaps.fontFamily, 'IBMPlexMono');
-      expect(SpineTypography.metadataCaps.letterSpacing, closeTo(1.1, 0.001));
-      expect(SpineTypography.metadataCaps.fontSize, 11);
+    test('keeps tabular monospace for machine telemetry and ISBNs', () {
+      expect(SpineTypography.labelMono.fontFamily, 'IBMPlexMono');
+      expect(SpineTypography.labelMono.fontSize, 12);
+      expect(SpineTypography.metadataCaps.fontFamily, 'Inter');
+      expect(SpineTypography.metadataCaps.fontSize, 12);
     });
 
-    test('line heights come out of the DESIGN.md scale', () {
-      // display-lg is 48/56 in DESIGN.md.
-      expect(SpineTypography.displayLarge.height, closeTo(56 / 48, 0.0001));
-      expect(SpineTypography.bodyMedium.height, closeTo(24 / 16, 0.0001));
+    test('line heights match the Apple iOS 26 type scale', () {
+      expect(SpineTypography.displayLarge.height, closeTo(41 / 34, 0.0001));
+      expect(SpineTypography.bodyMedium.height, closeTo(21 / 15, 0.0001));
     });
   });
 }

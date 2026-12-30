@@ -77,31 +77,30 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final semantic = context.spineColors;
+    final isLight = theme.brightness == Brightness.light;
     final isLastPage = _currentPage == _pageCount - 1;
 
     return Scaffold(
-      backgroundColor: theme.scaffoldBackgroundColor,
+      backgroundColor: isLight ? Colors.white : scheme.surface,
       body: SafeArea(
         child: Column(
           children: [
-            // Top bar: archival wordmark + Skip action
+            // Top bar: minimalist wordmark + Apple Skip action
             Padding(
               padding: const EdgeInsets.symmetric(
-                horizontal: SpineSpacing.md,
+                horizontal: SpineSpacing.lg,
                 vertical: SpineSpacing.sm,
               ),
               child: Row(
                 children: [
                   Text(
-                    uppercaseForLocale(
-                      l10n?.appName ?? 'Rafça',
-                      Localizations.maybeLocaleOf(context),
-                    ),
-                    style: SpineTypography.metadataCaps.copyWith(
-                      color: semantic.brass,
-                      letterSpacing: 2.4,
+                    l10n?.appName ?? 'Rafça',
+                    style: SpineTypography.headlineSmall.copyWith(
+                      color: scheme.onSurface,
                       fontWeight: FontWeight.w700,
+                      letterSpacing: -0.4,
                     ),
                   ),
                   const Spacer(),
@@ -111,7 +110,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       child: Text(
                         l10n?.onboardingSkip ?? 'Atla',
                         style: SpineTypography.bodyMedium.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
+                          color: semantic.brass,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     )
@@ -284,34 +284,50 @@ class _WelcomeArtwork extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isLight = theme.brightness == Brightness.light;
     return Container(
       width: double.infinity,
       constraints: const BoxConstraints(maxWidth: 340),
       padding: const EdgeInsets.all(SpineSpacing.lg),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.55),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: semantic.hairline),
+        color: isLight
+            ? const Color(0xFFF5F5F7)
+            : theme.colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(
+          color: semantic.hairline.withValues(alpha: 0.6),
+          width: SpineBorders.hairline,
+        ),
+        boxShadow: isLight
+            ? const [
+                BoxShadow(
+                  color: Color(0x0F000000),
+                  blurRadius: 24,
+                  offset: Offset(0, 10),
+                ),
+              ]
+            : null,
       ),
       child: Column(
         children: [
           Row(
             children: [
-              Icon(Icons.auto_stories_outlined, size: 16, color: semantic.brass),
+              Icon(Icons.auto_stories_rounded, size: 17, color: semantic.brass),
               const SizedBox(width: SpineSpacing.xs),
               Text(
-                'SHELF STRIP · 01',
+                'RAF ŞERİDİ',
                 style: SpineTypography.metadataCaps.copyWith(
-                  color: semantic.brass,
-                  fontSize: 10,
+                  color: theme.colorScheme.onSurfaceVariant,
+                  fontSize: 11,
                 ),
               ),
               const Spacer(),
               Text(
-                '9 VOL.',
-                style: SpineTypography.metadataCaps.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                  fontSize: 10,
+                '9 KİTAP',
+                style: SpineTypography.labelMono.copyWith(
+                  color: semantic.brass,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ],
@@ -325,9 +341,9 @@ class _WelcomeArtwork extends StatelessWidget {
             ),
           ),
           Container(
-            height: 3,
+            height: 4,
             decoration: BoxDecoration(
-              color: semantic.brass.withValues(alpha: 0.65),
+              color: theme.colorScheme.outlineVariant,
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -349,14 +365,29 @@ class _ScanArtwork extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isLight = theme.brightness == Brightness.light;
     return Container(
       width: double.infinity,
       constraints: const BoxConstraints(maxWidth: 340),
       padding: const EdgeInsets.all(SpineSpacing.lg),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.55),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: semantic.brass.withValues(alpha: 0.55)),
+        color: isLight
+            ? const Color(0xFFF5F5F7)
+            : theme.colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(
+          color: semantic.hairline.withValues(alpha: 0.6),
+          width: SpineBorders.hairline,
+        ),
+        boxShadow: isLight
+            ? const [
+                BoxShadow(
+                  color: Color(0x0F000000),
+                  blurRadius: 24,
+                  offset: Offset(0, 10),
+                ),
+              ]
+            : null,
       ),
       child: Column(
         children: [
@@ -372,26 +403,27 @@ class _ScanArtwork extends StatelessWidget {
                     variant: ShelfStripVariant.hero,
                   ),
                 ),
-                // Brass reticle overlay
                 Positioned.fill(
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       border: Border.all(
-                        color: semantic.brass.withValues(alpha: 0.75),
+                        color: semantic.brass.withValues(alpha: 0.7),
                         width: 1.5,
                       ),
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(12),
                     ),
                   ),
                 ),
-                // Scan beam
                 Positioned(
-                  left: 4,
-                  right: 4,
-                  top: 52,
+                  left: 6,
+                  right: 6,
+                  top: 54,
                   child: Container(
                     height: 2,
-                    color: semantic.brass,
+                    decoration: BoxDecoration(
+                      color: semantic.brass,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
                   ),
                 ),
               ],
@@ -400,25 +432,24 @@ class _ScanArtwork extends StatelessWidget {
           const SizedBox(height: SpineSpacing.md),
           Container(
             padding: const EdgeInsets.symmetric(
-              horizontal: SpineSpacing.sm,
-              vertical: SpineSpacing.xs,
+              horizontal: SpineSpacing.md,
+              vertical: 6,
             ),
             decoration: BoxDecoration(
-              color: semantic.brass.withValues(alpha: 0.14),
+              color: semantic.brass.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: semantic.brass.withValues(alpha: 0.45)),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.verified_user_outlined, size: 14, color: semantic.brass),
+                Icon(Icons.lock_outline_rounded, size: 14, color: semantic.brass),
                 const SizedBox(width: SpineSpacing.xs),
                 Flexible(
                   child: Text(
                     badgeText,
                     style: SpineTypography.metadataCaps.copyWith(
                       color: semantic.brass,
-                      fontSize: 10,
+                      fontSize: 10.5,
                     ),
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -446,14 +477,29 @@ class _CollectionArtwork extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isLight = theme.brightness == Brightness.light;
     return Container(
       width: double.infinity,
       constraints: const BoxConstraints(maxWidth: 340),
       padding: const EdgeInsets.all(SpineSpacing.lg),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.55),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: semantic.hairline),
+        color: isLight
+            ? const Color(0xFFF5F5F7)
+            : theme.colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(
+          color: semantic.hairline.withValues(alpha: 0.6),
+          width: SpineBorders.hairline,
+        ),
+        boxShadow: isLight
+            ? const [
+                BoxShadow(
+                  color: Color(0x0F000000),
+                  blurRadius: 24,
+                  offset: Offset(0, 10),
+                ),
+              ]
+            : null,
       ),
       child: Column(
         children: [
@@ -466,7 +512,7 @@ class _CollectionArtwork extends StatelessWidget {
             children: [
               Expanded(
                 child: _MiniTagCard(
-                  icon: Icons.check_circle_outline,
+                  icon: Icons.check_circle_rounded,
                   color: semantic.matched,
                   label: readLabel,
                 ),
@@ -475,7 +521,7 @@ class _CollectionArtwork extends StatelessWidget {
               Expanded(
                 child: _MiniTagCard(
                   icon: Icons.swap_horiz_rounded,
-                  color: semantic.brass,
+                  color: semantic.review,
                   label: loanLabel,
                 ),
               ),
@@ -504,12 +550,15 @@ class _MiniTagCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: SpineSpacing.sm,
-        vertical: SpineSpacing.sm,
+        vertical: 10,
       ),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surface.withValues(alpha: 0.7),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: color.withValues(alpha: 0.45)),
+        color: theme.colorScheme.surfaceContainerLowest,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: theme.colorScheme.outlineVariant.withValues(alpha: 0.6),
+          width: SpineBorders.hairline,
+        ),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -521,7 +570,7 @@ class _MiniTagCard extends StatelessWidget {
               label,
               style: SpineTypography.metadataCaps.copyWith(
                 color: theme.colorScheme.onSurface,
-                fontSize: 10,
+                fontSize: 10.5,
               ),
               overflow: TextOverflow.ellipsis,
             ),

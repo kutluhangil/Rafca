@@ -502,7 +502,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                   ),
                   value: syncConfigured && cloudSyncEnabled,
-                  activeThumbColor: semantic.brass,
+                  activeThumbColor: Colors.white,
+                  activeTrackColor: const Color(0xFF34C759),
                   onChanged: syncConfigured && !_isSyncing ? _toggleSync : null,
                 ),
                 if (syncConfigured)
@@ -670,17 +671,18 @@ class _SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.only(
-        left: SpineSpacing.xs,
+        left: SpineSpacing.md,
         bottom: SpineSpacing.xs,
       ),
       child: Text(
         uppercaseForLocale(title, Localizations.maybeLocaleOf(context)),
         style: SpineTypography.metadataCaps.copyWith(
-          color: context.spineColors.brass,
-          fontSize: 11,
-          letterSpacing: 1.5,
+          color: scheme.onSurfaceVariant,
+          fontSize: 12,
+          letterSpacing: 0.5,
           fontWeight: FontWeight.w600,
         ),
       ),

@@ -4,27 +4,19 @@ import '../motion/motion.dart';
 import '../tokens/colors.dart';
 import '../tokens/spacing.dart';
 import '../tokens/typography.dart';
+import 'liquid_glass.dart';
 
-/// The two button weights DESIGN.md defines.
+/// The two button weights Rafça uses.
 enum SpineButtonVariant {
-  /// Brass fill, ink text, no shadow. One per screen — the thing the screen
-  /// exists to do.
+  /// Solid Apple Blue fill, crisp white text, zero shadow.
   primary,
 
-  /// Transparent with a hairline border and brass text. Everything else.
+  /// Clean hairline-bordered transparent action for secondary flows.
   secondary,
 }
 
-/// Rafça's button.
-///
-/// DESIGN.md ("Buttons"): brass on ink for primary, hairline-bordered
-/// transparent for secondary, 12px radius for both so they never read as
-/// cards, and no shadow in either case — depth in this design is luminance and
-/// hairlines, never a drop shadow.
-///
-/// The label is mono uppercase because these buttons commit an action on
-/// machine output ("ADD 8 MATCHED BOOKS"), which is the same register as the
-/// confidence badges they sit under.
+/// Rafça's primary action button with Apple iOS 26 geometry and tactile
+/// pointer-down press feedback.
 class PrimaryButton extends StatelessWidget {
   const PrimaryButton({
     required this.label,
@@ -47,8 +39,7 @@ class PrimaryButton extends StatelessWidget {
   /// Optional leading glyph.
   final IconData? icon;
 
-  /// Whether the button fills the width it is given. Bottom-docked actions do;
-  /// buttons inside a row do not.
+  /// Whether the button fills the width it is given.
   final bool expand;
 
   @override
@@ -77,7 +68,8 @@ class PrimaryButton extends StatelessWidget {
       foregroundColor: WidgetStatePropertyAll(
         enabled ? foreground : foreground.withValues(alpha: 0.38),
       ),
-      overlayColor: WidgetStatePropertyAll(foreground.withValues(alpha: 0.08)),
+      overlayColor: WidgetStatePropertyAll(foreground.withValues(alpha: 0.06)),
+      splashFactory: NoSplash.splashFactory,
       side: WidgetStatePropertyAll(
         BorderSide(
           color: enabled ? border : border.withValues(alpha: 0.38),
@@ -95,12 +87,17 @@ class PrimaryButton extends StatelessWidget {
           vertical: SpineSpacing.base,
         ),
       ),
-      textStyle: WidgetStatePropertyAll(SpineTypography.metadataCaps),
-      // Depth is hairlines and luminance, never a shadow.
+      textStyle: WidgetStatePropertyAll(
+        SpineTypography.metadataCaps.copyWith(
+          fontSize: 13.5,
+          fontWeight: FontWeight.w600,
+          letterSpacing: 0.35,
+        ),
+      ),
       elevation: const WidgetStatePropertyAll(0),
       shadowColor: const WidgetStatePropertyAll(Colors.transparent),
       animationDuration: context.motion(SpineMotion.stateChange),
-      minimumSize: const WidgetStatePropertyAll(Size(0, 48)),
+      minimumSize: const WidgetStatePropertyAll(Size(0, 50)),
       tapTargetSize: MaterialTapTargetSize.padded,
     );
 
@@ -122,6 +119,10 @@ class PrimaryButton extends StatelessWidget {
       ],
     );
 
-    return TextButton(onPressed: onPressed, style: style, child: content);
+    return ApplePressScale(
+      enabled: enabled,
+      pressedScale: 0.97,
+      child: TextButton(onPressed: onPressed, style: style, child: content),
+    );
   }
 }

@@ -1,29 +1,17 @@
 import 'package:flutter/material.dart';
 
-/// Type scale for Rafça, from the `typography` block in DESIGN.md.
-///
-/// Literata and Inter are variable fonts, so weight is applied with
-/// [FontVariation] on the `wght` axis rather than with [FontWeight] alone —
-/// a variable face declared once in `pubspec.yaml` would otherwise render at
-/// its default weight and let the engine synthesise the rest. [FontWeight] is
-/// still set so that accessibility tooling and text scaling see the intent.
-///
-/// Both families also carry an optical size axis, which is set from the point
-/// size so that a 48px headline is drawn with headline-grade contrast and an
-/// 11px label is not.
-/// Uppercases [text] the way [locale] expects.
-///
-/// Dart's [String.toUpperCase] is not locale-aware: it maps `i` to `I` and
-/// leaves `ı` alone, which is wrong in Turkish, where `i` uppercases to `İ`
-/// and `ı` to `I`. Rafça falls back to Turkish and uppercases every mono
-/// string and every button label, so the mapping lives here rather than being
-/// rediscovered at each call site.
+/// Uppercases [text] the way [locale] expects (handling Turkish dotted/dotless i).
 String uppercaseForLocale(String text, Locale? locale) {
   final language = locale?.languageCode;
   if (language != 'tr' && language != 'az') return text.toUpperCase();
   return text.replaceAll('i', 'İ').replaceAll('ı', 'I').toUpperCase();
 }
 
+/// Type scale for Rafça following Apple iOS 26 HIG typography hierarchy.
+///
+/// Uses embedded `Inter` with SF-like optical features (`cv05`, `cv11`) and
+/// size-specific negative tracking on headlines (Apple WWDC typography rules),
+/// plus `IBMPlexMono` for machine-read ISBNs and scan telemetry.
 abstract final class SpineTypography {
   const SpineTypography._();
 
@@ -31,35 +19,14 @@ abstract final class SpineTypography {
   static const inter = 'Inter';
   static const mono = 'IBMPlexMono';
 
-  /// Axis ranges published with the two variable faces. Values outside these
-  /// are clamped rather than passed through, because an out-of-range axis is
-  /// silently ignored by the shaper and the text renders at the default.
-  static const _literataOpszRange = (min: 7.0, max: 72.0);
   static const _interOpszRange = (min: 14.0, max: 32.0);
+  static const _sfLikeFeatures = [
+    FontFeature('cv05'),
+    FontFeature('cv11'),
+    FontFeature.tabularFigures(),
+  ];
 
-  static TextStyle _literata({
-    required double size,
-    required double height,
-    required int weight,
-    double letterSpacing = 0,
-  }) {
-    return TextStyle(
-      fontFamily: literata,
-      fontSize: size,
-      height: height / size,
-      letterSpacing: letterSpacing,
-      fontWeight: FontWeight.values[(weight ~/ 100) - 1],
-      fontVariations: [
-        FontVariation('wght', weight.toDouble()),
-        FontVariation(
-          'opsz',
-          size.clamp(_literataOpszRange.min, _literataOpszRange.max),
-        ),
-      ],
-    );
-  }
-
-  static TextStyle _inter({
+  static TextStyle _sans({
     required double size,
     required double height,
     required int weight,
@@ -71,6 +38,7 @@ abstract final class SpineTypography {
       height: height / size,
       letterSpacing: letterSpacing,
       fontWeight: FontWeight.values[(weight ~/ 100) - 1],
+      fontFeatures: _sfLikeFeatures,
       fontVariations: [
         FontVariation('wght', weight.toDouble()),
         FontVariation(
@@ -96,56 +64,77 @@ abstract final class SpineTypography {
     );
   }
 
-  /// Welcome and hero headings.
-  static final displayLarge = _literata(
-    size: 48,
-    height: 56,
+  /// Welcome & hero display title (iOS Large Title / Display).
+  static final displayLarge = _sans(
+    size: 34,
+    height: 41,
     weight: 700,
-    letterSpacing: -0.96,
+    letterSpacing: -0.75,
   );
 
-  /// Screen titles.
-  static final headlineMedium = _literata(
-    size: 32,
-    height: 40,
+  /// Screen Large Titles (`Kütüphane`, `Raflar`, `Tarama Sonuçları`).
+  static final headlineMedium = _sans(
+    size: 30,
+    height: 36,
+    weight: 700,
+    letterSpacing: -0.6,
+  );
+
+  /// Section titles & prominent book titles (iOS Title 3 / Headline).
+  static final headlineSmall = _sans(
+    size: 20,
+    height: 25,
+    weight: 600,
+    letterSpacing: -0.35,
+  );
+
+  /// iOS Body / Callout (17pt).
+  static final bodyLarge = _sans(
+    size: 17,
+    height: 22,
+    weight: 400,
+    letterSpacing: -0.2,
+  );
+
+  /// iOS Subheadline (15pt).
+  static final bodyMedium = _sans(
+    size: 15,
+    height: 21,
+    weight: 400,
+    letterSpacing: -0.1,
+  );
+
+  /// iOS Footnote (13pt).
+  static final bodySmall = _sans(
+    size: 13,
+    height: 18,
     weight: 500,
-    letterSpacing: -0.32,
-  );
-
-  /// Book titles in a card, section headings.
-  static final headlineSmall = _literata(size: 24, height: 32, weight: 500);
-
-  static final bodyLarge = _inter(size: 18, height: 28, weight: 400);
-  static final bodyMedium = _inter(size: 16, height: 24, weight: 400);
-  static final bodySmall = _inter(size: 14, height: 20, weight: 500);
-
-  /// Machine output: confidence values, ISBNs, status badges, the scan log.
-  ///
-  /// Always rendered UPPERCASE. That is not decoration — it is the signal that
-  /// the string came from the system and not from a person (DESIGN.md,
-  /// "Archival Metadata").
-  static final metadataCaps = _mono(
-    size: 11,
-    height: 16,
-    weight: FontWeight.w600,
-    letterSpacing: 1.1,
-  );
-
-  /// Mono data that is read rather than scanned, such as `CONF: 0.98`.
-  static final labelMono = _mono(
-    size: 12,
-    height: 16,
-    weight: FontWeight.w400,
     letterSpacing: 0,
   );
 
-  /// The Material text theme, wired to the scale above.
+  /// Compact section headers and machine metadata badges.
+  static final metadataCaps = _sans(
+    size: 12,
+    height: 16,
+    weight: 600,
+    letterSpacing: 0.4,
+  );
+
+  /// Tabular monospace for ISBNs, confidence numbers and logs.
+  static final labelMono = _mono(
+    size: 12,
+    height: 16,
+    weight: FontWeight.w500,
+    letterSpacing: 0,
+  );
+
+  /// Material TextTheme wired to the Apple iOS 26 type scale.
   static TextTheme textTheme(Color onSurface, Color onSurfaceVariant) {
     return TextTheme(
       displayLarge: displayLarge.copyWith(color: onSurface),
       headlineMedium: headlineMedium.copyWith(color: onSurface),
       headlineSmall: headlineSmall.copyWith(color: onSurface),
-      titleMedium: headlineSmall.copyWith(color: onSurface, fontSize: 20),
+      titleMedium: headlineSmall.copyWith(color: onSurface, fontSize: 17),
       bodyLarge: bodyLarge.copyWith(color: onSurface),
       bodyMedium: bodyMedium.copyWith(color: onSurface),
       bodySmall: bodySmall.copyWith(color: onSurfaceVariant),

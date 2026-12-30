@@ -10,6 +10,7 @@ import '../../../core/database/tables.dart';
 import '../../../core/localization/locale_controller.dart';
 import '../../../core/router/app_router.dart';
 import '../../../design/components/confidence_badge.dart';
+import '../../../design/components/liquid_glass.dart';
 import '../../../design/components/primary_button.dart';
 import '../../../design/components/shelf_strip.dart';
 import '../../../design/tokens/colors.dart';
@@ -448,22 +449,17 @@ class _ScanResultsScreenState extends ConsumerState<ScanResultsScreen> {
         ],
       ),
 
-      // 6. Sticky Bottom Action Bar
-      bottomNavigationBar: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: SpineSpacing.pageMargin,
-          vertical: SpineSpacing.md,
+      // 6. Floating iOS 26 Liquid Glass Action Bar
+      bottomNavigationBar: SafeArea(
+        minimum: const EdgeInsets.fromLTRB(
+          SpineSpacing.pageMargin,
+          0,
+          SpineSpacing.pageMargin,
+          SpineSpacing.md,
         ),
-        decoration: BoxDecoration(
-          color: scheme.surfaceContainerLowest,
-          border: Border(
-            top: BorderSide(
-              color: semantic.hairline,
-              width: SpineBorders.hairline,
-            ),
-          ),
-        ),
-        child: SafeArea(
+        child: LiquidGlassSurface(
+          borderRadius: BorderRadius.circular(22),
+          padding: const EdgeInsets.all(SpineSpacing.sm),
           child: Row(
             children: [
               if (batch.totalIssuesCount > 0)
@@ -481,7 +477,7 @@ class _ScanResultsScreenState extends ConsumerState<ScanResultsScreen> {
                   ),
                 ),
               if (batch.totalIssuesCount > 0)
-                const SizedBox(width: SpineSpacing.md),
+                const SizedBox(width: SpineSpacing.sm),
               Expanded(
                 child: PrimaryButton(
                   label: _isSaving
@@ -570,20 +566,33 @@ class _ResultBookCard extends StatelessWidget {
       MatchConfidence.unknown => ConfidenceLevel.unknown,
     };
 
+    final isLight = Theme.of(context).brightness == Brightness.light;
     return Padding(
       padding: const EdgeInsets.only(bottom: SpineSpacing.md),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(SpineRadius.card),
-        child: Container(
-          decoration: BoxDecoration(
-            color: scheme.surfaceContainerLow,
-            borderRadius: BorderRadius.circular(SpineRadius.card),
-            border: Border.all(
-              color: semantic.hairline,
-              width: SpineBorders.hairline,
+      child: ApplePressScale(
+        pressedScale: 0.985,
+        child: InkWell(
+          onTap: onTap,
+          splashFactory: NoSplash.splashFactory,
+          borderRadius: BorderRadius.circular(SpineRadius.card),
+          child: Container(
+            decoration: BoxDecoration(
+              color: scheme.surfaceContainerLow,
+              borderRadius: BorderRadius.circular(SpineRadius.card),
+              border: Border.all(
+                color: semantic.hairline.withValues(alpha: isLight ? 0.55 : 0.7),
+                width: SpineBorders.hairline,
+              ),
+              boxShadow: isLight
+                  ? const [
+                      BoxShadow(
+                        color: Color(0x0A000000),
+                        blurRadius: 12,
+                        offset: Offset(0, 3),
+                      ),
+                    ]
+                  : null,
             ),
-          ),
           clipBehavior: Clip.antiAlias,
           child: IntrinsicHeight(
             child: Row(
@@ -689,6 +698,7 @@ class _ResultBookCard extends StatelessWidget {
             ),
           ),
         ),
+      ),
       ),
     );
   }

@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../../design/components/liquid_glass.dart';
 import '../../../design/motion/motion.dart';
-import '../../../design/tokens/colors.dart';
-import '../../../design/tokens/spacing.dart';
 
-/// Camera shutter button with leveling gating per SPINE_BLUEPRINT.md 7.1.
+/// Iconic Apple iPhone Camera shutter button with leveling gating.
 class ShutterButton extends StatelessWidget {
   const ShutterButton({
     super.key,
@@ -21,7 +20,6 @@ class ShutterButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final semantic = context.spineColors;
     final motion = context.motion;
 
     return Semantics(
@@ -31,29 +29,29 @@ class ShutterButton extends StatelessWidget {
       child: AnimatedOpacity(
         duration: motion(SpineMotion.stateChange),
         opacity: canShoot ? 1.0 : 0.35,
-        child: Material(
-          type: MaterialType.transparency,
-          shape: const CircleBorder(),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: canShoot ? onPressed : null,
-            customBorder: const CircleBorder(),
-            child: Container(
-              width: size,
-              height: size,
+        child: ApplePressScale(
+          enabled: canShoot && onPressed != null,
+          pressedScale: 0.90,
+          onTap: canShoot ? onPressed : null,
+          child: Container(
+            width: size,
+            height: size,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: Colors.white, width: 3.5),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x42000000),
+                  blurRadius: 16,
+                  offset: Offset(0, 4),
+                ),
+              ],
+            ),
+            padding: const EdgeInsets.all(4),
+            child: const DecoratedBox(
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                border: Border.all(
-                  color: canShoot ? semantic.brass : semantic.hairline,
-                  width: 3.0,
-                ),
-              ),
-              padding: const EdgeInsets.all(SpineSpacing.xs),
-              child: Container(
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: canShoot ? semantic.brass : semantic.hairline,
-                ),
+                color: Colors.white,
               ),
             ),
           ),

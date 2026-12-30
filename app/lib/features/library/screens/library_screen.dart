@@ -8,6 +8,7 @@ import '../../../core/database/tables.dart';
 import '../../../core/router/app_router.dart';
 import '../../../design/components/book_card.dart';
 import '../../../design/components/confidence_badge.dart';
+import '../../../design/components/liquid_glass.dart';
 import '../../../design/components/primary_button.dart';
 import '../../../design/components/shelf_strip.dart';
 import '../../../design/tokens/colors.dart';
@@ -129,9 +130,12 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     );
   }
 
-  /// Empty state per Image 3 & SPINE_BLUEPRINT.md 4.4.
+  /// Empty state in Apple iOS 26 style.
   Widget _buildEmptyState(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final semantic = context.spineColors;
+    final isLight = theme.brightness == Brightness.light;
     final l10n = AppLocalizations.of(context);
 
     return LayoutBuilder(
@@ -139,36 +143,60 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: constraints.maxHeight),
           child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: SpineSpacing.pageMargin,
-              vertical: SpineSpacing.xl,
+            padding: const EdgeInsets.fromLTRB(
+              SpineSpacing.pageMargin,
+              SpineSpacing.xl,
+              SpineSpacing.pageMargin,
+              120,
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                // Greeting
                 Text(
                   l10n?.goodEvening ?? 'İyi akşamlar.',
                   style: SpineTypography.headlineMedium,
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: SpineSpacing.xl),
-
-                // Faint outline ShelfStrip representing empty books
-                Opacity(
-                  opacity: 0.35,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(SpineRadius.card),
-                    child: const ShelfStrip(
-                      bars: [],
-                      variant: ShelfStripVariant.empty,
+                Container(
+                  width: double.infinity,
+                  constraints: const BoxConstraints(maxWidth: 380),
+                  padding: const EdgeInsets.fromLTRB(
+                    SpineSpacing.base,
+                    SpineSpacing.lg,
+                    SpineSpacing.base,
+                    SpineSpacing.base,
+                  ),
+                  decoration: BoxDecoration(
+                    color: scheme.surfaceContainerLow,
+                    borderRadius: BorderRadius.circular(22),
+                    border: Border.all(
+                      color: semantic.hairline.withValues(alpha: 0.55),
+                      width: SpineBorders.hairline,
+                    ),
+                    boxShadow: isLight
+                        ? const [
+                            BoxShadow(
+                              color: Color(0x0A000000),
+                              blurRadius: 16,
+                              offset: Offset(0, 4),
+                            ),
+                          ]
+                        : null,
+                  ),
+                  child: Opacity(
+                    opacity: 0.55,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(SpineRadius.thumbnail),
+                      child: const ShelfStrip(
+                        bars: [],
+                        variant: ShelfStripVariant.empty,
+                      ),
                     ),
                   ),
                 ),
                 const SizedBox(height: SpineSpacing.xl),
-
-                // CTA
                 Text(
                   l10n?.libraryQuiet ?? 'Kütüphane sessiz.',
                   style: SpineTypography.headlineSmall,
@@ -187,11 +215,10 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                   ),
                 ),
                 const SizedBox(height: SpineSpacing.xl),
-
-                // Scan Button
                 PrimaryButton(
                   label: l10n?.scanFirstShelf ?? 'İlk Rafınızı Tarayın',
                   variant: SpineButtonVariant.primary,
+                  icon: Icons.photo_camera_rounded,
                   expand: false,
                   onPressed: () => context.push(Routes.capture),
                 ),
@@ -203,7 +230,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     );
   }
 
-  /// Populated library state per Image 4 & SPINE_BLUEPRINT.md 4.4 / §8.
+  /// Populated library state in Apple iOS 26 style (`02_library.png`).
   Widget _buildPopulatedState({
     required BuildContext context,
     required List<LibraryBook> books,
@@ -212,8 +239,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     required ColorScheme scheme,
   }) {
     final l10n = AppLocalizations.of(context);
+    final isLight = Theme.of(context).brightness == Brightness.light;
 
-    // Build full-bleed ShelfStrip bars from books
     final shelfBars = [
       for (final book in books)
         ShelfStripBar(
@@ -225,25 +252,95 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
 
     return CustomScrollView(
       slivers: [
-        // 1. Full-Bleed Hero ShelfStrip
+        // 1. Apple iOS 26 Hero ShelfStrip Card
         if (shelfBars.isNotEmpty)
           SliverToBoxAdapter(
-            child: ShelfStrip(
-              bars: shelfBars,
-              variant: ShelfStripVariant.hero,
-              onBarTap: (index) {
-                if (index < books.length) {
-                  _openBookDetail(context, books[index].id);
-                }
-              },
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                SpineSpacing.pageMargin,
+                SpineSpacing.xs,
+                SpineSpacing.pageMargin,
+                SpineSpacing.xs,
+              ),
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(
+                  SpineSpacing.base,
+                  SpineSpacing.md,
+                  SpineSpacing.base,
+                  SpineSpacing.md,
+                ),
+                decoration: BoxDecoration(
+                  color: scheme.surfaceContainerLow,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: semantic.hairline.withValues(alpha: 0.55),
+                    width: SpineBorders.hairline,
+                  ),
+                  boxShadow: isLight
+                      ? const [
+                          BoxShadow(
+                            color: Color(0x0A000000),
+                            blurRadius: 16,
+                            offset: Offset(0, 4),
+                          ),
+                        ]
+                      : null,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          'RAF ŞERİDİ',
+                          style: SpineTypography.metadataCaps.copyWith(
+                            color: scheme.onSurfaceVariant,
+                            fontSize: 11,
+                          ),
+                        ),
+                        Text(
+                          '${books.length} · ${(books.length * 0.032).toStringAsFixed(1)}m',
+                          style: SpineTypography.labelMono.copyWith(
+                            color: semantic.brass,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: SpineSpacing.md),
+                    ClipRRect(
+                      borderRadius: const BorderRadius.vertical(
+                        top: Radius.circular(6),
+                      ),
+                      child: ShelfStrip(
+                        bars: shelfBars,
+                        variant: ShelfStripVariant.hero,
+                        onBarTap: (index) {
+                          if (index < books.length) {
+                            _openBookDetail(context, books[index].id);
+                          }
+                        },
+                      ),
+                    ),
+                    Container(
+                      height: 3,
+                      decoration: BoxDecoration(
+                        color: scheme.outlineVariant.withValues(alpha: 0.7),
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
 
-        // 2. Pending Reviews Banner (BLUEPRINT §8 invariant)
+        // 2. Pending Reviews Banner
         if (pendingCount > 0)
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.only(top: SpineSpacing.md),
+              padding: const EdgeInsets.only(top: SpineSpacing.sm),
               child: PendingReviewsBanner(
                 count: pendingCount,
                 onTap: () => _openPendingReviews(context),
@@ -254,7 +351,12 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
         // 3. Header, Search & Filter Bar
         SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.all(SpineSpacing.pageMargin),
+            padding: const EdgeInsets.fromLTRB(
+              SpineSpacing.pageMargin,
+              SpineSpacing.base,
+              SpineSpacing.pageMargin,
+              SpineSpacing.md,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -278,15 +380,16 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                           Text(
                             l10n?.bookCount(books.length) ??
                                 '${books.length} CİLT',
-                            style: SpineTypography.metadataCaps.copyWith(
-                              color: semantic.brass,
+                            style: SpineTypography.bodySmall.copyWith(
+                              color: scheme.onSurfaceVariant,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ],
                       ),
                     ),
                     PopupMenuButton<BookSortOption>(
-                      icon: Icon(Icons.sort, color: semantic.brass),
+                      icon: Icon(Icons.sort, color: scheme.onSurface),
                       tooltip: l10n?.sortBy ?? 'Sırala',
                       initialValue: _sortOption,
                       onSelected: (option) =>
@@ -315,9 +418,9 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                       ],
                     ),
                     IconButton(
-                      icon: const Icon(Icons.share_outlined),
+                      icon: const Icon(Icons.ios_share_rounded, size: 20),
                       tooltip: l10n?.shareCollectionTitle ?? 'Paylaş',
-                      color: semantic.brass,
+                      color: scheme.onSurface,
                       onPressed: () {
                         ShareBottomSheet.show(
                           context,
@@ -334,7 +437,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                       },
                     ),
                     IconButton(
-                      icon: const Icon(Icons.auto_stories_outlined),
+                      icon: const Icon(Icons.auto_stories_outlined, size: 20),
                       tooltip:
                           l10n?.archivistWrappedTitle ?? 'Arşiv Özeti (Wrapped)',
                       color: semantic.brass,
@@ -350,18 +453,20 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                     ),
                   ],
                 ),
-                const SizedBox(height: SpineSpacing.base),
+                const SizedBox(height: SpineSpacing.md),
 
-                // Search field
+                // Apple Pill Search field
                 TextField(
                   controller: _searchController,
                   style: SpineTypography.bodyMedium,
                   decoration: InputDecoration(
-                    hintText: l10n?.searchPlaceholder ?? 'Başlık, yazar veya yayınevi ara...',
+                    hintText: l10n?.searchPlaceholder ??
+                        'Başlık, yazar veya yayınevi ara...',
                     hintStyle: SpineTypography.bodyMedium.copyWith(
-                      color: scheme.onSurfaceVariant.withValues(alpha: 0.6),
+                      color: scheme.onSurfaceVariant.withValues(alpha: 0.7),
                     ),
-                    prefixIcon: Icon(Icons.search, color: scheme.onSurfaceVariant),
+                    prefixIcon:
+                        Icon(Icons.search_rounded, color: scheme.onSurfaceVariant),
                     suffixIcon: _searchQuery.isNotEmpty
                         ? IconButton(
                             icon: const Icon(Icons.clear, size: 18),
@@ -375,23 +480,26 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                           )
                         : null,
                     filled: true,
-                    fillColor: scheme.surfaceContainerHigh,
+                    fillColor: isLight
+                        ? const Color(0xFFE5E5EA).withValues(alpha: 0.75)
+                        : scheme.surfaceContainerLow,
                     contentPadding: const EdgeInsets.symmetric(
                       horizontal: SpineSpacing.base,
-                      vertical: SpineSpacing.sm,
+                      vertical: 10,
                     ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(SpineRadius.chip),
-                      borderSide: BorderSide(
-                        color: semantic.hairline,
-                        width: SpineBorders.hairline,
-                      ),
+                      borderSide: BorderSide.none,
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(SpineRadius.chip),
+                      borderSide: BorderSide.none,
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(SpineRadius.chip),
                       borderSide: BorderSide(
-                        color: semantic.hairline,
-                        width: SpineBorders.hairline,
+                        color: semantic.brass,
+                        width: 1.5,
                       ),
                     ),
                   ),
@@ -401,7 +509,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                 ),
                 const SizedBox(height: SpineSpacing.md),
 
-                // Status Filter Chips
+                // Apple Pill Filter Chips
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: Row(
@@ -415,25 +523,30 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                       _FilterChip(
                         label: l10n?.filterUnread ?? 'Okunacak',
                         isSelected: _selectedStatus == ReadingStatus.unread,
-                        onTap: () => setState(() => _selectedStatus = ReadingStatus.unread),
+                        onTap: () =>
+                            setState(() => _selectedStatus = ReadingStatus.unread),
                       ),
                       const SizedBox(width: SpineSpacing.sm),
                       _FilterChip(
                         label: l10n?.filterReading ?? 'Okunuyor',
                         isSelected: _selectedStatus == ReadingStatus.reading,
-                        onTap: () => setState(() => _selectedStatus = ReadingStatus.reading),
+                        onTap: () => setState(
+                          () => _selectedStatus = ReadingStatus.reading,
+                        ),
                       ),
                       const SizedBox(width: SpineSpacing.sm),
                       _FilterChip(
                         label: l10n?.filterRead ?? 'Okundu',
                         isSelected: _selectedStatus == ReadingStatus.read,
-                        onTap: () => setState(() => _selectedStatus = ReadingStatus.read),
+                        onTap: () =>
+                            setState(() => _selectedStatus = ReadingStatus.read),
                       ),
                       const SizedBox(width: SpineSpacing.sm),
                       _FilterChip(
                         label: l10n?.filterOnLoan ?? 'Ödünçtekiler',
                         isSelected: _isOnLoanFilter,
-                        onTap: () => setState(() => _isOnLoanFilter = !_isOnLoanFilter),
+                        onTap: () =>
+                            setState(() => _isOnLoanFilter = !_isOnLoanFilter),
                       ),
                     ],
                   ),
@@ -638,39 +751,49 @@ class _FilterChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final semantic = context.spineColors;
     final scheme = Theme.of(context).colorScheme;
+    final isLight = Theme.of(context).brightness == Brightness.light;
 
     return Semantics(
       button: true,
       selected: isSelected,
       label: label,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(SpineRadius.chip),
-          child: Container(
-            constraints: const BoxConstraints(minHeight: 36),
-            alignment: Alignment.center,
-            padding: const EdgeInsets.symmetric(
-              horizontal: SpineSpacing.base,
-              vertical: SpineSpacing.xs + 2,
-            ),
-            decoration: BoxDecoration(
+      child: ApplePressScale(
+        pressedScale: 0.95,
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          constraints: const BoxConstraints(minHeight: 34),
+          alignment: Alignment.center,
+          padding: const EdgeInsets.symmetric(
+            horizontal: SpineSpacing.base,
+            vertical: 6,
+          ),
+          decoration: BoxDecoration(
+            color: isSelected
+                ? scheme.onSurface
+                : scheme.surfaceContainerLow,
+            borderRadius: BorderRadius.circular(SpineRadius.chip),
+            border: Border.all(
               color: isSelected
-                  ? semantic.brass.withValues(alpha: 0.2)
-                  : scheme.surfaceContainerHigh,
-              borderRadius: BorderRadius.circular(SpineRadius.chip),
-              border: Border.all(
-                color: isSelected ? semantic.brass : semantic.hairline,
-                width: SpineBorders.hairline,
-              ),
+                  ? scheme.onSurface
+                  : semantic.hairline.withValues(alpha: 0.55),
+              width: SpineBorders.hairline,
             ),
-            child: Text(
-              label,
-              style: SpineTypography.bodySmall.copyWith(
-                color: isSelected ? semantic.brass : scheme.onSurfaceVariant,
-                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-              ),
+            boxShadow: (!isSelected && isLight)
+                ? const [
+                    BoxShadow(
+                      color: Color(0x08000000),
+                      blurRadius: 6,
+                      offset: Offset(0, 2),
+                    ),
+                  ]
+                : null,
+          ),
+          child: Text(
+            label,
+            style: SpineTypography.bodySmall.copyWith(
+              color: isSelected ? scheme.surface : scheme.onSurface,
+              fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
             ),
           ),
         ),

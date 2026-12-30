@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 
+import '../../../design/components/liquid_glass.dart';
 import '../../../design/tokens/colors.dart';
 import '../../../design/tokens/spacing.dart';
 import '../../../design/tokens/typography.dart';
 import '../../../l10n/app_localizations.dart';
 import '../models/ar_lens_models.dart';
 
-/// Interactive HUD layer rendered on top of the live camera preview.
+/// Interactive HUD layer rendered on top of the live camera preview in Apple
+/// iOS 26 Liquid Glass camera aesthetic (`03_camera_ar.png`).
 class ArOverlayWidget extends StatelessWidget {
   const ArOverlayWidget({
     super.key,
@@ -23,7 +25,7 @@ class ArOverlayWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.maybeLocaleOf(context);
-    final topInset = MediaQuery.paddingOf(context).top + 56;
+    final topInset = MediaQuery.paddingOf(context).top + 60;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -32,7 +34,7 @@ class ArOverlayWidget extends StatelessWidget {
         return Stack(
           fit: StackFit.expand,
           children: [
-            // 1. HUD Canvas Painter
+            // 1. Minimal crisp white spine outlines
             CustomPaint(
               size: size,
               painter: _ArHudPainter(
@@ -41,35 +43,29 @@ class ArOverlayWidget extends StatelessWidget {
               ),
             ),
 
-            // 2. Interactive Badges Layer
+            // 2. Frosted Apple Glass interactive pills
             for (final item in items) _buildInteractiveBadge(context, item, size),
 
             // 3. Status indicator pill below the top camera bar
             Positioned(
               top: topInset,
               right: 16,
-              child: Container(
+              child: LiquidGlassSurface(
+                clearOverMedia: true,
+                borderRadius: BorderRadius.circular(SpineRadius.chip),
                 padding: const EdgeInsets.symmetric(
-                  horizontal: SpineSpacing.sm,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.black54,
-                  borderRadius: BorderRadius.circular(SpineRadius.chip),
-                  border: Border.all(
-                    color: isProcessing ? context.spineColors.brass : Colors.white30,
-                    width: SpineBorders.hairline,
-                  ),
+                  horizontal: SpineSpacing.md,
+                  vertical: 5,
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Container(
-                      width: 6,
-                      height: 6,
+                      width: 7,
+                      height: 7,
                       decoration: BoxDecoration(
                         color: isProcessing
-                            ? context.spineColors.brass
+                            ? SpineColors.lightPrimary
                             : SpineColors.darkMatched,
                         shape: BoxShape.circle,
                       ),
@@ -87,8 +83,8 @@ class ArOverlayWidget extends StatelessWidget {
                             ),
                       style: SpineTypography.metadataCaps.copyWith(
                         color: Colors.white,
-                        fontSize: 9,
-                        letterSpacing: 0.8,
+                        fontSize: 10,
+                        letterSpacing: 0.6,
                       ),
                     ),
                   ],
@@ -115,17 +111,16 @@ class ArOverlayWidget extends StatelessWidget {
       item.normalizedRect.bottom * size.height,
     );
 
-    final semantic = context.spineColors;
-    final color = switch (item.status) {
-      ArBookStatus.ownedRead => SpineColors.darkMatched,
-      ArBookStatus.ownedUnread => semantic.brass,
-      ArBookStatus.notOwned => const Color(0xFFE8E1DD),
+    final accentColor = switch (item.status) {
+      ArBookStatus.ownedRead => SpineColors.lightMatched,
+      ArBookStatus.ownedUnread => SpineColors.lightReview,
+      ArBookStatus.notOwned => SpineColors.lightPrimary,
     };
 
     final icon = switch (item.status) {
-      ArBookStatus.ownedRead => Icons.check_circle,
-      ArBookStatus.ownedUnread => Icons.bookmark,
-      ArBookStatus.notOwned => Icons.add_circle_outline,
+      ArBookStatus.ownedRead => Icons.check_circle_rounded,
+      ArBookStatus.ownedUnread => Icons.bookmark_rounded,
+      ArBookStatus.notOwned => Icons.add_circle_rounded,
     };
 
     final label = switch (item.status) {
@@ -143,7 +138,7 @@ class ArOverlayWidget extends StatelessWidget {
         ),
     };
 
-    final top = (rect.top - 32).clamp(10.0, size.height - 44);
+    final top = (rect.top - 34).clamp(10.0, size.height - 44);
     final left = rect.left.clamp(10.0, (size.width - 160).clamp(10.0, size.width));
     final bookTitle = item.matchedTitle ?? item.rawText;
 
@@ -154,27 +149,38 @@ class ArOverlayWidget extends StatelessWidget {
         button: true,
         label: '$bookTitle — $label',
         excludeSemantics: true,
-        child: GestureDetector(
+        child: ApplePressScale(
+          pressedScale: 0.94,
           onTap: () => onTapItem?.call(item),
           child: Container(
             constraints: const BoxConstraints(minHeight: 28),
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
             decoration: BoxDecoration(
-              color: Colors.black87,
+              color: const Color(0xEBFFFFFF),
               borderRadius: BorderRadius.circular(SpineRadius.chip),
-              border: Border.all(color: color, width: 1.0),
+              border: Border.all(
+                color: Colors.white,
+                width: 0.75,
+              ),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x2E000000),
+                  blurRadius: 12,
+                  offset: Offset(0, 4),
+                ),
+              ],
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(icon, size: 12, color: color),
-                const SizedBox(width: 4),
+                Icon(icon, size: 13, color: accentColor),
+                const SizedBox(width: 5),
                 Text(
                   label,
                   style: SpineTypography.metadataCaps.copyWith(
-                    color: color,
-                    fontSize: 9,
-                    fontWeight: FontWeight.bold,
+                    color: const Color(0xFF1C1C1E),
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ],
@@ -205,28 +211,20 @@ class _ArHudPainter extends CustomPainter {
         item.normalizedRect.bottom * size.height,
       );
 
-      final color = switch (item.status) {
-        ArBookStatus.ownedRead => SpineColors.darkMatched,
-        ArBookStatus.ownedUnread => semantic.brass,
-        ArBookStatus.notOwned => const Color(0xFFE8E1DD),
-      };
-
-      // Shaded background box
       final fillPaint = Paint()
-        ..color = color.withValues(alpha: 0.14)
+        ..color = Colors.white.withValues(alpha: 0.08)
         ..style = PaintingStyle.fill;
       canvas.drawRRect(
-        RRect.fromRectAndRadius(rect, const Radius.circular(SpineRadius.thumbnail)),
+        RRect.fromRectAndRadius(rect, const Radius.circular(10)),
         fillPaint,
       );
 
-      // Border outline
       final borderPaint = Paint()
-        ..color = color.withValues(alpha: 0.85)
+        ..color = Colors.white.withValues(alpha: 0.85)
         ..strokeWidth = 1.5
         ..style = PaintingStyle.stroke;
       canvas.drawRRect(
-        RRect.fromRectAndRadius(rect, const Radius.circular(SpineRadius.thumbnail)),
+        RRect.fromRectAndRadius(rect, const Radius.circular(10)),
         borderPaint,
       );
     }

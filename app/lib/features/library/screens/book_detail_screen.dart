@@ -223,7 +223,7 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
                 final rightColumn = Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Title & Author
+                    // Title & Author (Apple Books clean typography)
                     Text(
                       book.title,
                       style: SpineTypography.headlineMedium.copyWith(
@@ -233,9 +233,9 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
                     const SizedBox(height: SpineSpacing.xs),
                     Text(
                       book.author,
-                      style: SpineTypography.headlineSmall.copyWith(
-                        color: semantic.brass,
-                        fontStyle: FontStyle.italic,
+                      style: SpineTypography.bodyLarge.copyWith(
+                        color: scheme.onSurfaceVariant,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                     const SizedBox(height: SpineSpacing.base),
@@ -441,16 +441,26 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
   }
 
   Widget _buildCover(LibraryBook book, ColorScheme scheme, SpineSemanticColors semantic) {
+    final isLight = Theme.of(context).brightness == Brightness.light;
     return Container(
-      width: 180,
-      height: 260,
+      width: 186,
+      height: 272,
       decoration: BoxDecoration(
-        color: scheme.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(SpineRadius.card),
+        color: scheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: semantic.hairline,
+          color: semantic.hairline.withValues(alpha: 0.45),
           width: SpineBorders.hairline,
         ),
+        boxShadow: [
+          BoxShadow(
+            color: isLight
+                ? const Color(0x28000000)
+                : const Color(0x66000000),
+            blurRadius: 28,
+            offset: const Offset(0, 14),
+          ),
+        ],
       ),
       clipBehavior: Clip.antiAlias,
       child: book.coverUrl != null

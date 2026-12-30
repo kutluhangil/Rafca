@@ -61,12 +61,19 @@ class ConfidenceBadge extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Container(width: SpineBorders.confidenceBar, color: color),
-            const SizedBox(width: SpineSpacing.sm),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(2),
+              child: Container(width: SpineBorders.confidenceBar, color: color),
+            ),
+            const SizedBox(width: 6),
             Flexible(
               child: Text(
                 uppercaseForLocale(label, Localizations.maybeLocaleOf(context)),
-                style: SpineTypography.metadataCaps.copyWith(color: color),
+                style: SpineTypography.metadataCaps.copyWith(
+                  color: color,
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w600,
+                ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),

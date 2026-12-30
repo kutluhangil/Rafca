@@ -3,6 +3,13 @@
 Kaynak plan: `SPINE_BLUEPRINT.md`. Her fazın sonunda kabul kriterleri burada
 işaretlenir.
 
+## 31 Aralık 2026 — Apple iOS 26 Liquid Glass Tasarım Yenilemesi (V3)
+
+- [x] Onaylanan Google Stitch V3 (`docs/design-v3-apple/`) Apple iOS 26 Liquid Glass dili tüm Flutter uygulamasına uygulandı: açık iOS sistem gruplu zemin (`#F2F2F7`) + opak beyaz içerik kartları (`#FFFFFF`), koyu Apple karşılığı (`#000000` / `#1C1C1E` / `#2C2C2E`), etkileşimli öğelerde tek Apple Blue (`#0088FF` / `#0091FF`), SF benzeri `Inter` tipografi (`cv05`/`cv11`, sıkı başlık aralığı) ve `NoSplash` + anlık dokunma ölçekleme (`ApplePressScale`).
+- [x] Yeni `LiquidGlassSurface`, `LiquidGlassIconButton` ve `ApplePressScale` bileşenleri (`app/lib/design/components/liquid_glass.dart`) ile yüzen iOS 26 alt navigasyon kapsülü + ayrık kamera eylem düğmesi (`HomeScreen`), `BookCard`, `PrimaryButton`, `ShelfStrip`, `ConfidenceBadge` güncellendi.
+- [x] `OnboardingScreen`, `LibraryScreen` (beyaz kart içi Raf Şeridi + hap arama + Apple filtre hapları), `ShelvesScreen`/`ShelfCard`, `CameraScreen` + `ShutterButton`/`LevelIndicator`/`ArOverlayWidget` (iPhone kamera deklanşörü, `clearOverMedia` Liquid Glass kontrolleri ve buzlu cam AR etiketleri), `ScanResultsScreen`, `BookDetailScreen` ve `SettingsScreen` yenilendi.
+- [x] Doğrulama: `flutter analyze` 0 hata/uyarı, `flutter test` 195/195 yeşil (`theme_test.dart` yeni tokenlara güncellendi), `scripts/check_performance_budgets.sh` geçti, imzalı `arm64-v8a` release APK derlenip `emulator-5556` üzerinde canlı doğrulandı.
+
 ## 30 Aralık 2026 — Yayın öncesi Faz 4 (İmzalama, Yayın Paketleri & Canlı Gizlilik)
 
 - [x] Tanıtım sitesi ve gizlilik politikası `destek@kutluhangil.dev` + 30 Aralık 2026 güncellemesiyle `https://rafca.kutluhangil.dev` ve `/privacy/` adresinde canlıya alındı (`macmini-server` + Cloudflare Tunnel).

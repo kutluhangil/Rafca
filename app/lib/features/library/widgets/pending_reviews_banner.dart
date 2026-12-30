@@ -34,6 +34,7 @@ class PendingReviewsBanner extends StatelessWidget {
     final subtitle = l10n?.reviewItemSubtitle ??
         'İnceleme veya düzeltme gerektiren taranmış kitap sırtları var.';
 
+    final isLight = Theme.of(context).brightness == Brightness.light;
     return Semantics(
       button: true,
       label: '$headline. $subtitle',
@@ -43,12 +44,21 @@ class PendingReviewsBanner extends StatelessWidget {
           vertical: SpineSpacing.xs,
         ),
         decoration: BoxDecoration(
-          color: scheme.surfaceContainerHigh,
+          color: scheme.surfaceContainerLow,
           borderRadius: BorderRadius.circular(SpineRadius.card),
           border: Border.all(
-            color: semantic.review,
+            color: semantic.review.withValues(alpha: 0.45),
             width: SpineBorders.hairline,
           ),
+          boxShadow: isLight
+              ? const [
+                  BoxShadow(
+                    color: Color(0x0A000000),
+                    blurRadius: 12,
+                    offset: Offset(0, 3),
+                  ),
+                ]
+              : null,
         ),
         child: Material(
           color: Colors.transparent,

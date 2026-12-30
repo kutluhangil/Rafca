@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../../../design/components/liquid_glass.dart';
 import '../../../design/tokens/colors.dart';
 import '../../../design/tokens/spacing.dart';
 import '../../../design/tokens/typography.dart';
 
-/// Roll & pitch spirit-level indicator from SPINE_BLUEPRINT.md 7.1.
-///
-/// Both angles must be within +/-7 degrees for the shutter to enable.
+/// Roll & pitch spirit-level indicator in Apple iOS 26 clear Liquid Glass style.
 class LevelIndicator extends StatelessWidget {
   const LevelIndicator({
     super.key,
@@ -26,8 +25,8 @@ class LevelIndicator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final semantic = context.spineColors;
-    final color = isLeveled ? semantic.matched : semantic.unknown;
+    final dotColor =
+        isLeveled ? SpineColors.darkMatched : SpineColors.darkReview;
     final defaultLabel = isLeveled
         ? 'PARALEL / LEVEL'
         : 'RAFA PARALEL TUTUN / HOLD PARALLEL';
@@ -37,48 +36,41 @@ class LevelIndicator extends StatelessWidget {
       liveRegion: true,
       label: text,
       excludeSemantics: true,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: SpineSpacing.md,
-              vertical: SpineSpacing.xs,
-            ),
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(SpineRadius.chip),
-              border: Border.all(
-                color: color,
-                width: SpineBorders.hairline,
+      child: LiquidGlassSurface(
+        clearOverMedia: true,
+        borderRadius: BorderRadius.circular(SpineRadius.chip),
+        padding: const EdgeInsets.symmetric(
+          horizontal: SpineSpacing.md,
+          vertical: 6,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 8,
+              height: 8,
+              decoration: BoxDecoration(
+                color: dotColor,
+                shape: BoxShape.circle,
               ),
             ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  isLeveled
-                      ? Icons.check_circle_outline
-                      : Icons.screen_rotation_outlined,
-                  size: 14,
-                  color: color,
+            const SizedBox(width: SpineSpacing.sm),
+            Flexible(
+              child: Text(
+                uppercaseForLocale(
+                  text,
+                  Localizations.maybeLocaleOf(context),
                 ),
-                const SizedBox(width: SpineSpacing.sm),
-                Flexible(
-                  child: Text(
-                    uppercaseForLocale(
-                      text,
-                      Localizations.maybeLocaleOf(context),
-                    ),
-                    style: SpineTypography.metadataCaps.copyWith(color: color),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                style: SpineTypography.metadataCaps.copyWith(
+                  color: Colors.white,
+                  fontSize: 11,
                 ),
-              ],
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

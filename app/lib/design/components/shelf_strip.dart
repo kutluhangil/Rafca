@@ -243,17 +243,31 @@ class _Bar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget bar = DecoratedBox(
-      decoration: BoxDecoration(
-        color: color,
-        border: outline == null
-            ? null
-            : Border.all(color: outline!, width: SpineBorders.hairline),
-        borderRadius: outline == null
-            ? null
-            : const BorderRadius.vertical(top: Radius.circular(2)),
+    final isEmpty = outline != null;
+    Widget bar = Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 0.75),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: color,
+          gradient: isEmpty || color == null
+              ? null
+              : LinearGradient(
+                  begin: Alignment.centerLeft,
+                  end: Alignment.centerRight,
+                  colors: [
+                    Color.lerp(color!, Colors.white, 0.14)!,
+                    color!,
+                    Color.lerp(color!, Colors.black, 0.12)!,
+                  ],
+                  stops: const [0.0, 0.35, 1.0],
+                ),
+          border: outline == null
+              ? null
+              : Border.all(color: outline!, width: SpineBorders.hairline),
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(3)),
+        ),
+        child: const SizedBox.expand(),
       ),
-      child: const SizedBox.expand(),
     );
 
     bar = FractionallySizedBox(

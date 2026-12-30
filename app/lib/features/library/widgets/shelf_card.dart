@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../design/components/liquid_glass.dart';
 import '../../../design/components/shelf_strip.dart';
 import '../../../design/tokens/colors.dart';
 import '../../../design/tokens/spacing.dart';
@@ -38,52 +39,67 @@ class ShelfCard extends StatelessWidget {
           ]
         : null;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(SpineRadius.card),
-        border: Border.all(
-          color: semantic.hairline,
-          width: SpineBorders.hairline,
-        ),
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
+    final isLight = Theme.of(context).brightness == Brightness.light;
+
+    return ApplePressScale(
+      pressedScale: 0.985,
+      child: Container(
+        decoration: BoxDecoration(
+          color: scheme.surfaceContainerLow,
           borderRadius: BorderRadius.circular(SpineRadius.card),
-          child: Padding(
-            padding: const EdgeInsets.all(SpineSpacing.base),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            shelf.name,
-                            style: SpineTypography.headlineSmall.copyWith(
-                              color: semantic.brass,
+          border: Border.all(
+            color: semantic.hairline.withValues(alpha: isLight ? 0.55 : 0.7),
+            width: SpineBorders.hairline,
+          ),
+          boxShadow: isLight
+              ? const [
+                  BoxShadow(
+                    color: Color(0x0A000000),
+                    blurRadius: 14,
+                    offset: Offset(0, 3),
+                  ),
+                ]
+              : null,
+        ),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onTap,
+            splashFactory: NoSplash.splashFactory,
+            borderRadius: BorderRadius.circular(SpineRadius.card),
+            child: Padding(
+              padding: const EdgeInsets.all(SpineSpacing.base),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              shelf.name,
+                              style: SpineTypography.headlineSmall.copyWith(
+                                color: scheme.onSurface,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          const SizedBox(height: SpineSpacing.xs),
-                          Text(
-                            l10n?.bookCount(shelf.bookCount) ??
-                                '${shelf.bookCount} CİLT',
-                            style: SpineTypography.metadataCaps.copyWith(
-                              color: scheme.onSurfaceVariant,
+                            const SizedBox(height: SpineSpacing.xs),
+                            Text(
+                              l10n?.bookCount(shelf.bookCount) ??
+                                  '${shelf.bookCount} CİLT',
+                              style: SpineTypography.bodySmall.copyWith(
+                                color: scheme.onSurfaceVariant,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
                     if (onDelete != null || onShare != null)
                       PopupMenuButton<String>(
                         icon: Icon(
@@ -159,6 +175,7 @@ class ShelfCard extends StatelessWidget {
           ),
         ),
       ),
+    ),
     );
   }
 

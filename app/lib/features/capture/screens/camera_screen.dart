@@ -12,6 +12,7 @@ import 'package:sensors_plus/sensors_plus.dart';
 import '../../../core/router/app_router.dart';
 import '../../../design/adaptive/adaptive_platform.dart';
 import '../../../design/adaptive/adaptive_scaffold.dart';
+import '../../../design/components/liquid_glass.dart';
 import '../../../design/motion/motion.dart';
 import '../../../design/tokens/colors.dart';
 import '../../../design/tokens/spacing.dart';
@@ -738,7 +739,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
           else
             _buildAlignmentGuide(context, semantic),
 
-          // 3. Top bar (Close, Spirit level, Flash toggle)
+          // 3. Top bar (Clear Liquid Glass Close, Spirit level, Flash toggle)
           SafeArea(
             child: Align(
               alignment: Alignment.topCenter,
@@ -750,68 +751,66 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    IconButton(
-                      icon: const Icon(Icons.close, color: Colors.white),
+                    LiquidGlassIconButton(
+                      clearOverMedia: true,
+                      icon: Icons.close_rounded,
                       tooltip: l10n?.close ?? 'Kapat',
                       onPressed: () => context.pop(),
                     ),
                     Flexible(
-                      child: _captureMode == CameraCaptureMode.spine
-                          ? LevelIndicator(
-                              roll: capturing.roll,
-                              pitch: capturing.pitch,
-                              label: (capturing.roll.abs() <= 7.0 &&
-                                      capturing.pitch.abs() <= 7.0)
-                                  ? (l10n?.cameraLevel ?? 'Kamera Düz')
-                                  : (l10n?.levelCamera ?? 'Kamerayı Düz Tutun'),
-                            )
-                          : Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: SpineSpacing.sm,
-                                vertical: SpineSpacing.xs,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.black54,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        child: _captureMode == CameraCaptureMode.spine
+                            ? LevelIndicator(
+                                roll: capturing.roll,
+                                pitch: capturing.pitch,
+                                label: (capturing.roll.abs() <= 7.0 &&
+                                        capturing.pitch.abs() <= 7.0)
+                                    ? (l10n?.cameraLevel ?? 'Kamera Düz')
+                                    : (l10n?.levelCamera ?? 'Kamerayı Düz Tutun'),
+                              )
+                            : LiquidGlassSurface(
+                                clearOverMedia: true,
                                 borderRadius:
                                     BorderRadius.circular(SpineRadius.chip),
-                                border: Border.all(
-                                  color: semantic.brass.withValues(alpha: 0.5),
-                                  width: SpineBorders.hairline,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: SpineSpacing.md,
+                                  vertical: 6,
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      _captureMode == CameraCaptureMode.arLens
+                                          ? Icons.remove_red_eye_outlined
+                                          : Icons.qr_code_2_rounded,
+                                      size: 14,
+                                      color: Colors.white,
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      _captureMode == CameraCaptureMode.arLens
+                                          ? 'AR HUD'
+                                          : 'ISBN',
+                                      style:
+                                          SpineTypography.metadataCaps.copyWith(
+                                        color: Colors.white,
+                                        fontSize: 11,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    _captureMode == CameraCaptureMode.arLens
-                                        ? Icons.remove_red_eye_outlined
-                                        : Icons.qr_code,
-                                    size: 14,
-                                    color: semantic.brass,
-                                  ),
-                                  const SizedBox(width: 4),
-                                  Text(
-                                    _captureMode == CameraCaptureMode.arLens
-                                        ? 'AR HUD'
-                                        : 'ISBN',
-                                    style: SpineTypography.metadataCaps.copyWith(
-                                      color: semantic.brass,
-                                      fontSize: 10,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                    ),
-                    IconButton(
-                      icon: Icon(
-                        capturing.flashOn
-                            ? Icons.flash_on_outlined
-                            : Icons.flash_off_outlined,
-                        color: capturing.flashOn
-                            ? semantic.brass
-                            : Colors.white,
                       ),
+                    ),
+                    LiquidGlassIconButton(
+                      clearOverMedia: true,
+                      icon: capturing.flashOn
+                          ? Icons.flash_on_rounded
+                          : Icons.flash_off_rounded,
+                      color: capturing.flashOn
+                          ? const Color(0xFFFFD60A)
+                          : Colors.white,
                       tooltip: capturing.flashOn ? 'Flash: ON' : 'Flash: OFF',
                       onPressed: _toggleFlash,
                     ),
@@ -894,16 +893,10 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.symmetric(horizontal: SpineSpacing.base),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-        decoration: BoxDecoration(
-          color: Colors.black.withValues(alpha: 0.6),
-          borderRadius: BorderRadius.circular(SpineRadius.chip),
-          border: Border.all(
-            color: semantic.hairline,
-            width: SpineBorders.hairline,
-          ),
-        ),
+      child: LiquidGlassSurface(
+        clearOverMedia: true,
+        borderRadius: BorderRadius.circular(SpineRadius.chip),
+        padding: const EdgeInsets.all(4),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -953,33 +946,28 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
       button: true,
       selected: isSelected,
       label: label,
-      child: InkWell(
+      child: ApplePressScale(
+        pressedScale: 0.95,
         onTap: onTap,
-        borderRadius: BorderRadius.circular(SpineRadius.chip),
         child: AnimatedContainer(
           duration: context.motion(SpineMotion.stateChange),
-          constraints: const BoxConstraints(minHeight: 36),
+          constraints: const BoxConstraints(minHeight: 34),
           alignment: Alignment.center,
           padding: const EdgeInsets.symmetric(
             horizontal: SpineSpacing.md,
             vertical: SpineSpacing.xs,
           ),
           decoration: BoxDecoration(
-            color: isSelected
-                ? semantic.brass.withValues(alpha: 0.25)
-                : Colors.transparent,
+            color: isSelected ? Colors.white : Colors.transparent,
             borderRadius: BorderRadius.circular(SpineRadius.chip),
-            border: Border.all(
-              color: isSelected ? semantic.brass : Colors.transparent,
-              width: SpineBorders.hairline,
-            ),
           ),
           child: Text(
             upper,
             style: SpineTypography.metadataCaps.copyWith(
-              color: isSelected ? semantic.brass : Colors.white70,
+              color: isSelected ? const Color(0xFF1C1C1E) : Colors.white70,
               fontSize: 11,
-              letterSpacing: 1.0,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.5,
             ),
           ),
         ),
@@ -994,7 +982,8 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
     final l10n = AppLocalizations.of(context);
     final isBarcode = _captureMode == CameraCaptureMode.barcode;
     final screenWidth = MediaQuery.sizeOf(context).width;
-    final defaultWidth = (screenWidth - (SpineSpacing.lg * 2)).clamp(0.0, double.infinity);
+    final defaultWidth =
+        (screenWidth - (SpineSpacing.lg * 2)).clamp(0.0, double.infinity);
 
     return IgnorePointer(
       child: Center(
@@ -1007,8 +996,8 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
           padding: const EdgeInsets.symmetric(vertical: SpineSpacing.md),
           decoration: BoxDecoration(
             border: Border.all(
-              color: semantic.brass.withValues(alpha: isBarcode ? 0.7 : 0.4),
-              width: isBarcode ? 2.0 : SpineBorders.hairline,
+              color: Colors.white.withValues(alpha: isBarcode ? 0.85 : 0.55),
+              width: isBarcode ? 2.0 : 1.0,
             ),
             borderRadius: BorderRadius.circular(SpineRadius.card),
           ),
@@ -1018,8 +1007,8 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
             children: [
               Icon(
                 isBarcode ? Icons.qr_code_scanner : Icons.menu_book_outlined,
-                color: semantic.brass.withValues(alpha: 0.8),
-                size: isBarcode ? 32 : 28,
+                color: Colors.white.withValues(alpha: 0.85),
+                size: isBarcode ? 32 : 26,
               ),
               const SizedBox(height: SpineSpacing.xs),
               Text(
@@ -1030,7 +1019,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
                   Localizations.maybeLocaleOf(context),
                 ),
                 style: SpineTypography.metadataCaps.copyWith(
-                  color: semantic.brass.withValues(alpha: 0.8),
+                  color: Colors.white.withValues(alpha: 0.9),
                 ),
               ),
               if (isBarcode) ...[

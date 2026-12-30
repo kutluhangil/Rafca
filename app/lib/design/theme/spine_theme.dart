@@ -4,12 +4,11 @@ import '../tokens/colors.dart';
 import '../tokens/spacing.dart';
 import '../tokens/typography.dart';
 
-/// Builds the two Rafça themes.
+/// Builds Rafça's Apple iOS 26 Light and Dark themes.
 ///
-/// Dark is the primary experience; light is a derived companion (see
-/// [SpineColors]). Both are assembled by hand rather than through
-/// [ColorScheme.fromSeed], because DESIGN.md already fixes every role and a
-/// seeded scheme would quietly move them.
+/// Light uses the clean iOS grouped palette (`#F2F2F7` canvas, `#FFFFFF` cards,
+/// `#0088FF` Apple Blue tint). Dark uses Apple's `#000000` / `#1C1C1E` /
+/// `#2C2C2E` ladder.
 abstract final class SpineTheme {
   const SpineTheme._();
 
@@ -121,18 +120,18 @@ abstract final class SpineTheme {
       canvasColor: scheme.surface,
       textTheme: textTheme,
       fontFamily: SpineTypography.inter,
-      splashFactory: InkSparkle.splashFactory,
+      // Apple HIG: instant press dim/scale instead of Android Material ripples.
+      splashFactory: NoSplash.splashFactory,
+      highlightColor: scheme.onSurface.withValues(alpha: 0.05),
       extensions: [semantic],
 
-      // No shadows anywhere. Depth is luminance layering plus a hairline
-      // border (DESIGN.md, "Elevation & Depth"), so every elevation that
-      // Material would paint is zeroed and replaced with a border.
       appBarTheme: AppBarTheme(
         backgroundColor: scheme.surface,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
+        iconTheme: IconThemeData(color: scheme.onSurface),
         titleTextStyle: textTheme.headlineSmall,
       ),
       cardTheme: CardThemeData(
@@ -142,7 +141,10 @@ abstract final class SpineTheme {
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(SpineRadius.card),
-          side: hairline,
+          side: BorderSide(
+            color: semantic.hairline.withValues(alpha: 0.55),
+            width: SpineBorders.hairline,
+          ),
         ),
       ),
       dialogTheme: DialogThemeData(
@@ -150,7 +152,7 @@ abstract final class SpineTheme {
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(SpineRadius.card),
+          borderRadius: BorderRadius.circular(20),
           side: hairline,
         ),
       ),
@@ -160,7 +162,7 @@ abstract final class SpineTheme {
         elevation: 0,
         modalElevation: 0,
         showDragHandle: true,
-        dragHandleColor: scheme.outline,
+        dragHandleColor: scheme.outline.withValues(alpha: 0.45),
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(
             top: Radius.circular(SpineRadius.sheet),
@@ -174,11 +176,13 @@ abstract final class SpineTheme {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: scheme.primaryContainer,
-          foregroundColor: scheme.onPrimaryContainer,
+          backgroundColor: scheme.primary,
+          foregroundColor: scheme.onPrimary,
           elevation: 0,
-          textStyle: SpineTypography.metadataCaps,
-          minimumSize: const Size.fromHeight(52),
+          textStyle: SpineTypography.bodyLarge.copyWith(
+            fontWeight: FontWeight.w600,
+          ),
+          minimumSize: const Size.fromHeight(50),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(SpineRadius.button),
           ),
@@ -187,10 +191,13 @@ abstract final class SpineTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: scheme.primary,
+          backgroundColor: scheme.surfaceContainerHigh,
           elevation: 0,
-          textStyle: SpineTypography.metadataCaps,
-          minimumSize: const Size.fromHeight(52),
-          side: hairline,
+          textStyle: SpineTypography.bodyLarge.copyWith(
+            fontWeight: FontWeight.w600,
+          ),
+          minimumSize: const Size.fromHeight(50),
+          side: BorderSide.none,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(SpineRadius.button),
           ),
@@ -199,24 +206,46 @@ abstract final class SpineTheme {
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: scheme.primary,
-          textStyle: SpineTypography.metadataCaps,
+          textStyle: SpineTypography.bodyMedium.copyWith(
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+          backgroundColor: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.selected)) {
+              return scheme.surfaceContainerLowest;
+            }
+            return scheme.surfaceContainerHigh;
+          }),
+          foregroundColor: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.selected)) {
+              return scheme.onSurface;
+            }
+            return scheme.onSurfaceVariant;
+          }),
+          side: WidgetStatePropertyAll(BorderSide(color: semantic.hairline)),
+          shape: WidgetStatePropertyAll(
+            RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(SpineRadius.chip),
+            ),
+          ),
         ),
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: scheme.surfaceContainerLow,
-        selectedColor: scheme.secondaryContainer,
-        side: hairline,
+        backgroundColor: scheme.surfaceContainerLowest,
+        selectedColor: scheme.onSurface,
+        side: BorderSide.none,
         elevation: 0,
         pressElevation: 0,
         labelStyle: textTheme.bodySmall!,
         shape: const StadiumBorder(),
       ),
-      // Minimalist fields: no fill, a bottom rule that thickens to brass on
-      // focus (DESIGN.md, "Input Fields").
       inputDecorationTheme: InputDecorationTheme(
         filled: false,
         contentPadding: const EdgeInsets.symmetric(vertical: SpineSpacing.md),
-        labelStyle: SpineTypography.metadataCaps.copyWith(
+        labelStyle: SpineTypography.bodySmall.copyWith(
           color: scheme.onSurfaceVariant,
         ),
         hintStyle: textTheme.bodyMedium!.copyWith(
@@ -231,20 +260,21 @@ abstract final class SpineTheme {
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: scheme.surfaceContainerLowest,
+        backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
-        indicatorColor: scheme.secondaryContainer,
+        indicatorColor: scheme.primary.withValues(alpha: 0.14),
         labelTextStyle: WidgetStatePropertyAll(textTheme.bodySmall),
       ),
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: semantic.surfaceRaised,
-        contentTextStyle: textTheme.bodyMedium,
+        backgroundColor: scheme.inverseSurface,
+        contentTextStyle: textTheme.bodyMedium!.copyWith(
+          color: scheme.onInverseSurface,
+        ),
         elevation: 0,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(SpineRadius.button),
-          side: hairline,
         ),
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(

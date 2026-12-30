@@ -118,20 +118,24 @@ class _ShelvesScreenState extends ConsumerState<ShelvesScreen> {
               backgroundColor: scheme.surface,
               surfaceTintColor: Colors.transparent,
             ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _showCreateShelfDialog(context),
-        backgroundColor: semantic.brass,
-        foregroundColor: semantic.onBrass,
-        elevation: 0,
-        highlightElevation: 0,
-        icon: const Icon(Icons.add),
-        label: Text(
-          uppercaseForLocale(
-            l10n?.createShelf ?? 'Yeni Raf',
-            Localizations.maybeLocaleOf(context),
-          ),
-          style: SpineTypography.metadataCaps.copyWith(
-            color: semantic.onBrass,
+      floatingActionButton: Padding(
+        padding: EdgeInsets.only(bottom: widget.embedded ? 84 : 0),
+        child: FloatingActionButton.extended(
+          onPressed: () => _showCreateShelfDialog(context),
+          backgroundColor: semantic.brass,
+          foregroundColor: semantic.onBrass,
+          elevation: 2,
+          highlightElevation: 0,
+          shape: const StadiumBorder(),
+          icon: const Icon(Icons.add_rounded),
+          label: Text(
+            uppercaseForLocale(
+              l10n?.createShelf ?? 'Yeni Raf',
+              Localizations.maybeLocaleOf(context),
+            ),
+            style: SpineTypography.metadataCaps.copyWith(
+              color: semantic.onBrass,
+            ),
           ),
         ),
       ),
