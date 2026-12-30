@@ -1,6 +1,6 @@
 # Rafça Gizlilik Politikası / Privacy Policy
 
-**Son Güncelleme / Last Updated:** 18 Aralık 2026
+**Son Güncelleme / Last Updated:** 30 Aralık 2026
 
 - **Canlı Gizlilik Sayfası / Live Privacy URL:** `https://rafca.kutluhangil.dev/privacy/`
 
@@ -52,4 +52,4 @@ Privacy by design is our foundation:
 
 ---
 
-**İletişim / Contact:** kutluhangul@windowslive.com — Kutluhan Gül
+**İletişim / Contact:** destek@kutluhangil.dev — Kutluhan Gül

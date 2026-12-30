@@ -32,7 +32,8 @@
 
 - [x] Faz 1 için yerel JSON ve sahte sunucuyla bulut geri yükleme, kuyruk yarışları ve imzasız release engeli sınandı.
 - [ ] Üretim anahtarıyla yeni sürümün boyutunu tekrar ölç. Önceki APK boyutu yeni paketi doğrulamaz.
-- [ ] E-posta koduyla giriş ve ikinci cihazda kurtarmayı canlı Supabase üzerinde test et. Gizlilik sayfasının güncel metnini yayınla.
+- [ ] E-posta koduyla giriş ve ikinci cihazda kurtarmayı canlı Supabase üzerinde test et.
+- [x] Gizlilik sayfasının güncel metni ve `destek@kutluhangil.dev` iletişim adresi `rafca.kutluhangil.dev` üzerinde canlıya alındı (30 Aralık 2026).
 
 ### C. Canlı Altyapı (`macmini-server` + Cloudflare Tunnel)
 - [x] **Eşleştirme API'si:** `https://rafca-match.kutluhangil.dev` (`/v1/health`, `/v1/match`, `/v1/enhance`), TLS/HTTPS, PostgreSQL 17 `pg_trgm` + `tsvector` + Open Library Search fallback.

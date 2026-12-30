@@ -56,7 +56,7 @@ cd /Volumes/ProjectClaude/Rafca/deploy/match && docker --context macmini compose
 ### B. Supabase Bulut Senkronizasyonu (Opsiyonel Yedekleme)
 - [ ] [Supabase](https://supabase.com/) üzerinde yeni bir proje oluştur.
 - [ ] Supabase e-posta girişini aç. Giriş, kayıt onayı ve eski anonim hesabı bağlama için e-posta şablonlarında tek kullanımlık kodu (`{{ .Token }}`) göster. Yeni telefonda aynı e-postayla boş kütüphaneye geri yüklemeyi test et.
-- [ ] Güncel gizlilik sayfasını yayınla ve bulut hesabı silme sürecini doğrula.
+- [x] Güncel gizlilik sayfası (`destek@kutluhangil.dev` ve 30 Aralık 2026 güncellemesiyle) `rafca.kutluhangil.dev/privacy/` üzerinde canlıya alındı. Bulut hesabı silme sürecini Supabase açılınca doğrula.
 - [ ] `supabase/migrations/` altındaki 4 SQL dosyasını tarih sırasıyla (20260827 → 20261202) SQL Editor veya `supabase db push` ile uygula:
   1. `20260827090000_extensions.sql`
   2. `20260827090100_books_index.sql`

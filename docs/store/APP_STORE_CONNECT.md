@@ -28,7 +28,7 @@
 
 ### Harici Test Grubu (External Testing)
 - **Grup Adı:** `Rafça Beta Archivists`
-- **Geri Bildirim E-postası:** `kutluhangul@windowslive.com`
+- **Geri Bildirim E-postası:** `destek@kutluhangil.dev`
 - **Gizlilik Politikası URL:** `https://rafca.kutluhangil.dev/privacy/`
 - **Test Edilecek Özellikler:**
   - Kamera raf tesviyesi ve perspektif warp.
@@ -49,4 +49,4 @@
 - **Giriş Bilgileri Gerekiyor mu?** Hayır (Uygulama hesap oluşturmadan doğrudan yerel kütüphane tarayıcısı olarak çalışır).
 - **Demo Notları:**
   - "Rafça allows scanning physical book spines on a bookshelf using the camera. To test without a physical bookshelf, point the camera at any shelf image on a monitor or printout. The roll/pitch level indicators will guide framing."
-- **İletişim:** Kutluhan Gül — `kutluhangul@windowslive.com`
+- **İletişim:** Kutluhan Gül — `destek@kutluhangil.dev`

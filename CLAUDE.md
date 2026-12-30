@@ -92,4 +92,4 @@ Sosyal akış / takip / yorum / puanlama · okuma istatistikleri · plak-VHS-boa
 çoklu cihaz gerçek zamanlı senkron · kitap satın alma / affiliate.
 
 ## Her fazın sonunda
-`flutter analyze` temiz · testler yeşil · kabul kriterleri işaretli · ilerleme `docs/PROGRESS.md`'ye yazılır · commit atılmaz.
+`flutter analyze` temiz · testler yeşil · kabul kriterleri işaretli · ilerleme `docs/PROGRESS.md`'ye yazılır · kontroller geçtiyse commit ve push yapılır (AI imzası yok).
