@@ -3,6 +3,14 @@
 Kaynak plan: `SPINE_BLUEPRINT.md`. Her fazın sonunda kabul kriterleri burada
 işaretlenir.
 
+## 30 Aralık 2026 — Yayın öncesi Faz 4 (İmzalama, Yayın Paketleri & Canlı Gizlilik)
+
+- [x] Tanıtım sitesi ve gizlilik politikası `destek@kutluhangil.dev` + 30 Aralık 2026 güncellemesiyle `https://rafca.kutluhangil.dev` ve `/privacy/` adresinde canlıya alındı (`macmini-server` + Cloudflare Tunnel).
+- [x] `/Users/kutluhangil/Downloads/Mobile Applications/Rafca/` klasörü (`BILMEN GEREKENLER.md`, `Anahtarlar/`, `Gorseller/`, `Magaza metinleri/`) oluşturuldu.
+- [x] Android upload keystore (`rafca-upload-keystore.jks`) ve `key.properties` üretilip `chmod 700/600` ile `Mobile Applications/Rafca/Anahtarlar/` ve `macmini-server:/srv/data/backups/rafca/`'ya (SHA-256 doğrulamalı) yedeklendi.
+- [x] Gradle `9.3.1`, AGP `9.1.1` ve Kotlin `2.4.10` güncellendi; imzalı `app-release.aab` (91.0 MB) ve split APK'lar (`arm64-v8a`: **44.21 MB** < 45 MB bütçe, `armeabi-v7a`: 36.6 MB) derlenip `scripts/check_performance_budgets.sh` geçirildi.
+- [x] iOS `DEVELOPMENT_TEAM = 524A9HK5YP` ayarlandı; imzalı `Runner.xcarchive` ve App Store `.ipa` (`app/build/ios/ipa/`, 52.1 MB) hatasız oluşturuldu.
+
 ## 30 Aralık 2026 — Yayın öncesi Faz 3 (Tasarım, Erişilebilirlik, iOS/Android & Mağaza Görselleri)
 
 - [x] `AdaptiveScaffold`: iOS/Cupertino dalına `Material` sarmalayıcısı (`leading`, `actions`, `body`), `largeTitle: false` desteği ve sınırlı yükseklik (`scrollable: false`) modu eklendi; `CropScreen` ve `ProcessingScreen`'deki sınırsız `RenderFlex` çökme riski giderildi.

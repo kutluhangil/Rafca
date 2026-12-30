@@ -1,6 +1,6 @@
 # Rafça — Yapılacaklar (Yayın Öncesi Manuel Adımlar)
 
-18 Aralık 2026 tarihinde güncellendi. Gerçek raf testleri ertelendi.
+30 Aralık 2026 tarihinde güncellendi. Faz 3 (tasarım/erişilebilirlik/görseller) ve Faz 4 yerel imzalı üretim derlemeleri (`.aab`, `.apk`, `.ipa`) tamamlandı; gerçek raf testleri (Faz 2) ertelenmiş durumda.
 
 ## 1. Open Library
 
@@ -10,30 +10,9 @@
 
 > **Kritik uyarı:** `.jks` dosyasını ve şifrelerini güvenli bir yere (ör. şifre yöneticisi + şifreli harici yedek) kaydet. Keystore kaybolursa Google Play Store'da aynı paket adıyla (`com.kutluhangil.rafca`) güncelleme yayınlayamazsın. Bu dosyaları **asla** git'e commit etme (`.gitignore` koruyor).
 
-- [ ] Upload keystore oluştur. Anahtar yapılandırılmadan release derlemesi durur.
-
-```bash
-# Mac terminalinde:
-keytool -genkey -v -keystore ~/rafca-upload-keystore.jks \
-  -keyalg RSA -keysize 2048 -validity 10000 -alias rafca-upload
-```
-
-- [ ] `app/android/key.properties.example` dosyasını `app/android/key.properties` olarak kopyala ve kendi şifre/yolunla doldur:
-
-```bash
-# Mac terminalinde:
-cp /Volumes/ProjectClaude/Rafca/app/android/key.properties.example \
-   /Volumes/ProjectClaude/Rafca/app/android/key.properties
-```
-
-- [ ] İmzalı Play Store App Bundle (`.aab`) üret:
-
-```bash
-# Mac terminalinde:
-cd /Volumes/ProjectClaude/Rafca/app && flutter build appbundle --release
-```
-
-  Çıktı yolu: `app/build/app/outputs/bundle/release/app-release.aab`
+- [x] Upload keystore oluşturuldu (`Mobile Applications/Rafca/Anahtarlar/rafca-upload-keystore.jks`, `chmod 600`) ve `macmini-server:/srv/data/backups/rafca/`'ya SHA-256 doğrulamalı yedeklendi (30 Aralık 2026).
+- [x] `app/android/key.properties` yapılandırıldı (git dışı).
+- [x] İmzalı Play Store App Bundle (`app/build/app/outputs/bundle/release/app-release.aab`, 91.0 MB) ve split APK'lar (`arm64-v8a`: 44.21 MB < 45 MB bütçe) derlenip doğrulandı (30 Aralık 2026).
 
 ---
 
@@ -88,11 +67,9 @@ cd /Volumes/ProjectClaude/Rafca/app && flutter build appbundle --release \
 
 ## 5. Mağaza Ekran Görüntüleri ve Grafikleri
 
-- [ ] `docs/store/SCREENSHOTS_SPEC.md` ölçülerine göre gerçek cihaz ekran görüntülerini çek:
-  - iPhone 6.7" (`1290x2796`) ve 6.5" (`1242x2688`)
-  - Android telefon (`1080x1920` veya `1080x2400`)
-- [ ] Google Play Console için `1024x500` **Feature Graphic** (Özellik Grafiği) görselini hazırla.
-- [ ] Mağaza açıklamalarını `docs/store/STORE_LISTINGS_TR.md` ve `docs/store/STORE_LISTINGS_EN.md` dosyalarından kopyala.
+- [x] TR ve EN Android (`1080x2400`), iOS (`1290x2796`) mağaza ekran görüntüleri ile `1024x500` Google Play **Feature Graphic** görselleri yenilenip `Mobile Applications/Rafca/Gorseller/` klasörüne kopyalandı (30 Aralık 2026).
+- [ ] (Opsiyonel) Gerçek cihaz testinden sonra pazarlama çerçevelerini gerçek telefon yakalamalarıyla değiştirebilirsin.
+- [ ] Mağaza açıklamalarını `Mobile Applications/Rafca/Magaza metinleri/` (veya `docs/store/STORE_LISTINGS_*.md`) dosyalarından konsollara yapıştır.
 
 ---
 
@@ -108,16 +85,9 @@ cd /Volumes/ProjectClaude/Rafca/app && flutter build appbundle --release \
 
 ## 7. Apple App Store Connect — TestFlight ve Yayın
 
-- [ ] **Mac'te** Xcode ile workspace'i aç:
-
-```bash
-# Mac terminalinde:
-open /Volumes/ProjectClaude/Rafca/app/ios/Runner.xcworkspace
-```
-
-- [ ] Xcode içinde **Runner → Signing & Capabilities** sekmesinde kendi Apple Developer Team'ini seç (`Bundle Identifier: com.kutluhangil.rafca`).
-- [ ] Hedefi **Any iOS Device (arm64)** yapıp **Product → Archive** çalıştır ve **Distribute App → App Store Connect** ile yükle.
-- [ ] App Store Connect'te gizlilik politikası (`https://rafca.kutluhangil.dev/privacy/`), App Privacy / Nutrition Label (`docs/privacy/APP_STORE_NUTRITION_LABEL.md`) ve uygulama bilgilerini (`docs/store/APP_STORE_CONNECT.md`) doldur.
+- [x] `DEVELOPMENT_TEAM = 524A9HK5YP` ayarlandı ve imzalı App Store `.ipa` paketi (`app/build/ios/ipa/`, 52.1 MB) ile `Runner.xcarchive` oluşturuldu (30 Aralık 2026).
+- [ ] `app/build/ios/ipa/*.ipa` dosyasını Apple Transporter (veya Xcode Organizer) ile App Store Connect'e yükle.
+- [ ] App Store Connect'te uygulama kaydı (`com.kutluhangil.rafca`), gizlilik politikası (`https://rafca.kutluhangil.dev/privacy/`), App Privacy / Nutrition Label (`docs/privacy/APP_STORE_NUTRITION_LABEL.md`) ve uygulama bilgilerini (`docs/store/APP_STORE_CONNECT.md`) tamamla.
 - [ ] `docs/store/testflight_testers_import.csv` içindeki örnek adresleri gerçek test kullanıcılarıyla doldurup TestFlight dağıtımını başlat, ardından App Store Review'a gönder.
 
 ---

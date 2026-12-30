@@ -31,7 +31,8 @@
 - [x] **Veri Şeması & RLS:** Supabase `user_books.shelf_position` ve `book_loans` migration'ı (`supabase/migrations/20261202090000_book_loans_and_shelf_position.sql`) PostgreSQL 16/17 üzerinde doğrulandı; `CloudSyncService` + `SyncQueueDao` drainer'ı ham fotoğraf (`capture_path`) aktarmadan senkronize eder.
 
 - [x] Faz 1 için yerel JSON ve sahte sunucuyla bulut geri yükleme, kuyruk yarışları ve imzasız release engeli sınandı.
-- [ ] Üretim anahtarıyla yeni sürümün boyutunu tekrar ölç. Önceki APK boyutu yeni paketi doğrulamaz.
+- [x] Üretim anahtarıyla yeni sürümün boyutu ölçüldü (`app-arm64-v8a-release.apk`: **44.21 MB** < 45 MB bütçe; `app-release.aab`: 91.0 MB; `scripts/check_performance_budgets.sh` geçti — 30 Aralık 2026).
+- [x] iOS üretim arşivi ve imzalı App Store `.ipa` paketi (`524A9HK5YP` Team ID, 52.1 MB) oluşturuldu (30 Aralık 2026).
 - [ ] E-posta koduyla giriş ve ikinci cihazda kurtarmayı canlı Supabase üzerinde test et.
 - [x] Gizlilik sayfasının güncel metni ve `destek@kutluhangil.dev` iletişim adresi `rafca.kutluhangil.dev` üzerinde canlıya alındı (30 Aralık 2026).
 
@@ -42,12 +43,13 @@
 
 ---
 
-## 2. Manuel Mağaza & Geliştirici Adımları (Kutluhan Tarafından Yapılacak)
+## 2. Mağaza & Geliştirici Adımları
 
-- [ ] **Android Üretim İmzalama Anahtarı:** `keytool` ile gerçek upload keystore (`.jks`) oluşturup `app/android/key.properties` (git dışı) doldurmak ve `flutter build appbundle --release` almak.
+- [x] **Android Üretim İmzalama Anahtarı & `.aab`:** Upload keystore (`rafca-upload-keystore.jks`) ve `key.properties` üretilip `Mobile Applications/Rafca/Anahtarlar/` ile `macmini-server:/srv/data/backups/rafca/`'ya (SHA-256 doğrulamalı) yedeklendi; imzalı `app-release.aab` derlendi (30 Aralık 2026).
+- [x] **Mağaza Ekran Görüntüleri & Grafikleri:** Kırpılmış başlıklar ve çeviri eksikleri giderilerek TR/EN Android (`1080x2400`), iOS (`1290x2796`) ve Play Feature Graphic (`1024x500`) görselleri yenilenip `Mobile Applications/Rafca/Gorseller/` içine kopyalandı (30 Aralık 2026).
+- [x] **Apple Developer İmzalama & `.ipa`:** `DEVELOPMENT_TEAM = 524A9HK5YP` ayarlandı ve imzalı `app/build/ios/ipa/*.ipa` (52.1 MB) derlendi (30 Aralık 2026).
 - [ ] **Opsiyonel Bulut & Enhance Anahtarları:** İstenirse `deploy/match/.env` içine `VLM_API_KEY` (AI Enhance için) eklemek; bulut senkronizasyonu aktif edilecekse Supabase projesi açıp migration'ları uygulamak ve derlemede `--dart-define=SUPABASE_URL=... --dart-define=SUPABASE_ANON_KEY=...` geçmek.
-- [ ] **Gerçek Cihaz Doğrulaması:** Fiziksel Android ve iOS telefonda kamera tarama (tesviye + kırpma + 4 yön OCR + `/v1/match`), barkod (ISBN) ve canlı AR lens akışlarını test etmek; `spike/dataset/` içine gerçek raf fotoğrafları ekleyip `make eval` çalıştırmak.
-- [ ] **Gerçek Ekran Görüntüleri & Mağaza Grafikleri:** `docs/store/SCREENSHOTS_SPEC.md` ölçülerinde gerçek cihaz ekran görüntüleri ve 1024×500 Play Feature Graphic üretmek.
+- [ ] **Gerçek Cihaz Doğrulaması (Ertelenen Faz 2):** Fiziksel Android ve iOS telefonda kamera tarama (tesviye + kırpma + 4 yön OCR + `/v1/match`), barkod (ISBN) ve canlı AR lens akışlarını test etmek; `spike/dataset/` içine gerçek raf fotoğrafları ekleyip `make eval` çalıştırmak.
 - [ ] **Test Kullanıcı Listeleri:** `docs/store/play_testers_import.csv` ve `docs/store/testflight_testers_import.csv` içindeki örnek adresleri gerçek 12+ test kullanıcısıyla doldurmak.
-- [ ] **Google Play 14 Günlük Kapalı Test & Production Başvurusu:** `.aab` yükleyip 12+ kullanıcıyla 14 gün kesintisiz kapalı test yürütmek, ardından Production başvurusu yapmak.
-- [ ] **Apple App Store Connect / TestFlight:** Xcode Archive ile imzalı `.ipa` yükleyip TestFlight ve App Store incelemesine göndermek.
+- [ ] **Google Play 14 Günlük Kapalı Test & Production Başvurusu:** İmzalı `app-release.aab` yükleyip 12+ kullanıcıyla 14 gün kesintisiz kapalı test yürütmek, ardından Production başvurusu yapmak.
+- [ ] **Apple App Store Connect / TestFlight:** İmzalı `.ipa` paketini Transporter / Xcode ile App Store Connect'e yükleyip TestFlight ve App Store incelemesine göndermek.
