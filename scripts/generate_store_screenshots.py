@@ -43,8 +43,8 @@ def svg_header(w=1080, h=2400):
       <feDropShadow dx="0" dy="16" stdDeviation="24" flood-color="#000000" flood-opacity="0.8"/>
     </filter>
     <style>
-      .banner-title {{ font-family: 'Literata', Georgia, serif; font-size: 52px; font-weight: 600; fill: #F3DCA2; text-anchor: middle; letter-spacing: -0.5px; }}
-      .banner-sub {{ font-family: 'Inter', system-ui, sans-serif; font-size: 28px; font-weight: 400; fill: #A39E96; text-anchor: middle; }}
+      .banner-title {{ font-family: 'Literata', Georgia, serif; font-size: 46px; font-weight: 600; fill: #F3DCA2; text-anchor: middle; letter-spacing: -0.5px; }}
+      .banner-sub {{ font-family: 'Inter', system-ui, sans-serif; font-size: 26px; font-weight: 400; fill: #A39E96; text-anchor: middle; }}
       .mono-label {{ font-family: 'IBM Plex Mono', Courier, monospace; font-size: 20px; letter-spacing: 2px; fill: #C9963F; text-transform: uppercase; }}
       .app-title {{ font-family: 'Literata', Georgia, serif; font-size: 38px; font-weight: 600; fill: #ECE6DE; }}
       .book-title {{ font-family: 'Literata', Georgia, serif; font-size: 30px; font-weight: 600; fill: #ECE6DE; }}
@@ -56,6 +56,21 @@ def svg_header(w=1080, h=2400):
   <!-- Deep Obsidian Background -->
   <rect width="{w}" height="{h}" fill="url(#bgGlow)"/>
 '''
+
+
+def render_banner(line1, line2, sub):
+    if line2:
+        return f'''  <!-- Marketing Banner -->
+  <g transform="translate(540, 145)">
+    <text y="0" class="banner-title">{line1}</text>
+    <text y="58" class="banner-title">{line2}</text>
+    <text y="114" class="banner-sub">{sub}</text>
+  </g>'''
+    return f'''  <!-- Marketing Banner -->
+  <g transform="translate(540, 180)">
+    <text y="0" class="banner-title">{line1}</text>
+    <text y="64" class="banner-sub">{sub}</text>
+  </g>'''
 
 def phone_frame_wrapper(inner_content, device_y=420):
     # Generates a sleek dark phone mockup container (width 900, height 1840)
@@ -81,12 +96,32 @@ def phone_frame_wrapper(inner_content, device_y=420):
 # SCREEN 1: HomeScreen
 # -------------------------------------------------------------
 def make_screen1(lang="tr"):
-    t_title = "Tüm Kitaplığınız Parmaklarınızın Ucunda" if lang == "tr" else "Your Entire Library in One Place"
-    t_sub = "Nocturnal Archivist zarafetiyle arşivleyin" if lang == "tr" else "Archived with midnight elegance"
-    lib_title = "Kütüphane" if lang == "tr" else "Library"
-    search_txt = "Kütüphanenizde arayın..." if lang == "tr" else "Search in your library..."
-    tab_all = "Tümü" if lang == "tr" else "All"
-    vol_txt = "48 CİLT / 4 RAF" if lang == "tr" else "48 VOLUMES / 4 SHELVES"
+    if lang == "tr":
+        t_l1, t_l2 = "Tüm Kitaplığınız", "Parmaklarınızın Ucunda"
+        t_sub = "Nocturnal Archivist zarafetiyle arşivleyin"
+        lib_title = "Kütüphane"
+        search_txt = "Kütüphanenizde arayın..."
+        tabs = ["Tümü", "Felsefe", "Klasikler", "Bilimkurgu"]
+        vol_txt = "48 CİLT / 4 RAF"
+        cards = [
+            ("Suç ve Ceza", "Fyodor Dostoyevski &#8226; İletişim Yayınları", "%98 EŞLEŞTİ", "RAF 1 &#8226; KORİDOR KİTAPLIĞI"),
+            ("Saatleri Ayarlama Enstitüsü", "Ahmet Hamdi Tanpınar &#8226; Dergâh", "%99 EŞLEŞTİ", "RAF 1 &#8226; TÜRK KLASİKLERİ"),
+            ("Dune", "Frank Herbert &#8226; İthaki Yayınları", "%96 EŞLEŞTİ", "RAF 3 &#8226; BİLİMKURGU"),
+            ("Beyaz Kale", "Orhan Pamuk &#8226; Yapı Kredi Yayınları", "%95 EŞLEŞTİ", "RAF 2 &#8226; ÇAĞDAŞ EDEBİYAT"),
+        ]
+    else:
+        t_l1, t_l2 = "Your Entire Library", "in One Place"
+        t_sub = "Archived with midnight elegance"
+        lib_title = "Library"
+        search_txt = "Search in your library..."
+        tabs = ["All", "Philosophy", "Classics", "Sci-Fi"]
+        vol_txt = "48 VOLUMES / 4 SHELVES"
+        cards = [
+            ("Crime and Punishment", "Fyodor Dostoevsky &#8226; Penguin Classics", "98% MATCHED", "SHELF 1 &#8226; HALLWAY"),
+            ("The Time Regulation Institute", "Ahmet Hamdi Tanpınar &#8226; Penguin", "99% MATCHED", "SHELF 1 &#8226; CLASSICS"),
+            ("Dune", "Frank Herbert &#8226; Ace Books", "96% MATCHED", "SHELF 3 &#8226; SCI-FI"),
+            ("The White Castle", "Orhan Pamuk &#8226; Faber &amp; Faber", "95% MATCHED", "SHELF 2 &#8226; MODERN FICTION"),
+        ]
 
     inner = f'''
       <!-- App Header -->
@@ -104,16 +139,16 @@ def make_screen1(lang="tr"):
       <!-- Shelf Tabs -->
       <g transform="translate(25, 255)">
         <rect x="0" y="0" width="130" height="52" rx="12" fill="#C9963F"/>
-        <text x="65" y="34" font-family="Inter" font-size="20" font-weight="600" fill="#12100E" text-anchor="middle">{tab_all}</text>
+        <text x="65" y="34" font-family="Inter" font-size="20" font-weight="600" fill="#12100E" text-anchor="middle">{tabs[0]}</text>
 
-        <rect x="145" y="0" width="160" height="52" rx="12" fill="#1E1A16" stroke="#C9963F" stroke-width="1" stroke-opacity="0.2"/>
-        <text x="225" y="34" font-family="Inter" font-size="20" fill="#A39E96" text-anchor="middle">Felsefe</text>
+        <rect x="145" y="0" width="175" height="52" rx="12" fill="#1E1A16" stroke="#C9963F" stroke-width="1" stroke-opacity="0.2"/>
+        <text x="232" y="34" font-family="Inter" font-size="20" fill="#A39E96" text-anchor="middle">{tabs[1]}</text>
 
-        <rect x="320" y="0" width="170" height="52" rx="12" fill="#1E1A16" stroke="#C9963F" stroke-width="1" stroke-opacity="0.2"/>
-        <text x="405" y="34" font-family="Inter" font-size="20" fill="#A39E96" text-anchor="middle">Klasikler</text>
+        <rect x="335" y="0" width="165" height="52" rx="12" fill="#1E1A16" stroke="#C9963F" stroke-width="1" stroke-opacity="0.2"/>
+        <text x="417" y="34" font-family="Inter" font-size="20" fill="#A39E96" text-anchor="middle">{tabs[2]}</text>
 
-        <rect x="505" y="0" width="170" height="52" rx="12" fill="#1E1A16" stroke="#C9963F" stroke-width="1" stroke-opacity="0.2"/>
-        <text x="590" y="34" font-family="Inter" font-size="20" fill="#A39E96" text-anchor="middle">Bilimkurgu</text>
+        <rect x="515" y="0" width="170" height="52" rx="12" fill="#1E1A16" stroke="#C9963F" stroke-width="1" stroke-opacity="0.2"/>
+        <text x="600" y="34" font-family="Inter" font-size="20" fill="#A39E96" text-anchor="middle">{tabs[3]}</text>
       </g>
 
       <!-- Shelf Strip Divider -->
@@ -126,16 +161,13 @@ def make_screen1(lang="tr"):
       <!-- Card 1 -->
       <g transform="translate(25, 385)">
         <rect width="802" height="260" rx="20" fill="url(#cardGrad)" stroke="#C9963F" stroke-width="1.5" stroke-opacity="0.3"/>
-        <!-- Spine Crop View -->
         <rect x="24" y="20" width="46" height="220" rx="6" fill="#6B1D28" stroke="#8C2D19" stroke-width="1.5"/>
         <line x1="47" y1="36" x2="47" y2="224" stroke="#C9963F" stroke-width="1.5" stroke-opacity="0.5"/>
-        <!-- Info -->
-        <text x="96" y="70" class="book-title">Suç ve Ceza</text>
-        <text x="96" y="110" class="book-author">Fyodor Dostoyevski &#8226; İletişim Yayınları</text>
-        <!-- Match Badge -->
-        <rect x="96" y="145" width="150" height="40" rx="8" fill="#152B1E" stroke="#2D6A4F" stroke-width="1.5"/>
-        <text x="171" y="171" class="badge-text" fill="#52B788" text-anchor="middle">%98 EŞLEŞTİ</text>
-        <text x="96" y="222" font-family="IBM Plex Mono" font-size="18" fill="#C9963F">RAF 1 &#8226; KORİDOR KİTAPLIĞI</text>
+        <text x="96" y="70" class="book-title">{cards[0][0]}</text>
+        <text x="96" y="110" class="book-author">{cards[0][1]}</text>
+        <rect x="96" y="145" width="165" height="40" rx="8" fill="#152B1E" stroke="#2D6A4F" stroke-width="1.5"/>
+        <text x="178" y="171" class="badge-text" fill="#52B788" text-anchor="middle">{cards[0][2]}</text>
+        <text x="96" y="222" font-family="IBM Plex Mono" font-size="18" fill="#C9963F">{cards[0][3]}</text>
       </g>
 
       <!-- Card 2 -->
@@ -143,42 +175,38 @@ def make_screen1(lang="tr"):
         <rect width="802" height="260" rx="20" fill="url(#cardGrad)" stroke="#C9963F" stroke-width="1.5" stroke-opacity="0.3"/>
         <rect x="24" y="20" width="50" height="220" rx="6" fill="#24211D" stroke="#C9963F" stroke-width="2"/>
         <line x1="49" y1="36" x2="49" y2="224" stroke="#F3DCA2" stroke-width="2"/>
-        <text x="100" y="70" class="book-title">Saatleri Ayarlama Enstitüsü</text>
-        <text x="100" y="110" class="book-author">Ahmet Hamdi Tanpınar &#8226; Dergâh</text>
-        <rect x="100" y="145" width="150" height="40" rx="8" fill="#152B1E" stroke="#2D6A4F" stroke-width="1.5"/>
-        <text x="175" y="171" class="badge-text" fill="#52B788" text-anchor="middle">%99 EŞLEŞTİ</text>
-        <text x="100" y="222" font-family="IBM Plex Mono" font-size="18" fill="#C9963F">RAF 1 &#8226; TÜRK KLASİKLERİ</text>
+        <text x="100" y="70" class="book-title">{cards[1][0]}</text>
+        <text x="100" y="110" class="book-author">{cards[1][1]}</text>
+        <rect x="100" y="145" width="165" height="40" rx="8" fill="#152B1E" stroke="#2D6A4F" stroke-width="1.5"/>
+        <text x="182" y="171" class="badge-text" fill="#52B788" text-anchor="middle">{cards[1][2]}</text>
+        <text x="100" y="222" font-family="IBM Plex Mono" font-size="18" fill="#C9963F">{cards[1][3]}</text>
       </g>
 
       <!-- Card 3 -->
       <g transform="translate(25, 965)">
         <rect width="802" height="260" rx="20" fill="url(#cardGrad)" stroke="#C9963F" stroke-width="1.5" stroke-opacity="0.3"/>
         <rect x="24" y="20" width="44" height="220" rx="6" fill="#1C3829" stroke="#2D5A3C" stroke-width="1.5"/>
-        <text x="96" y="70" class="book-title">Dune</text>
-        <text x="96" y="110" class="book-author">Frank Herbert &#8226; İthaki Yayınları</text>
-        <rect x="96" y="145" width="150" height="40" rx="8" fill="#152B1E" stroke="#2D6A4F" stroke-width="1.5"/>
-        <text x="171" y="171" class="badge-text" fill="#52B788" text-anchor="middle">%96 EŞLEŞTİ</text>
-        <text x="96" y="222" font-family="IBM Plex Mono" font-size="18" fill="#C9963F">RAF 3 &#8226; BİLİMKURGU</text>
+        <text x="96" y="70" class="book-title">{cards[2][0]}</text>
+        <text x="96" y="110" class="book-author">{cards[2][1]}</text>
+        <rect x="96" y="145" width="165" height="40" rx="8" fill="#152B1E" stroke="#2D6A4F" stroke-width="1.5"/>
+        <text x="178" y="171" class="badge-text" fill="#52B788" text-anchor="middle">{cards[2][2]}</text>
+        <text x="96" y="222" font-family="IBM Plex Mono" font-size="18" fill="#C9963F">{cards[2][3]}</text>
       </g>
 
       <!-- Card 4 -->
       <g transform="translate(25, 1255)">
         <rect width="802" height="260" rx="20" fill="url(#cardGrad)" stroke="#C9963F" stroke-width="1.5" stroke-opacity="0.3"/>
         <rect x="24" y="20" width="46" height="220" rx="6" fill="#18233C" stroke="#2A3D66" stroke-width="1.5"/>
-        <text x="96" y="70" class="book-title">Beyaz Kale</text>
-        <text x="96" y="110" class="book-author">Orhan Pamuk &#8226; Yapı Kredi Yayınları</text>
-        <rect x="96" y="145" width="150" height="40" rx="8" fill="#152B1E" stroke="#2D6A4F" stroke-width="1.5"/>
-        <text x="171" y="171" class="badge-text" fill="#52B788" text-anchor="middle">%95 EŞLEŞTİ</text>
-        <text x="96" y="222" font-family="IBM Plex Mono" font-size="18" fill="#C9963F">RAF 2 &#8226; ÇAĞDAŞ EDEBİYAT</text>
+        <text x="96" y="70" class="book-title">{cards[3][0]}</text>
+        <text x="96" y="110" class="book-author">{cards[3][1]}</text>
+        <rect x="96" y="145" width="165" height="40" rx="8" fill="#152B1E" stroke="#2D6A4F" stroke-width="1.5"/>
+        <text x="178" y="171" class="badge-text" fill="#52B788" text-anchor="middle">{cards[3][2]}</text>
+        <text x="96" y="222" font-family="IBM Plex Mono" font-size="18" fill="#C9963F">{cards[3][3]}</text>
       </g>
     '''
 
     return f'''{svg_header()}
-  <!-- Marketing Banner -->
-  <g transform="translate(540, 180)">
-    <text y="0" class="banner-title">{t_title}</text>
-    <text y="64" class="banner-sub">{t_sub}</text>
-  </g>
+{render_banner(t_l1, t_l2, t_sub)}
 
   {phone_frame_wrapper(inner)}
 </svg>'''
@@ -271,15 +299,16 @@ def make_screen2(lang="tr"):
 # SCREEN 3: CropScreen (Quad Perspective Homography)
 # -------------------------------------------------------------
 def make_screen3(lang="tr"):
-    t_title = "Milimetrik Perspektif Düzeltme" if lang == "tr" else "Perspective Warp &amp; Alignment"
+    t_l1, t_l2 = ("Milimetrik Perspektif Düzeltme", None) if lang == "tr" else ("Perspective Warp &amp; Alignment", None)
     t_sub = "Köşeleri raf kenarlarına zahmetsizce oturtun" if lang == "tr" else "Effortlessly map shelf boundaries"
     btn_txt = "DÜZLEŞTİR VE AYRIŞTIR" if lang == "tr" else "WARP &amp; SEGMENT SPINES"
     mode_txt = "4-NOKTALI RAF SINIR KILAVUZU" if lang == "tr" else "4-POINT SHELF BOUNDARY MAPPING"
+    app_title = "Perspektif Ayarı" if lang == "tr" else "Perspective Crop"
 
     inner = f'''
       <!-- Top Bar -->
       <text x="30" y="60" class="mono-label">{mode_txt}</text>
-      <text x="30" y="115" class="app-title">Perspektif Ayarı</text>
+      <text x="30" y="115" class="app-title">{app_title}</text>
 
       <!-- Shelf Image in Quad View -->
       <g transform="translate(25, 170)">
@@ -332,10 +361,7 @@ def make_screen3(lang="tr"):
     '''
 
     return f'''{svg_header()}
-  <g transform="translate(540, 180)">
-    <text y="0" class="banner-title">{t_title}</text>
-    <text y="64" class="banner-sub">{t_sub}</text>
-  </g>
+{render_banner(t_l1, t_l2, t_sub)}
 
   {phone_frame_wrapper(inner)}
 </svg>'''
@@ -344,76 +370,87 @@ def make_screen3(lang="tr"):
 # SCREEN 4: ScanResultsScreen (Spine Segmentation &amp; Matching)
 # -------------------------------------------------------------
 def make_screen4(lang="tr"):
-    t_title = "Anında Sırt Ayrıştırma &amp; Eşleştirme" if lang == "tr" else "Instant Spine Segmentation"
-    t_sub = "Yüksek doğruluklu yerel katalog entegrasyonu" if lang == "tr" else "High-confidence catalogue matching"
-    stat_txt = "14 SIRTTAN 12'Sİ EŞLEŞTİRİLDİ" if lang == "tr" else "12 OF 14 SPINES MATCHED"
-    save_btn = "KÜTÜPHANEYE KAYDET (14 CİLT)" if lang == "tr" else "SAVE TO LIBRARY (14 VOLUMES)"
+    if lang == "tr":
+        t_l1, t_l2 = "Anında Sırt Ayrıştırma", "ve Katalog Eşleştirme"
+        t_sub = "Yüksek doğruluklu yerel katalog entegrasyonu"
+        stat_txt = "14 SIRTTAN 12'Sİ EŞLEŞTİRİLDİ"
+        app_title = "Tarama Sonuçları"
+        review_badge = "İNCELE"
+        save_btn = "KÜTÜPHANEYE KAYDET (14 CİLT)"
+        items = [
+            ("Kürk Mantolu Madonna", "Sabahattin Ali &#8226; Yapı Kredi Yayınları", "%99 EŞLEŞTİ"),
+            ("Yabancı (L'Étranger)", "Albert Camus &#8226; Can Yayınları (Öneri)", "BASKIYI ONAYLA"),
+            ("Tutunamayanlar", "Oğuz Atay &#8226; İletişim Yayınları", "%97 EŞLEŞTİ"),
+        ]
+    else:
+        t_l1, t_l2 = "Instant Spine Segmentation", None
+        t_sub = "High-confidence catalogue matching"
+        stat_txt = "12 OF 14 SPINES MATCHED"
+        app_title = "Scan Results"
+        review_badge = "REVIEW"
+        save_btn = "SAVE TO LIBRARY (14 VOLUMES)"
+        items = [
+            ("Madonna in a Fur Coat", "Sabahattin Ali &#8226; Penguin Classics", "99% MATCHED"),
+            ("The Stranger", "Albert Camus &#8226; Vintage (Suggested)", "CONFIRM EDITION"),
+            ("The Disconnected", "Oğuz Atay &#8226; Olric Press", "97% MATCHED"),
+        ]
 
     inner = f'''
       <text x="30" y="60" class="mono-label">{stat_txt}</text>
-      <text x="30" y="115" class="app-title">Tarama Sonuçları</text>
+      <text x="30" y="115" class="app-title">{app_title}</text>
 
       <!-- Segmented Spines Visual Ribbon -->
       <g transform="translate(25, 160)">
         <rect width="802" height="640" rx="20" fill="#161310" stroke="#C9963F" stroke-width="1.5" stroke-opacity="0.3"/>
 
         <!-- Detected Spines with Bounding Boxes -->
-        <!-- Spine 1: Matched -->
         <rect x="40" y="50" width="85" height="520" rx="8" fill="#6B1D28" stroke="#52B788" stroke-width="3"/>
         <rect x="40" y="50" width="85" height="36" rx="4" fill="#152B1E"/>
-        <text x="82" y="74" font-family="IBM Plex Mono" font-size="16" fill="#52B788" text-anchor="middle">%98</text>
+        <text x="82" y="74" font-family="IBM Plex Mono" font-size="16" fill="#52B788" text-anchor="middle">98%</text>
 
-        <!-- Spine 2: Matched -->
         <rect x="145" y="30" width="95" height="540" rx="8" fill="#24211D" stroke="#52B788" stroke-width="3"/>
         <rect x="145" y="30" width="95" height="36" rx="4" fill="#152B1E"/>
-        <text x="192" y="54" font-family="IBM Plex Mono" font-size="16" fill="#52B788" text-anchor="middle">%99</text>
+        <text x="192" y="54" font-family="IBM Plex Mono" font-size="16" fill="#52B788" text-anchor="middle">99%</text>
 
-        <!-- Spine 3: Needs Review (Amber) -->
         <rect x="260" y="80" width="80" height="490" rx="8" fill="#5A3A1A" stroke="#E59866" stroke-width="3" stroke-dasharray="6,4"/>
         <rect x="260" y="80" width="80" height="36" rx="4" fill="#3D2614"/>
-        <text x="300" y="104" font-family="IBM Plex Mono" font-size="16" fill="#F8C471" text-anchor="middle">İNCELE</text>
+        <text x="300" y="104" font-family="IBM Plex Mono" font-size="16" fill="#F8C471" text-anchor="middle">{review_badge}</text>
 
-        <!-- Spine 4: Matched -->
         <rect x="360" y="40" width="90" height="530" rx="8" fill="#1C3829" stroke="#52B788" stroke-width="3"/>
         <rect x="360" y="40" width="90" height="36" rx="4" fill="#152B1E"/>
-        <text x="405" y="64" font-family="IBM Plex Mono" font-size="16" fill="#52B788" text-anchor="middle">%96</text>
+        <text x="405" y="64" font-family="IBM Plex Mono" font-size="16" fill="#52B788" text-anchor="middle">96%</text>
 
-        <!-- Spine 5: Matched -->
         <rect x="470" y="60" width="85" height="510" rx="8" fill="#18233C" stroke="#52B788" stroke-width="3"/>
         <rect x="470" y="60" width="85" height="36" rx="4" fill="#152B1E"/>
-        <text x="512" y="84" font-family="IBM Plex Mono" font-size="16" fill="#52B788" text-anchor="middle">%95</text>
+        <text x="512" y="84" font-family="IBM Plex Mono" font-size="16" fill="#52B788" text-anchor="middle">95%</text>
 
-        <!-- Spine 6: Matched -->
         <rect x="575" y="30" width="90" height="540" rx="8" fill="#8C3A27" stroke="#52B788" stroke-width="3"/>
         <rect x="575" y="30" width="90" height="36" rx="4" fill="#152B1E"/>
-        <text x="620" y="54" font-family="IBM Plex Mono" font-size="16" fill="#52B788" text-anchor="middle">%94</text>
+        <text x="620" y="54" font-family="IBM Plex Mono" font-size="16" fill="#52B788" text-anchor="middle">94%</text>
       </g>
 
       <!-- Detection List Item Cards -->
       <g transform="translate(25, 830)">
-        <!-- List Item 1 -->
         <rect width="802" height="190" rx="16" fill="url(#cardGrad)" stroke="#C9963F" stroke-width="1" stroke-opacity="0.3"/>
-        <text x="30" y="55" class="book-title">Kürk Mantolu Madonna</text>
-        <text x="30" y="95" class="book-author">Sabahattin Ali &#8226; Yapı Kredi Yayınları</text>
-        <rect x="30" y="125" width="160" height="38" rx="8" fill="#152B1E" stroke="#2D6A4F" stroke-width="1.5"/>
-        <text x="110" y="150" class="badge-text" fill="#52B788" text-anchor="middle">%99 EŞLEŞTİ</text>
+        <text x="30" y="55" class="book-title">{items[0][0]}</text>
+        <text x="30" y="95" class="book-author">{items[0][1]}</text>
+        <rect x="30" y="125" width="170" height="38" rx="8" fill="#152B1E" stroke="#2D6A4F" stroke-width="1.5"/>
+        <text x="115" y="150" class="badge-text" fill="#52B788" text-anchor="middle">{items[0][2]}</text>
 
-        <!-- List Item 2 (Needs review card) -->
         <g transform="translate(0, 210)">
           <rect width="802" height="190" rx="16" fill="url(#cardGrad)" stroke="#E59866" stroke-width="1.5"/>
-          <text x="30" y="55" class="book-title">Yabancı (L'Étranger)</text>
-          <text x="30" y="95" class="book-author">Albert Camus &#8226; Can Yayınları (Öneri)</text>
-          <rect x="30" y="125" width="220" height="38" rx="8" fill="#3D2614" stroke="#E59866" stroke-width="1.5"/>
-          <text x="140" y="150" class="badge-text" fill="#F8C471" text-anchor="middle">BASKIYI ONAYLA</text>
+          <text x="30" y="55" class="book-title">{items[1][0]}</text>
+          <text x="30" y="95" class="book-author">{items[1][1]}</text>
+          <rect x="30" y="125" width="230" height="38" rx="8" fill="#3D2614" stroke="#E59866" stroke-width="1.5"/>
+          <text x="145" y="150" class="badge-text" fill="#F8C471" text-anchor="middle">{items[1][2]}</text>
         </g>
 
-        <!-- List Item 3 -->
         <g transform="translate(0, 420)">
           <rect width="802" height="190" rx="16" fill="url(#cardGrad)" stroke="#C9963F" stroke-width="1" stroke-opacity="0.3"/>
-          <text x="30" y="55" class="book-title">Tutunamayanlar</text>
-          <text x="30" y="95" class="book-author">Oğuz Atay &#8226; İletişim Yayınları</text>
-          <rect x="30" y="125" width="160" height="38" rx="8" fill="#152B1E" stroke="#2D6A4F" stroke-width="1.5"/>
-          <text x="110" y="150" class="badge-text" fill="#52B788" text-anchor="middle">%97 EŞLEŞTİ</text>
+          <text x="30" y="55" class="book-title">{items[2][0]}</text>
+          <text x="30" y="95" class="book-author">{items[2][1]}</text>
+          <rect x="30" y="125" width="170" height="38" rx="8" fill="#152B1E" stroke="#2D6A4F" stroke-width="1.5"/>
+          <text x="115" y="150" class="badge-text" fill="#52B788" text-anchor="middle">{items[2][2]}</text>
         </g>
       </g>
 
@@ -425,10 +462,7 @@ def make_screen4(lang="tr"):
     '''
 
     return f'''{svg_header()}
-  <g transform="translate(540, 180)">
-    <text y="0" class="banner-title">{t_title}</text>
-    <text y="64" class="banner-sub">{t_sub}</text>
-  </g>
+{render_banner(t_l1, t_l2, t_sub)}
 
   {phone_frame_wrapper(inner)}
 </svg>'''
@@ -437,9 +471,32 @@ def make_screen4(lang="tr"):
 # SCREEN 5: BookDetailScreen (Proof of Capture &amp; Spine Crop)
 # -------------------------------------------------------------
 def make_screen5(lang="tr"):
-    t_title = "Proof of Capture — Rafınızın Somut İzi" if lang == "tr" else "Proof of Capture From Your Shelf"
-    t_sub = "Fiziksel sırt kırpımı ve renk paleti daima sizinle" if lang == "tr" else "Original spine crop preserved locally"
-    poc_label = "FİZİKSEL SIRT İZİ • PROOF OF CAPTURE" if lang == "tr" else "PHYSICAL SPINE • PROOF OF CAPTURE"
+    if lang == "tr":
+        t_l1, t_l2 = "Proof of Capture", "Rafınızın Somut İzi"
+        t_sub = "Fiziksel sırt kırpımı ve renk paleti daima sizinle"
+        poc_label = "FİZİKSEL SIRT İZİ • PROOF OF CAPTURE"
+        spine_text = "SAATLERİ AYARLAMA ENSTİTÜSÜ"
+        b_l1, b_l2 = "Saatleri Ayarlama", "Enstitüsü"
+        palette_lbl = "ÇIKARILAN RENK PALETİ"
+        pub_lbl, pub_val = "YAYINEVİ", "Dergâh Yayınları"
+        isbn_lbl = "BASIM / ISBN"
+        pos_lbl, pos_val = "RAF KONUMU", "Koridor &#8226; Raf 1 &#8226; Cilt 4"
+        note_lbl = "OKUMA NOTU VE ARŞİV BİLGİSİ"
+        quote = '"Doğu ile Batı arasında bocalayan Türk modernleşmesinin başyapıtı."'
+        meta_line = "Durum: Okundu &#8226; Eklenme: 30 Aralık 2026 &#8226; Yerel SQLite Drift ID #104"
+    else:
+        t_l1, t_l2 = "Proof of Capture", "From Your Shelf"
+        t_sub = "Original spine crop preserved locally"
+        poc_label = "PHYSICAL SPINE • PROOF OF CAPTURE"
+        spine_text = "THE TIME REGULATION INSTITUTE"
+        b_l1, b_l2 = "The Time Regulation", "Institute"
+        palette_lbl = "EXTRACTED COLOR PALETTE"
+        pub_lbl, pub_val = "PUBLISHER", "Penguin Classics"
+        isbn_lbl = "EDITION / ISBN"
+        pos_lbl, pos_val = "SHELF POSITION", "Hallway &#8226; Shelf 1 &#8226; Vol. 4"
+        note_lbl = "READING NOTE &amp; ARCHIVE INFO"
+        quote = '"A satirical masterpiece caught between tradition and modernity."'
+        meta_line = "Status: Read &#8226; Added: Dec 30, 2026 &#8226; Local SQLite Drift ID #104"
 
     inner = f'''
       <!-- Back / Share header -->
@@ -449,22 +506,18 @@ def make_screen5(lang="tr"):
 
       <!-- Main Showcase: The Physical Spine Crop vs Metadata -->
       <g transform="translate(25, 140)">
-        <!-- Vertical Spine Crop Display -->
         <rect x="30" y="30" width="160" height="740" rx="16" fill="#24211D" stroke="#C9963F" stroke-width="3" filter="url(#dropShadow)"/>
-        <!-- Spine Title in gold -->
-        <text x="110" y="380" font-family="Literata" font-size="26" fill="#F3DCA2" transform="rotate(-90, 110, 380)" text-anchor="middle" letter-spacing="4">SAATLERİ AYARLAMA ENSTİTÜSÜ</text>
+        <text x="110" y="380" font-family="Literata" font-size="24" fill="#F3DCA2" transform="rotate(-90, 110, 380)" text-anchor="middle" letter-spacing="3">{spine_text}</text>
         <circle cx="110" cy="80" r="10" fill="#C9963F"/>
         <rect x="90" y="680" width="40" height="60" rx="4" fill="#C9963F" fill-opacity="0.3"/>
 
-        <!-- Metadata Column alongside Spine -->
         <g transform="translate(225, 40)">
           <text x="0" y="30" class="mono-label">{poc_label}</text>
-          <text x="0" y="90" font-family="Literata" font-size="36" font-weight="600" fill="#ECE6DE">Saatleri Ayarlama</text>
-          <text x="0" y="135" font-family="Literata" font-size="36" font-weight="600" fill="#ECE6DE">Enstitüsü</text>
+          <text x="0" y="90" font-family="Literata" font-size="36" font-weight="600" fill="#ECE6DE">{b_l1}</text>
+          <text x="0" y="135" font-family="Literata" font-size="36" font-weight="600" fill="#ECE6DE">{b_l2}</text>
           <text x="0" y="185" class="book-author">Ahmet Hamdi Tanpınar</text>
 
-          <!-- Palette Swatches (Extracted from spine) -->
-          <text x="0" y="260" class="mono-label">ÇIKARILAN RENK PALETİ</text>
+          <text x="0" y="260" class="mono-label">{palette_lbl}</text>
           <g transform="translate(0, 280)">
             <rect x="0" y="0" width="56" height="56" rx="10" fill="#24211D" stroke="#C9963F" stroke-width="1.5"/>
             <rect x="66" y="0" width="56" height="56" rx="10" fill="#C9963F"/>
@@ -473,16 +526,15 @@ def make_screen5(lang="tr"):
             <rect x="264" y="0" width="56" height="56" rx="10" fill="#1C3829"/>
           </g>
 
-          <!-- Meta Table -->
           <g transform="translate(0, 390)">
-            <text x="0" y="24" font-family="IBM Plex Mono" font-size="18" fill="#756F68">YAYINEVİ</text>
-            <text x="0" y="56" font-family="Inter" font-size="22" fill="#ECE6DE">Dergâh Yayınları</text>
+            <text x="0" y="24" font-family="IBM Plex Mono" font-size="18" fill="#756F68">{pub_lbl}</text>
+            <text x="0" y="56" font-family="Inter" font-size="22" fill="#ECE6DE">{pub_val}</text>
 
-            <text x="0" y="110" font-family="IBM Plex Mono" font-size="18" fill="#756F68">BASIM / ISBN</text>
+            <text x="0" y="110" font-family="IBM Plex Mono" font-size="18" fill="#756F68">{isbn_lbl}</text>
             <text x="0" y="142" font-family="IBM Plex Mono" font-size="20" fill="#C9963F">978-975-995-584-7</text>
 
-            <text x="0" y="196" font-family="IBM Plex Mono" font-size="18" fill="#756F68">RAF KONUMU</text>
-            <text x="0" y="228" font-family="Inter" font-size="22" fill="#ECE6DE">Koridor &#8226; Raf 1 &#8226; Cilt 4</text>
+            <text x="0" y="196" font-family="IBM Plex Mono" font-size="18" fill="#756F68">{pos_lbl}</text>
+            <text x="0" y="228" font-family="Inter" font-size="22" fill="#ECE6DE">{pos_val}</text>
           </g>
         </g>
       </g>
@@ -490,17 +542,14 @@ def make_screen5(lang="tr"):
       <!-- Archival Notes Section -->
       <g transform="translate(25, 960)">
         <rect width="802" height="280" rx="20" fill="url(#cardGrad)" stroke="#C9963F" stroke-width="1" stroke-opacity="0.3"/>
-        <text x="30" y="55" class="mono-label">OKUMA NOTU VE ARŞİV BİLGİSİ</text>
-        <text x="30" y="105" font-family="Literata" font-size="24" font-style="italic" fill="#ECE6DE">"Doğu ile Batı arasında bocalayan Türk modernleşmesinin başyapıtı."</text>
-        <text x="30" y="160" font-family="Inter" font-size="20" fill="#A39E96">Durum: Okundu &#8226; Eklenme: 3 Kasım 2026 &#8226; Yerel SQLite Drift ID #104</text>
+        <text x="30" y="55" class="mono-label">{note_lbl}</text>
+        <text x="30" y="105" font-family="Literata" font-size="23" font-style="italic" fill="#ECE6DE">{quote}</text>
+        <text x="30" y="160" font-family="Inter" font-size="20" fill="#A39E96">{meta_line}</text>
       </g>
     '''
 
     return f'''{svg_header()}
-  <g transform="translate(540, 180)">
-    <text y="0" class="banner-title">{t_title}</text>
-    <text y="64" class="banner-sub">{t_sub}</text>
-  </g>
+{render_banner(t_l1, t_l2, t_sub)}
 
   {phone_frame_wrapper(inner)}
 </svg>'''
@@ -509,36 +558,53 @@ def make_screen5(lang="tr"):
 # SCREEN 6: ShareCard (Artistic Collection Export)
 # -------------------------------------------------------------
 def make_screen6(lang="tr"):
-    t_title = "Koleksiyonunuzu Sanatsal Olarak Paylaşın" if lang == "tr" else "Share Your Curated Collection"
-    t_sub = "Tek tıkla hikaye veya yüksek çözünürlüklü kart" if lang == "tr" else "Export artistic archival cards"
-    share_action = "GÖRSELİ KAYDET" if lang == "tr" else "SAVE IMAGE"
-    story_action = "HİKAYEDE PAYLAŞ" if lang == "tr" else "SHARE TO STORY"
+    if lang == "tr":
+        t_l1, t_l2 = "Koleksiyonunuzu Sanatsal", "Olarak Paylaşın"
+        t_sub = "Tek tıkla hikaye veya yüksek çözünürlüklü kart"
+        share_action = "GÖRSELİ KAYDET"
+        story_action = "HİKAYEDE PAYLAŞ"
+        top_mono = "ARŞİV KARTI PAYLAŞIMI"
+        app_title = "Koleksiyon Kartı"
+        card_kicker = "FELSEFE VE EDEBİYAT KİTAPLIĞI"
+        card_title = "Sonbahar Koleksiyonu"
+        card_owner = "Kişisel Arşiv Kütüphanesi"
+        count_lbl = "CİLT ARŞİVLENDİ"
+        tags_lbl = "KLASİKLER &#8226; FELSEFE &#8226; ŞİİR"
+        wm_top = "RAFÇA &#8226; NOCTURNAL ARCHIVIST"
+        wm_sub = "ARALIK 2026 &#8226; YEREL ARŞİV"
+    else:
+        t_l1, t_l2 = "Share Your Curated", "Collection"
+        t_sub = "Export artistic archival cards with one tap"
+        share_action = "SAVE IMAGE"
+        story_action = "SHARE TO STORY"
+        top_mono = "ARCHIVAL SHARE CARD"
+        app_title = "Collection Card"
+        card_kicker = "PHILOSOPHY &amp; LITERATURE"
+        card_title = "Autumn Collection"
+        card_owner = "Personal Archival Library"
+        count_lbl = "VOLUMES ARCHIVED"
+        tags_lbl = "CLASSICS &#8226; PHILOSOPHY &#8226; POETRY"
+        wm_top = "RAFCA &#8226; NOCTURNAL ARCHIVIST"
+        wm_sub = "DECEMBER 2026 &#8226; LOCAL ARCHIVE"
 
     inner = f'''
-      <!-- Top Title -->
-      <text x="30" y="60" class="mono-label">ARŞİV KARTI PAYLAŞIMI</text>
-      <text x="30" y="115" class="app-title">Koleksiyon Kartı</text>
+      <text x="30" y="60" class="mono-label">{top_mono}</text>
+      <text x="30" y="115" class="app-title">{app_title}</text>
 
-      <!-- Exact ShareCard Rendering (Centered) -->
       <g transform="translate(45, 180)" filter="url(#dropShadow)">
-        <!-- Card Background -->
         <rect width="760" height="1140" rx="32" fill="#1C1814" stroke="#C9963F" stroke-width="3"/>
         <rect x="18" y="18" width="724" height="1104" rx="24" fill="none" stroke="#C9963F" stroke-width="1" stroke-opacity="0.3" stroke-dasharray="6,4"/>
 
-        <!-- Top Monogram Star -->
         <g transform="translate(380, 80)">
           <path d="M 0 -18 L 5 -5 L 18 0 L 5 5 L 0 18 L -5 5 L -18 0 L -5 -5 Z" fill="#F3DCA2"/>
         </g>
 
-        <!-- Subtitle and Title -->
-        <text x="380" y="160" class="mono-label" text-anchor="middle">FELSEFE VE EDEBİYAT KİTAPLIĞI</text>
-        <text x="380" y="240" font-family="Literata" font-size="52" font-weight="600" fill="#F3DCA2" text-anchor="middle">Sonbahar Koleksiyonu</text>
-        <text x="380" y="300" font-family="Inter" font-size="28" fill="#A39E96" text-anchor="middle">Kutluhan Gül Kütüphanesi</text>
+        <text x="380" y="160" class="mono-label" text-anchor="middle">{card_kicker}</text>
+        <text x="380" y="240" font-family="Literata" font-size="52" font-weight="600" fill="#F3DCA2" text-anchor="middle">{card_title}</text>
+        <text x="380" y="300" font-family="Inter" font-size="28" fill="#A39E96" text-anchor="middle">{card_owner}</text>
 
-        <!-- Dynamic Mini Shelf Strip -->
         <g transform="translate(90, 360)">
           <rect width="580" height="240" rx="16" fill="#14110E" stroke="#C9963F" stroke-width="1.5" stroke-opacity="0.4"/>
-          <!-- 8 Colored Spine strips -->
           <rect x="30" y="30" width="45" height="180" rx="4" fill="#6B1D28"/>
           <rect x="85" y="10" width="60" height="200" rx="4" fill="#C9963F"/>
           <rect x="155" y="40" width="45" height="170" rx="4" fill="#1C3829"/>
@@ -547,28 +613,22 @@ def make_screen6(lang="tr"):
           <rect x="335" y="15" width="65" height="195" rx="4" fill="#4A1E34"/>
           <rect x="410" y="45" width="45" height="165" rx="4" fill="#52B788"/>
           <rect x="465" y="25" width="55" height="185" rx="4" fill="#2E3C4E"/>
-
-          <!-- Shelf bar under books -->
           <rect x="15" y="210" width="550" height="8" rx="2" fill="url(#brassGrad)"/>
         </g>
 
-        <!-- Stats Big Count -->
         <text x="380" y="700" font-family="Literata" font-size="72" font-weight="600" fill="#F3DCA2" text-anchor="middle">48</text>
-        <text x="380" y="745" class="mono-label" text-anchor="middle">CİLT ARŞİVLENDİ</text>
+        <text x="380" y="745" class="mono-label" text-anchor="middle">{count_lbl}</text>
 
-        <!-- Category Tags -->
         <g transform="translate(380, 830)">
-          <text x="0" y="0" font-family="IBM Plex Mono" font-size="22" fill="#C9963F" text-anchor="middle" letter-spacing="2">KLASİKLER &#8226; FELSEFE &#8226; ŞİİR</text>
+          <text x="0" y="0" font-family="IBM Plex Mono" font-size="22" fill="#C9963F" text-anchor="middle" letter-spacing="2">{tags_lbl}</text>
         </g>
 
-        <!-- Watermark / Footer -->
         <g transform="translate(380, 990)">
-          <text x="0" y="0" font-family="IBM Plex Mono" font-size="20" fill="#756F68" text-anchor="middle" letter-spacing="3">RAFÇA &#8226; NOCTURNAL ARCHIVIST</text>
-          <text x="0" y="35" font-family="Inter" font-size="16" fill="#55504A" text-anchor="middle">KASIM 2026 &#8226; YEREL ARŞİV</text>
+          <text x="0" y="0" font-family="IBM Plex Mono" font-size="20" fill="#756F68" text-anchor="middle" letter-spacing="3">{wm_top}</text>
+          <text x="0" y="35" font-family="Inter" font-size="16" fill="#55504A" text-anchor="middle">{wm_sub}</text>
         </g>
       </g>
 
-      <!-- Bottom Actions -->
       <g transform="translate(45, 1480)">
         <rect width="360" height="90" rx="20" fill="#1E1A16" stroke="#C9963F" stroke-width="2"/>
         <text x="180" y="55" font-family="IBM Plex Mono" font-size="20" font-weight="600" fill="#F3DCA2" text-anchor="middle">{story_action}</text>
@@ -579,10 +639,7 @@ def make_screen6(lang="tr"):
     '''
 
     return f'''{svg_header()}
-  <g transform="translate(540, 180)">
-    <text y="0" class="banner-title">{t_title}</text>
-    <text y="64" class="banner-sub">{t_sub}</text>
-  </g>
+{render_banner(t_l1, t_l2, t_sub)}
 
   {phone_frame_wrapper(inner)}
 </svg>'''
@@ -591,8 +648,16 @@ def make_screen6(lang="tr"):
 # GOOGLE PLAY FEATURE GRAPHIC (1024 x 500)
 # -------------------------------------------------------------
 def make_feature_graphic(lang="tr"):
-    tagline = "Fiziksel kitaplığınızı tek fotoğrafla dijitalleştirin." if lang == "tr" else "Digitize your physical library from a single shelf photo."
-    badge = "NOCTURNAL ARCHIVIST • YEREL ÖNCELİKLİ" if lang == "tr" else "NOCTURNAL ARCHIVIST • LOCAL-FIRST"
+    if lang == "tr":
+        tagline = "Fiziksel kitaplığınızı tek fotoğrafla dijitalleştirin."
+        badge = "NOCTURNAL ARCHIVIST • YEREL ÖNCELİKLİ"
+        brand = "Rafça"
+        meta = "ÇEVRİMDIŞI ÖNCELİKLİ &#8226; CİHAZDA OCR &#8226; REKLAMSIZ &#8226; %100 GİZLİ"
+    else:
+        tagline = "Digitize your physical library from a single shelf photo."
+        badge = "NOCTURNAL ARCHIVIST • LOCAL-FIRST"
+        brand = "Rafca"
+        meta = "OFFLINE-FIRST &#8226; ON-DEVICE OCR &#8226; ZERO ADS &#8226; 100% PRIVATE"
 
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 500" width="1024" height="500">
   <defs>
@@ -620,12 +685,11 @@ def make_feature_graphic(lang="tr"):
 
   <!-- Left: Logo &amp; Branding -->
   <g transform="translate(80, 140)">
-    <!-- Star icon -->
     <path d="M 0 -14 L 3 -3 L 14 0 L 3 3 L 0 14 L -3 3 L -14 0 L -3 -3 Z" fill="#F3DCA2"/>
     <text x="30" y="6" font-family="IBM Plex Mono" font-size="16" letter-spacing="3" fill="#C9963F">{badge}</text>
-    <text x="0" y="80" font-family="Literata" font-size="72" font-weight="600" fill="#F3DCA2" filter="url(#fGlow)">Rafça</text>
+    <text x="0" y="80" font-family="Literata" font-size="72" font-weight="600" fill="#F3DCA2" filter="url(#fGlow)">{brand}</text>
     <text x="0" y="140" font-family="Inter" font-size="22" fill="#ECE6DE">{tagline}</text>
-    <text x="0" y="185" font-family="IBM Plex Mono" font-size="16" fill="#A39E96">OFFLINE-FIRST &#8226; ML KIT OCR &#8226; ZERO ADS &#8226; 100% PRIVATE</text>
+    <text x="0" y="185" font-family="IBM Plex Mono" font-size="14" fill="#A39E96">{meta}</text>
   </g>
 
   <!-- Right: Archival Bookshelf Motif -->
@@ -638,7 +702,6 @@ def make_feature_graphic(lang="tr"):
     <g transform="translate(182, 90) rotate(8)">
       <rect x="0" y="0" width="34" height="190" rx="4" fill="#8C3A27" stroke="#B84E34" stroke-width="1.5"/>
     </g>
-    <!-- Shelf base -->
     <rect x="-20" y="280" width="280" height="12" rx="3" fill="url(#brassG)"/>
   </g>
 </svg>'''
@@ -655,17 +718,21 @@ def main():
 
     for lang in ["tr", "en"]:
         target_dir = os.path.join(OUTPUT_DIR, lang)
+        ios_dir = os.path.join(OUTPUT_DIR, "ios", lang)
         os.makedirs(target_dir, exist_ok=True)
+        os.makedirs(ios_dir, exist_ok=True)
 
         for name, gen_fn in generators:
             svg_content = gen_fn(lang=lang)
             svg_path = os.path.join(target_dir, f"{name}.svg")
             png_path = os.path.join(target_dir, f"{name}.png")
+            ios_png_path = os.path.join(ios_dir, f"{name}_ios_1290x2796.png")
 
             with open(svg_path, "w", encoding="utf-8") as f:
                 f.write(svg_content)
 
             run_rsvg(svg_path, png_path, width=1080, height=2400)
+            run_rsvg(svg_path, ios_png_path, width=1290, height=2796)
 
         # Feature Graphic
         fg_svg = make_feature_graphic(lang=lang)

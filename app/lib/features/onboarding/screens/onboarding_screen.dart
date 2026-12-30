@@ -171,23 +171,26 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      for (var i = 0; i < _pageCount; i++)
-                        AnimatedContainer(
-                          duration: context.motion(SpineMotion.stateChange),
-                          margin: const EdgeInsets.symmetric(horizontal: 4),
-                          height: 6,
-                          width: i == _currentPage ? 26 : 6,
-                          decoration: BoxDecoration(
-                            color: i == _currentPage
-                                ? semantic.brass
-                                : semantic.hairline,
-                            borderRadius: BorderRadius.circular(3),
+                  Semantics(
+                    label: '${_currentPage + 1} / $_pageCount',
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        for (var i = 0; i < _pageCount; i++)
+                          AnimatedContainer(
+                            duration: context.motion(SpineMotion.stateChange),
+                            margin: const EdgeInsets.symmetric(horizontal: 4),
+                            height: 6,
+                            width: i == _currentPage ? 26 : 6,
+                            decoration: BoxDecoration(
+                              color: i == _currentPage
+                                  ? semantic.brass
+                                  : semantic.hairline,
+                              borderRadius: BorderRadius.circular(3),
+                            ),
                           ),
-                        ),
-                    ],
+                      ],
+                    ),
                   ),
                   const SizedBox(height: SpineSpacing.lg),
                   PrimaryButton(
@@ -230,7 +233,7 @@ class _OnboardingSlide extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 const SizedBox(height: SpineSpacing.md),
-                artwork,
+                ExcludeSemantics(child: artwork),
                 const SizedBox(height: SpineSpacing.xl),
                 Text(
                   title,

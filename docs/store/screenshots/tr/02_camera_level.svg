@@ -22,8 +22,8 @@
       <feDropShadow dx="0" dy="16" stdDeviation="24" flood-color="#000000" flood-opacity="0.8"/>
     </filter>
     <style>
-      .banner-title { font-family: 'Literata', Georgia, serif; font-size: 52px; font-weight: 600; fill: #F3DCA2; text-anchor: middle; letter-spacing: -0.5px; }
-      .banner-sub { font-family: 'Inter', system-ui, sans-serif; font-size: 28px; font-weight: 400; fill: #A39E96; text-anchor: middle; }
+      .banner-title { font-family: 'Literata', Georgia, serif; font-size: 46px; font-weight: 600; fill: #F3DCA2; text-anchor: middle; letter-spacing: -0.5px; }
+      .banner-sub { font-family: 'Inter', system-ui, sans-serif; font-size: 26px; font-weight: 400; fill: #A39E96; text-anchor: middle; }
       .mono-label { font-family: 'IBM Plex Mono', Courier, monospace; font-size: 20px; letter-spacing: 2px; fill: #C9963F; text-transform: uppercase; }
       .app-title { font-family: 'Literata', Georgia, serif; font-size: 38px; font-weight: 600; fill: #ECE6DE; }
       .book-title { font-family: 'Literata', Georgia, serif; font-size: 30px; font-weight: 600; fill: #ECE6DE; }

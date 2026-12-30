@@ -295,7 +295,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 style: SpineTypography.bodyMedium,
               ),
               const SizedBox(height: SpineSpacing.md),
-              Text(AppLocalizations.of(context)!.cloudNotice),
+              if (l10n?.cloudNotice != null) ...[
+                Text(l10n!.cloudNotice, style: SpineTypography.bodyMedium),
+                const SizedBox(height: SpineSpacing.md),
+              ],
               Text(
                 l10n?.privacyBullets ??
                     '• Kameralar yalnızca raf analizi anında kullanılır; video kaydı tutulmaz.\n'
@@ -339,7 +342,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       ),
       body: ListView(
         padding: const EdgeInsets.symmetric(
-          horizontal: SpineSpacing.md,
+          horizontal: SpineSpacing.pageMargin,
           vertical: SpineSpacing.md,
         ),
         children: [
@@ -357,30 +360,43 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     style: SpineTypography.metadataCaps,
                   ),
                   const SizedBox(height: SpineSpacing.sm),
-                  SegmentedButton<ThemeMode>(
-                    segments: [
-                      ButtonSegment(
-                        value: ThemeMode.dark,
-                        label: Text(l10n?.themeDark ?? 'Koyu'),
-                        icon: const Icon(Icons.dark_mode_outlined),
-                      ),
-                      ButtonSegment(
-                        value: ThemeMode.light,
-                        label: Text(l10n?.themeLight ?? 'Açık'),
-                        icon: const Icon(Icons.light_mode_outlined),
-                      ),
-                      ButtonSegment(
-                        value: ThemeMode.system,
-                        label: Text(l10n?.themeSystem ?? 'Sistem'),
-                        icon: const Icon(Icons.brightness_auto_outlined),
-                      ),
-                    ],
-                    selected: {themeMode},
-                    onSelectionChanged: (selected) {
-                      ref
-                          .read(themeModeControllerProvider.notifier)
-                          .set(selected.first);
-                    },
+                  SizedBox(
+                    width: double.infinity,
+                    child: SegmentedButton<ThemeMode>(
+                      showSelectedIcon: false,
+                      segments: [
+                        ButtonSegment(
+                          value: ThemeMode.dark,
+                          label: Text(
+                            l10n?.themeDark ?? 'Koyu',
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          icon: const Icon(Icons.dark_mode_outlined),
+                        ),
+                        ButtonSegment(
+                          value: ThemeMode.light,
+                          label: Text(
+                            l10n?.themeLight ?? 'Açık',
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          icon: const Icon(Icons.light_mode_outlined),
+                        ),
+                        ButtonSegment(
+                          value: ThemeMode.system,
+                          label: Text(
+                            l10n?.themeSystem ?? 'Sistem',
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          icon: const Icon(Icons.brightness_auto_outlined),
+                        ),
+                      ],
+                      selected: {themeMode},
+                      onSelectionChanged: (selected) {
+                        ref
+                            .read(themeModeControllerProvider.notifier)
+                            .set(selected.first);
+                      },
+                    ),
                   ),
                 ],
               ),
@@ -401,45 +417,58 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     style: SpineTypography.metadataCaps,
                   ),
                   const SizedBox(height: SpineSpacing.sm),
-                  SegmentedButton<String>(
-                    segments: [
-                      ButtonSegment(
-                        value: 'tr',
-                        label: Text(l10n?.langTurkish ?? 'Türkçe'),
-                      ),
-                      ButtonSegment(
-                        value: 'en',
-                        label: Text(l10n?.langEnglish ?? 'English'),
-                      ),
-                      ButtonSegment(
-                        value: 'system',
-                        label: Text(l10n?.langSystem ?? 'Sistem'),
-                      ),
-                    ],
-                    selected: {
-                      if (currentLocale == null)
-                        'system'
-                      else if (currentLocale.languageCode == 'tr')
-                        'tr'
-                      else
-                        'en',
-                    },
-                    onSelectionChanged: (selected) {
-                      final val = selected.first;
-                      if (val == 'system') {
-                        ref
-                            .read(localeControllerProvider.notifier)
-                            .setLanguage(RafcaLanguage.system);
-                      } else if (val == 'tr') {
-                        ref
-                            .read(localeControllerProvider.notifier)
-                            .setLanguage(RafcaLanguage.turkish);
-                      } else {
-                        ref
-                            .read(localeControllerProvider.notifier)
-                            .setLanguage(RafcaLanguage.english);
-                      }
-                    },
+                  SizedBox(
+                    width: double.infinity,
+                    child: SegmentedButton<String>(
+                      showSelectedIcon: false,
+                      segments: [
+                        ButtonSegment(
+                          value: 'tr',
+                          label: Text(
+                            l10n?.langTurkish ?? 'Türkçe',
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        ButtonSegment(
+                          value: 'en',
+                          label: Text(
+                            l10n?.langEnglish ?? 'English',
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        ButtonSegment(
+                          value: 'system',
+                          label: Text(
+                            l10n?.langSystem ?? 'Sistem',
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                      selected: {
+                        if (currentLocale == null)
+                          'system'
+                        else if (currentLocale.languageCode == 'tr')
+                          'tr'
+                        else
+                          'en',
+                      },
+                      onSelectionChanged: (selected) {
+                        final val = selected.first;
+                        if (val == 'system') {
+                          ref
+                              .read(localeControllerProvider.notifier)
+                              .setLanguage(RafcaLanguage.system);
+                        } else if (val == 'tr') {
+                          ref
+                              .read(localeControllerProvider.notifier)
+                              .setLanguage(RafcaLanguage.turkish);
+                        } else {
+                          ref
+                              .read(localeControllerProvider.notifier)
+                              .setLanguage(RafcaLanguage.english);
+                        }
+                      },
+                    ),
                   ),
                 ],
               ),

@@ -132,18 +132,27 @@ class ShelfCard extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: SpineSpacing.md),
-                // Mini Shelf Strip
+                // Mini Shelf Strip (40px compact height prevents grid overflow on empty shelves)
                 ClipRRect(
                   borderRadius: BorderRadius.circular(SpineRadius.thumbnail),
-                  child: bars != null && bars.isNotEmpty
-                      ? ShelfStrip(
-                          bars: bars,
-                          variant: ShelfStripVariant.compact,
-                        )
-                      : const ShelfStrip(
-                          bars: [],
-                          variant: ShelfStripVariant.empty,
-                        ),
+                  child: SizedBox(
+                    height: ShelfStripVariant.compact.height,
+                    child: bars != null && bars.isNotEmpty
+                        ? ShelfStrip(
+                            bars: bars,
+                            variant: ShelfStripVariant.compact,
+                          )
+                        : const FittedBox(
+                            fit: BoxFit.cover,
+                            child: SizedBox(
+                              width: 320,
+                              child: ShelfStrip(
+                                bars: [],
+                                variant: ShelfStripVariant.empty,
+                              ),
+                            ),
+                          ),
+                  ),
                 ),
               ],
             ),

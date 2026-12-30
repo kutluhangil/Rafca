@@ -99,11 +99,17 @@ class _SheetSurface extends StatelessWidget {
     // the surface colour above still shows through.
     return Material(
       type: MaterialType.transparency,
-      child: _surface(background, hairline, radius),
+      child: _surface(context, background, hairline, radius),
     );
   }
 
-  Widget _surface(Color background, Color hairline, BorderRadius radius) {
+  Widget _surface(
+    BuildContext context,
+    Color background,
+    Color hairline,
+    BorderRadius radius,
+  ) {
+    final handleColor = Theme.of(context).colorScheme.outline;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: background,
@@ -117,7 +123,7 @@ class _SheetSurface extends StatelessWidget {
             Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (showHandle) _DragHandle(color: hairline),
+                if (showHandle) _DragHandle(color: handleColor),
                 Flexible(child: child),
               ],
             ),

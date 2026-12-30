@@ -67,5 +67,46 @@ void main() {
       expect(onAndroid, isTrue);
       expect(onIos, isTrue);
     });
+
+    testWidgets('supports Material controls and bounded layout on iOS', (
+      tester,
+    ) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      double? measuredMaxHeight;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: SpineTheme.dark,
+          home: AdaptiveScaffold(
+            title: 'Kırpımı Ayarla',
+            largeTitle: false,
+            scrollable: false,
+            leading: IconButton(
+              icon: const Icon(Icons.close),
+              tooltip: 'Kapat',
+              onPressed: () {},
+            ),
+            body: LayoutBuilder(
+              builder: (context, constraints) {
+                measuredMaxHeight = constraints.maxHeight;
+                return Column(
+                  children: const [
+                    TextField(),
+                    Expanded(child: Center(child: Text('bounded'))),
+                  ],
+                );
+              },
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      debugDefaultTargetPlatformOverride = null;
+
+      expect(measuredMaxHeight, isNotNull);
+      expect(measuredMaxHeight!.isFinite, isTrue);
+      expect(find.text('bounded'), findsOneWidget);
+      expect(find.byType(CupertinoNavigationBar), findsOneWidget);
+    });
   });
 }

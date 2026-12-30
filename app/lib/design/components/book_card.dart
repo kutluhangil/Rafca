@@ -238,7 +238,7 @@ class _Details extends StatelessWidget {
                     child: MonoLabel(
                       card.footer!,
                       style: MonoLabelStyle.data,
-                      color: scheme.outline,
+                      color: scheme.onSurfaceVariant,
                     ),
                   )
                 else
@@ -263,19 +263,16 @@ class _MoreButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
 
-    return SizedBox(
-      width: SpineSpacing.xl,
-      height: SpineSpacing.lg,
-      child: IconButton(
-        onPressed: onPressed,
-        tooltip: tooltip,
-        padding: EdgeInsets.zero,
-        visualDensity: VisualDensity.compact,
-        iconSize: 18,
-        icon: Icon(Icons.more_vert, color: scheme.onSurfaceVariant),
-        style: ButtonStyle(
-          animationDuration: context.motion(SpineMotion.stateChange),
-        ),
+    return IconButton(
+      onPressed: onPressed,
+      tooltip: tooltip,
+      padding: EdgeInsets.zero,
+      constraints: const BoxConstraints(minWidth: 40, minHeight: 32),
+      visualDensity: VisualDensity.compact,
+      iconSize: 18,
+      icon: Icon(Icons.more_vert, color: scheme.onSurfaceVariant),
+      style: ButtonStyle(
+        animationDuration: context.motion(SpineMotion.stateChange),
       ),
     );
   }

@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../core/database/tables.dart';
 import '../../../design/components/primary_button.dart';
@@ -29,11 +28,17 @@ class BookDetailScreen extends ConsumerStatefulWidget {
 class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
   final _titleController = TextEditingController();
   final _authorController = TextEditingController();
+  final _borrowerNameController = TextEditingController();
+  final _borrowerContactController = TextEditingController();
+  final _loanNotesController = TextEditingController();
 
   @override
   void dispose() {
     _titleController.dispose();
     _authorController.dispose();
+    _borrowerNameController.dispose();
+    _borrowerContactController.dispose();
+    _loanNotesController.dispose();
     super.dispose();
   }
 
@@ -141,7 +146,12 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
         final book = snapshot.data;
 
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Scaffold(body: SizedBox.shrink());
+          return Scaffold(
+            backgroundColor: scheme.surface,
+            body: Center(
+              child: CircularProgressIndicator(color: semantic.brass),
+            ),
+          );
         }
 
         if (book == null) {
@@ -151,14 +161,19 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
               title: Text(l10n?.bookNotFoundTitle ?? 'Kitap Bulunamadı'),
               leading: IconButton(
                 icon: const Icon(Icons.arrow_back),
-                onPressed: () => context.pop(),
+                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                onPressed: () => Navigator.of(context).maybePop(),
               ),
               backgroundColor: scheme.surface,
             ),
             body: Center(
-              child: Text(
-                l10n?.bookNotFoundDesc ??
-                    'Kitap kaydı silinmiş veya bulunamadı.',
+              child: Padding(
+                padding: const EdgeInsets.all(SpineSpacing.pageMargin),
+                child: Text(
+                  l10n?.bookNotFoundDesc ??
+                      'Kitap kaydı silinmiş veya bulunamadı.',
+                  textAlign: TextAlign.center,
+                ),
               ),
             ),
           );
@@ -170,7 +185,8 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
             title: Text(l10n?.bookDetailTitle ?? 'Kitap Detayı'),
             leading: IconButton(
               icon: const Icon(Icons.arrow_back),
-              onPressed: () => context.pop(),
+              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+              onPressed: () => Navigator.of(context).maybePop(),
             ),
             backgroundColor: scheme.surface,
             surfaceTintColor: Colors.transparent,
@@ -188,6 +204,7 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
             ],
           ),
           body: SingleChildScrollView(
+            padding: const EdgeInsets.all(SpineSpacing.pageMargin),
             child: LayoutBuilder(
               builder: (context, constraints) {
                 final isWide = constraints.maxWidth >= 720;
@@ -252,7 +269,17 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
                           ),
                         _MetaChip(
                           icon: Icons.verified_outlined,
-                          label: book.confidence.name.toUpperCase(),
+                          label: uppercaseForLocale(
+                            switch (book.confidence) {
+                              MatchConfidence.matched =>
+                                l10n?.matchedGroup ?? 'Eşleşti',
+                              MatchConfidence.review =>
+                                l10n?.needsReviewGroup ?? 'İncele',
+                              MatchConfidence.unknown =>
+                                l10n?.unrecognizedGroup ?? 'Tanınamadı',
+                            },
+                            Localizations.maybeLocaleOf(context),
+                          ),
                         ),
                       ],
                     ),
@@ -418,34 +445,33 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
       width: 180,
       height: 260,
       decoration: BoxDecoration(
-        color: scheme.surfaceContainerHighest,
+        color: scheme.surfaceContainerHigh,
         borderRadius: BorderRadius.circular(SpineRadius.card),
         border: Border.all(
           color: semantic.hairline,
           width: SpineBorders.hairline,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: semantic.brass.withValues(alpha: 0.15),
-            blurRadius: 32,
-            spreadRadius: -8,
-          ),
-        ],
       ),
       clipBehavior: Clip.antiAlias,
       child: book.coverUrl != null
           ? Image.network(
               book.coverUrl!,
               fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => _buildCoverPlaceholder(book, semantic),
+              semanticLabel: book.title,
+              errorBuilder: (_, __, ___) =>
+                  _buildCoverPlaceholder(book, scheme, semantic),
             )
-          : _buildCoverPlaceholder(book, semantic),
+          : _buildCoverPlaceholder(book, scheme, semantic),
     );
   }
 
-  Widget _buildCoverPlaceholder(LibraryBook book, SpineSemanticColors semantic) {
+  Widget _buildCoverPlaceholder(
+    LibraryBook book,
+    ColorScheme scheme,
+    SpineSemanticColors semantic,
+  ) {
     return Container(
-      color: const Color(0xFF1C1916),
+      color: scheme.surfaceContainerHigh,
       padding: const EdgeInsets.all(SpineSpacing.base),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -454,7 +480,9 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
           const SizedBox(height: SpineSpacing.md),
           Text(
             book.title,
-            style: SpineTypography.headlineSmall.copyWith(color: Colors.white),
+            style: SpineTypography.headlineSmall.copyWith(
+              color: scheme.onSurface,
+            ),
             textAlign: TextAlign.center,
             maxLines: 3,
             overflow: TextOverflow.ellipsis,
@@ -516,6 +544,8 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
                 ? Image.file(
                     File(book.capturePath!),
                     fit: BoxFit.contain,
+                    semanticLabel:
+                        l10n?.proofOfCaptureDesc ?? 'Sırt kırpımı fotoğrafı',
                   )
                 : Center(
                     child: Text(
@@ -537,9 +567,9 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
     final scheme = Theme.of(context).colorScheme;
     final semantic = context.spineColors;
 
-    final borrowerNameController = TextEditingController();
-    final borrowerContactController = TextEditingController();
-    final notesController = TextEditingController();
+    _borrowerNameController.clear();
+    _borrowerContactController.clear();
+    _loanNotesController.clear();
     DateTime? selectedDueDate;
 
     showDialog<void>(
@@ -557,7 +587,7 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 TextField(
-                  controller: borrowerNameController,
+                  controller: _borrowerNameController,
                   autofocus: true,
                   decoration: InputDecoration(
                     labelText: '${l10n?.borrowerName ?? "Ödünç Alan Kişi"} *',
@@ -566,7 +596,7 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
                 ),
                 const SizedBox(height: SpineSpacing.md),
                 TextField(
-                  controller: borrowerContactController,
+                  controller: _borrowerContactController,
                   decoration: InputDecoration(
                     labelText: l10n?.borrowerContact ?? 'İletişim (Telefon / E-posta)',
                     hintText: l10n?.borrowerContactHint ?? 'İsteğe bağlı',
@@ -608,19 +638,22 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
                       children: [
                         Icon(Icons.event_outlined, size: 18, color: semantic.brass),
                         const SizedBox(width: SpineSpacing.sm),
-                        Text(
-                          selectedDueDate != null
-                              ? _formatDate(selectedDueDate!)
-                              : (l10n?.borrowerContactHint ?? 'İsteğe bağlı'),
-                          style: SpineTypography.bodyMedium,
+                        Expanded(
+                          child: Text(
+                            selectedDueDate != null
+                                ? _formatDate(selectedDueDate!)
+                                : (l10n?.borrowerContactHint ?? 'İsteğe bağlı'),
+                            style: SpineTypography.bodyMedium,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
-                        const Spacer(),
                         if (selectedDueDate != null)
                           IconButton(
-                            icon: const Icon(Icons.clear, size: 16),
-                            padding: EdgeInsets.zero,
-                            constraints: const BoxConstraints(),
-                            onPressed: () => setDialogState(() => selectedDueDate = null),
+                            icon: const Icon(Icons.clear, size: 18),
+                            tooltip: l10n?.close ?? 'Kapat',
+                            visualDensity: VisualDensity.compact,
+                            onPressed: () =>
+                                setDialogState(() => selectedDueDate = null),
                           ),
                       ],
                     ),
@@ -628,7 +661,7 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
                 ),
                 const SizedBox(height: SpineSpacing.md),
                 TextField(
-                  controller: notesController,
+                  controller: _loanNotesController,
                   maxLines: 2,
                   decoration: InputDecoration(
                     labelText: l10n?.loanNotes ?? 'Notlar',
@@ -648,14 +681,13 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
               expand: false,
               variant: SpineButtonVariant.primary,
               onPressed: () async {
-                final name = borrowerNameController.text.trim();
+                final name = _borrowerNameController.text.trim();
                 if (name.isEmpty) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text(
                         l10n?.borrowerNameRequired ?? 'Lütfen ödünç alan kişinin adını girin.',
                       ),
-                      backgroundColor: scheme.error,
                     ),
                   );
                   return;
@@ -664,19 +696,18 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
                 await ref.read(libraryRepositoryProvider).loanBook(
                       userBookId: book.id,
                       borrowerName: name,
-                      borrowerContact: borrowerContactController.text.trim().isNotEmpty
-                          ? borrowerContactController.text.trim()
+                      borrowerContact: _borrowerContactController.text.trim().isNotEmpty
+                          ? _borrowerContactController.text.trim()
                           : null,
                       dueDate: selectedDueDate,
-                      notes: notesController.text.trim().isNotEmpty
-                          ? notesController.text.trim()
+                      notes: _loanNotesController.text.trim().isNotEmpty
+                          ? _loanNotesController.text.trim()
                           : null,
                     );
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text(l10n?.loanSuccess ?? 'Kitap ödünç verildi olarak kaydedildi.'),
-                      backgroundColor: semantic.matched,
                     ),
                   );
                 }
@@ -718,33 +749,43 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
                 color: activeLoan != null ? semantic.brass : scheme.onSurfaceVariant,
               ),
               const SizedBox(width: SpineSpacing.xs),
-              Text(
-                l10n?.loanSectionTitle ?? 'ÖDÜNÇ TAKİPÇİSİ',
-                style: SpineTypography.metadataCaps.copyWith(
-                  color: activeLoan != null ? semantic.brass : scheme.onSurfaceVariant,
+              Expanded(
+                child: Text(
+                  l10n?.loanSectionTitle ?? 'ÖDÜNÇ TAKİPÇİSİ',
+                  style: SpineTypography.metadataCaps.copyWith(
+                    color: activeLoan != null
+                        ? semantic.brass
+                        : scheme.onSurfaceVariant,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
-              const Spacer(),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: SpineSpacing.sm,
-                  vertical: 2,
-                ),
-                decoration: BoxDecoration(
-                  color: (activeLoan != null ? semantic.brass : semantic.matched)
-                      .withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(SpineRadius.chip),
-                ),
-                child: Text(
-                  uppercaseForLocale(
-                    activeLoan != null
-                        ? (l10n?.loanStatusActive ?? 'Ödünç Verildi')
-                        : (l10n?.loanStatusAvailable ?? 'Kütüphanede Mevcut'),
-                    Localizations.maybeLocaleOf(context),
+              const SizedBox(width: SpineSpacing.sm),
+              Flexible(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: SpineSpacing.sm,
+                    vertical: 2,
                   ),
-                  style: SpineTypography.labelMono.copyWith(
-                    color: activeLoan != null ? semantic.brass : semantic.matched,
-                    fontSize: 10,
+                  decoration: BoxDecoration(
+                    color: (activeLoan != null ? semantic.brass : semantic.matched)
+                        .withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(SpineRadius.chip),
+                  ),
+                  child: Text(
+                    uppercaseForLocale(
+                      activeLoan != null
+                          ? (l10n?.loanStatusActive ?? 'Ödünç Verildi')
+                          : (l10n?.loanStatusAvailable ?? 'Kütüphanede Mevcut'),
+                      Localizations.maybeLocaleOf(context),
+                    ),
+                    style: SpineTypography.labelMono.copyWith(
+                      color: activeLoan != null ? semantic.brass : semantic.matched,
+                      fontSize: 10,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ),
@@ -764,10 +805,13 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
                 children: [
                   Icon(Icons.contact_mail_outlined, size: 14, color: scheme.onSurfaceVariant),
                   const SizedBox(width: SpineSpacing.xs),
-                  Text(
-                    activeLoan.borrowerContact!,
-                    style: SpineTypography.bodySmall.copyWith(
-                      color: scheme.onSurfaceVariant,
+                  Expanded(
+                    child: Text(
+                      activeLoan.borrowerContact!,
+                      style: SpineTypography.bodySmall.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                 ],
@@ -778,10 +822,13 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
               children: [
                 Icon(Icons.calendar_month_outlined, size: 14, color: scheme.onSurfaceVariant),
                 const SizedBox(width: SpineSpacing.xs),
-                Text(
-                  '${l10n?.loanDate ?? "Veriliş Tarihi"}: ${_formatDate(activeLoan.loanedAt)}',
-                  style: SpineTypography.labelMono.copyWith(
-                    color: scheme.onSurfaceVariant,
+                Expanded(
+                  child: Text(
+                    '${l10n?.loanDate ?? "Veriliş Tarihi"}: ${_formatDate(activeLoan.loanedAt)}',
+                    style: SpineTypography.labelMono.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ],
@@ -792,10 +839,13 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
                 children: [
                   Icon(Icons.alarm_outlined, size: 14, color: semantic.brass),
                   const SizedBox(width: SpineSpacing.xs),
-                  Text(
-                    '${l10n?.loanDueDate ?? "Beklenen İade"}: ${_formatDate(activeLoan.dueDate!)}',
-                    style: SpineTypography.labelMono.copyWith(
-                      color: semantic.brass,
+                  Expanded(
+                    child: Text(
+                      '${l10n?.loanDueDate ?? "Beklenen İade"}: ${_formatDate(activeLoan.dueDate!)}',
+                      style: SpineTypography.labelMono.copyWith(
+                        color: semantic.brass,
+                      ),
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                 ],
@@ -823,7 +873,6 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text(l10n?.returnSuccess ?? 'Kitap kütüphaneye iade alındı.'),
-                      backgroundColor: semantic.matched,
                     ),
                   );
                 }

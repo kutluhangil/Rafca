@@ -122,13 +122,17 @@ class _CropScreenState extends ConsumerState<CropScreen> {
     return AdaptiveScaffold(
       title: l10n?.adjustCrop ?? 'Rafı Sınırla',
       largeTitle: false,
+      scrollable: false,
       leading: IconButton(
         icon: const Icon(Icons.arrow_back),
-        onPressed: () => context.pop(),
+        tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+        onPressed: () => Navigator.of(context).maybePop(),
       ),
       body: LayoutBuilder(
         builder: (context, constraints) {
-          final viewportSize = Size(constraints.maxWidth, constraints.maxHeight - 120);
+          final availableHeight =
+              (constraints.maxHeight - 136).clamp(180.0, double.infinity);
+          final viewportSize = Size(constraints.maxWidth, availableHeight);
 
           // Initialise default quad if not yet set (inset by 10% from margins)
           _quad ??= QuadPoints(
@@ -143,10 +147,14 @@ class _CropScreenState extends ConsumerState<CropScreen> {
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: SpineSpacing.sm),
                 child: Text(
-                  (l10n?.dragCorners ?? 'KÖŞELERİ SÜRÜKLEYEREK RAFI BELİRLEYİN').toUpperCase(),
+                  uppercaseForLocale(
+                    l10n?.dragCorners ?? 'Köşeleri sürükleyerek rafı belirleyin',
+                    Localizations.maybeLocaleOf(context),
+                  ),
                   style: SpineTypography.metadataCaps.copyWith(
                     color: semantic.brass,
                   ),
+                  textAlign: TextAlign.center,
                 ),
               ),
               Expanded(

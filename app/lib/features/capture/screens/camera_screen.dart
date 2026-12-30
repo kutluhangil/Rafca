@@ -12,6 +12,7 @@ import 'package:sensors_plus/sensors_plus.dart';
 import '../../../core/router/app_router.dart';
 import '../../../design/adaptive/adaptive_platform.dart';
 import '../../../design/adaptive/adaptive_scaffold.dart';
+import '../../../design/motion/motion.dart';
 import '../../../design/tokens/colors.dart';
 import '../../../design/tokens/spacing.dart';
 import '../../../design/tokens/typography.dart';
@@ -439,11 +440,16 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
                 children: [
                   Icon(Icons.qr_code_2, color: semantic.brass, size: 22),
                   const SizedBox(width: SpineSpacing.xs),
-                  Text(
-                    (l10n?.bookFoundFromBarcode ?? 'BARKOD İLE KİTAP BULUNDU')
-                        .toUpperCase(),
-                    style: SpineTypography.metadataCaps
-                        .copyWith(color: semantic.brass),
+                  Expanded(
+                    child: Text(
+                      uppercaseForLocale(
+                        l10n?.bookFoundFromBarcode ?? 'BARKOD İLE KİTAP BULUNDU',
+                        Localizations.maybeLocaleOf(context),
+                      ),
+                      style: SpineTypography.metadataCaps
+                          .copyWith(color: semantic.brass),
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 ],
               ),
@@ -470,7 +476,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
                     IsbnValidator.format(isbn),
                   ].join(' • '),
                   style: SpineTypography.bodySmall.copyWith(
-                    color: Theme.of(context).colorScheme.outline,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
               ],
@@ -490,7 +496,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
                     child: ElevatedButton(
                       style: ElevatedButton.styleFrom(
                         backgroundColor: semantic.brass,
-                        foregroundColor: Colors.black,
+                        foregroundColor: semantic.onBrass,
                       ),
                       onPressed: () async {
                         Navigator.of(bottomSheetContext).pop();
@@ -567,10 +573,16 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
                     Icon(Icons.explore_outlined,
                         color: semantic.brass, size: 20),
                     const SizedBox(width: SpineSpacing.xs),
-                    Text(
-                      (l10n?.arLensTitle ?? 'KEŞİF MODU').toUpperCase(),
-                      style: SpineTypography.metadataCaps
-                          .copyWith(color: semantic.brass),
+                    Expanded(
+                      child: Text(
+                        uppercaseForLocale(
+                          l10n?.arLensTitle ?? 'KEŞİF MODU',
+                          Localizations.maybeLocaleOf(context),
+                        ),
+                        style: SpineTypography.metadataCaps
+                            .copyWith(color: semantic.brass),
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                   ],
                 ),
@@ -595,7 +607,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
                   icon: const Icon(Icons.bookmark_add_outlined),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: semantic.brass,
-                    foregroundColor: Colors.black,
+                    foregroundColor: semantic.onBrass,
                   ),
                   onPressed: () async {
                     Navigator.of(sheetContext).pop();
@@ -675,6 +687,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
         largeTitle: false,
         leading: IconButton(
           icon: const Icon(Icons.close),
+          tooltip: l10n?.close ?? 'Kapat',
           onPressed: () => context.pop(),
         ),
         body: Center(
@@ -739,51 +752,57 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
                   children: [
                     IconButton(
                       icon: const Icon(Icons.close, color: Colors.white),
+                      tooltip: l10n?.close ?? 'Kapat',
                       onPressed: () => context.pop(),
                     ),
-                    if (_captureMode == CameraCaptureMode.spine)
-                      LevelIndicator(
-                        roll: capturing.roll,
-                        pitch: capturing.pitch,
-                      )
-                    else
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: SpineSpacing.sm,
-                          vertical: SpineSpacing.xs,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.black54,
-                          borderRadius:
-                              BorderRadius.circular(SpineRadius.chip),
-                          border: Border.all(
-                            color: semantic.brass.withValues(alpha: 0.5),
-                            width: SpineBorders.hairline,
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              _captureMode == CameraCaptureMode.arLens
-                                  ? Icons.remove_red_eye_outlined
-                                  : Icons.qr_code,
-                              size: 14,
-                              color: semantic.brass,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              _captureMode == CameraCaptureMode.arLens
-                                  ? 'AR HUD'
-                                  : 'ISBN',
-                              style: SpineTypography.metadataCaps.copyWith(
-                                color: semantic.brass,
-                                fontSize: 10,
+                    Flexible(
+                      child: _captureMode == CameraCaptureMode.spine
+                          ? LevelIndicator(
+                              roll: capturing.roll,
+                              pitch: capturing.pitch,
+                              label: (capturing.roll.abs() <= 7.0 &&
+                                      capturing.pitch.abs() <= 7.0)
+                                  ? (l10n?.cameraLevel ?? 'Kamera Düz')
+                                  : (l10n?.levelCamera ?? 'Kamerayı Düz Tutun'),
+                            )
+                          : Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: SpineSpacing.sm,
+                                vertical: SpineSpacing.xs,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.black54,
+                                borderRadius:
+                                    BorderRadius.circular(SpineRadius.chip),
+                                border: Border.all(
+                                  color: semantic.brass.withValues(alpha: 0.5),
+                                  width: SpineBorders.hairline,
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    _captureMode == CameraCaptureMode.arLens
+                                        ? Icons.remove_red_eye_outlined
+                                        : Icons.qr_code,
+                                    size: 14,
+                                    color: semantic.brass,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    _captureMode == CameraCaptureMode.arLens
+                                        ? 'AR HUD'
+                                        : 'ISBN',
+                                    style: SpineTypography.metadataCaps.copyWith(
+                                      color: semantic.brass,
+                                      fontSize: 10,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                          ],
-                        ),
-                      ),
+                    ),
                     IconButton(
                       icon: Icon(
                         capturing.flashOn
@@ -793,6 +812,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
                             ? semantic.brass
                             : Colors.white,
                       ),
+                      tooltip: capturing.flashOn ? 'Flash: ON' : 'Flash: OFF',
                       onPressed: _toggleFlash,
                     ),
                   ],
@@ -831,6 +851,9 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
                             canShoot: _captureMode == CameraCaptureMode.barcode
                                 ? true
                                 : capturing.canShoot,
+                            semanticLabel: _captureMode == CameraCaptureMode.barcode
+                                ? (l10n?.scanBarcode ?? 'Barkod / ISBN Tara')
+                                : (l10n?.scanButton ?? 'Tara'),
                             onPressed:
                                 _captureMode == CameraCaptureMode.barcode
                                     ? _takeBarcodePhoto
@@ -868,49 +891,53 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
     SpineSemanticColors semantic,
     AppLocalizations? l10n,
   ) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-      decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.6),
-        borderRadius: BorderRadius.circular(SpineRadius.chip),
-        border: Border.all(
-          color: semantic.hairline,
-          width: SpineBorders.hairline,
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: SpineSpacing.base),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+        decoration: BoxDecoration(
+          color: Colors.black.withValues(alpha: 0.6),
+          borderRadius: BorderRadius.circular(SpineRadius.chip),
+          border: Border.all(
+            color: semantic.hairline,
+            width: SpineBorders.hairline,
+          ),
         ),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _buildModePill(
-            label: l10n?.spineMode ?? 'RAF SIRTI',
-            isSelected: _captureMode == CameraCaptureMode.spine,
-            onTap: () {
-              unawaited(_stopArImageStream());
-              setState(() => _captureMode = CameraCaptureMode.spine);
-            },
-            semantic: semantic,
-          ),
-          const SizedBox(width: 4),
-          _buildModePill(
-            label: l10n?.barcodeMode ?? 'BARKOD (ISBN)',
-            isSelected: _captureMode == CameraCaptureMode.barcode,
-            onTap: () {
-              unawaited(_stopArImageStream());
-              setState(() => _captureMode = CameraCaptureMode.barcode);
-            },
-            semantic: semantic,
-          ),
-          const SizedBox(width: 4),
-          _buildModePill(
-            label: l10n?.arLensMode ?? 'CANLI AR',
-            isSelected: _captureMode == CameraCaptureMode.arLens,
-            onTap: () {
-              setState(() => _captureMode = CameraCaptureMode.arLens);
-              unawaited(_startArImageStream());
-            },
-            semantic: semantic,
-          ),
-        ],
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _buildModePill(
+              label: l10n?.spineMode ?? 'RAF SIRTI',
+              isSelected: _captureMode == CameraCaptureMode.spine,
+              onTap: () {
+                unawaited(_stopArImageStream());
+                setState(() => _captureMode = CameraCaptureMode.spine);
+              },
+              semantic: semantic,
+            ),
+            const SizedBox(width: 4),
+            _buildModePill(
+              label: l10n?.barcodeMode ?? 'BARKOD (ISBN)',
+              isSelected: _captureMode == CameraCaptureMode.barcode,
+              onTap: () {
+                unawaited(_stopArImageStream());
+                setState(() => _captureMode = CameraCaptureMode.barcode);
+              },
+              semantic: semantic,
+            ),
+            const SizedBox(width: 4),
+            _buildModePill(
+              label: l10n?.arLensMode ?? 'CANLI AR',
+              isSelected: _captureMode == CameraCaptureMode.arLens,
+              onTap: () {
+                setState(() => _captureMode = CameraCaptureMode.arLens);
+                unawaited(_startArImageStream());
+              },
+              semantic: semantic,
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -921,30 +948,39 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
     required VoidCallback onTap,
     required SpineSemanticColors semantic,
   }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(
-          horizontal: SpineSpacing.md,
-          vertical: SpineSpacing.xs,
-        ),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? semantic.brass.withValues(alpha: 0.25)
-              : Colors.transparent,
-          borderRadius: BorderRadius.circular(SpineRadius.chip),
-          border: Border.all(
-            color: isSelected ? semantic.brass : Colors.transparent,
-            width: SpineBorders.hairline,
+    final upper = uppercaseForLocale(label, Localizations.maybeLocaleOf(context));
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      label: label,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(SpineRadius.chip),
+        child: AnimatedContainer(
+          duration: context.motion(SpineMotion.stateChange),
+          constraints: const BoxConstraints(minHeight: 36),
+          alignment: Alignment.center,
+          padding: const EdgeInsets.symmetric(
+            horizontal: SpineSpacing.md,
+            vertical: SpineSpacing.xs,
           ),
-        ),
-        child: Text(
-          label.toUpperCase(),
-          style: SpineTypography.metadataCaps.copyWith(
-            color: isSelected ? semantic.brass : Colors.white70,
-            fontSize: 11,
-            letterSpacing: 1.0,
+          decoration: BoxDecoration(
+            color: isSelected
+                ? semantic.brass.withValues(alpha: 0.25)
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(SpineRadius.chip),
+            border: Border.all(
+              color: isSelected ? semantic.brass : Colors.transparent,
+              width: SpineBorders.hairline,
+            ),
+          ),
+          child: Text(
+            upper,
+            style: SpineTypography.metadataCaps.copyWith(
+              color: isSelected ? semantic.brass : Colors.white70,
+              fontSize: 11,
+              letterSpacing: 1.0,
+            ),
           ),
         ),
       ),
@@ -963,11 +999,12 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
     return IgnorePointer(
       child: Center(
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 250),
-          curve: Curves.easeOutCubic,
+          duration: context.motion(SpineMotion.resultRow),
+          curve: context.motion.curve(SpineMotion.transform),
           margin: const EdgeInsets.symmetric(horizontal: SpineSpacing.lg),
-          height: isBarcode ? 150 : 220,
+          constraints: BoxConstraints(minHeight: isBarcode ? 150 : 220),
           width: isBarcode ? 270 : defaultWidth,
+          padding: const EdgeInsets.symmetric(vertical: SpineSpacing.md),
           decoration: BoxDecoration(
             border: Border.all(
               color: semantic.brass.withValues(alpha: isBarcode ? 0.7 : 0.4),
@@ -976,6 +1013,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
             borderRadius: BorderRadius.circular(SpineRadius.card),
           ),
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(
@@ -985,10 +1023,12 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
               ),
               const SizedBox(height: SpineSpacing.xs),
               Text(
-                (isBarcode
-                        ? (l10n?.barcodeMode ?? 'BARKOD (ISBN)')
-                        : (l10n?.cameraTitle ?? 'RAF KILAVUZU'))
-                    .toUpperCase(),
+                uppercaseForLocale(
+                  isBarcode
+                      ? (l10n?.barcodeMode ?? 'BARKOD (ISBN)')
+                      : (l10n?.cameraTitle ?? 'RAF KILAVUZU'),
+                  Localizations.maybeLocaleOf(context),
+                ),
                 style: SpineTypography.metadataCaps.copyWith(
                   color: semantic.brass.withValues(alpha: 0.8),
                 ),

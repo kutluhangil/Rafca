@@ -228,7 +228,6 @@ class _ScanResultsScreenState extends ConsumerState<ScanResultsScreen> {
             l10n?.booksAddedSnackbar(count) ??
                 '$count kitap koleksiyonunuza eklendi.',
           ),
-          backgroundColor: context.spineColors.matched,
         ),
       );
 
@@ -242,7 +241,6 @@ class _ScanResultsScreenState extends ConsumerState<ScanResultsScreen> {
             content: Text(
               l10n?.saveErrorSnackbar(e.toString()) ?? 'Kayıt hatası: $e',
             ),
-            backgroundColor: context.spineColors.unknown,
           ),
         );
       }
@@ -280,7 +278,8 @@ class _ScanResultsScreenState extends ConsumerState<ScanResultsScreen> {
             title: Text(l10n?.scanResultsTitle ?? 'Tarama Sonuçları'),
             leading: IconButton(
               icon: const Icon(Icons.arrow_back),
-              onPressed: () => context.pop(),
+              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+              onPressed: () => Navigator.of(context).maybePop(),
             ),
             backgroundColor: scheme.surface,
             surfaceTintColor: Colors.transparent,
@@ -318,14 +317,18 @@ class _ScanResultsScreenState extends ConsumerState<ScanResultsScreen> {
                                 color: scheme.onSurfaceVariant,
                               ),
                               const SizedBox(width: SpineSpacing.sm),
-                              Text(
-                                l10n?.sourceImageHeader(batch.items.length) ??
-                                    'KAYNAK GÖRSEL - ${batch.items.length} ÖĞE TESPİT EDİLDİ',
-                                style: SpineTypography.metadataCaps.copyWith(
-                                  color: scheme.onSurfaceVariant,
+                              Expanded(
+                                child: Text(
+                                  l10n?.sourceImageHeader(batch.items.length) ??
+                                      'KAYNAK GÖRSEL - ${batch.items.length} ÖĞE TESPİT EDİLDİ',
+                                  style: SpineTypography.metadataCaps.copyWith(
+                                    color: scheme.onSurfaceVariant,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                 ),
                               ),
-                              const Spacer(),
+                              const SizedBox(width: SpineSpacing.xs),
                               Icon(
                                 _isSourceExpanded
                                     ? Icons.expand_less
@@ -419,6 +422,24 @@ class _ScanResultsScreenState extends ConsumerState<ScanResultsScreen> {
                     ),
                   const SizedBox(height: SpineSpacing.xl),
                 ],
+
+                if (matched.isEmpty &&
+                    needsReview.isEmpty &&
+                    unrecognized.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: SpineSpacing.xxl,
+                    ),
+                    child: Center(
+                      child: Text(
+                        l10n?.noMatchingBooks ?? 'Eşleşen kitap bulunamadı.',
+                        style: SpineTypography.bodyMedium.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ),
 
                 const SizedBox(height: 100), // Space for bottom action bar
               ]),
@@ -625,9 +646,22 @@ class _ResultBookCard extends StatelessWidget {
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
+                            const SizedBox(width: SpineSpacing.xs),
                             ConfidenceBadge(
                               level: confidenceLevel,
-                              label: item.confidence.name,
+                              label: switch (item.confidence) {
+                                MatchConfidence.matched =>
+                                  AppLocalizations.of(context)?.matchedGroup ??
+                                      'Eşleşti',
+                                MatchConfidence.review =>
+                                  AppLocalizations.of(context)
+                                          ?.needsReviewGroup ??
+                                      'İncele',
+                                MatchConfidence.unknown =>
+                                  AppLocalizations.of(context)
+                                          ?.unrecognizedGroup ??
+                                      'Tanınamadı',
+                              },
                             ),
                           ],
                         ),
@@ -644,7 +678,7 @@ class _ResultBookCard extends StatelessWidget {
                         Text(
                           'CONF: ${(item.confidenceScore).toStringAsFixed(2)}',
                           style: SpineTypography.labelMono.copyWith(
-                            color: scheme.outline,
+                            color: scheme.onSurfaceVariant,
                           ),
                         ),
                       ],

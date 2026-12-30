@@ -78,7 +78,7 @@ class _ArchivistWrappedBottomSheetState extends State<ArchivistWrappedBottomShee
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(l10n?.success ?? 'Metin panoya kopyalandı.'),
-          backgroundColor: SpineColors.darkMatched,
+          backgroundColor: context.spineColors.matched,
           duration: const Duration(seconds: 2),
         ),
       );
@@ -120,34 +120,26 @@ class _ArchivistWrappedBottomSheetState extends State<ArchivistWrappedBottomShee
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Handle bar
-            Center(
-              child: Container(
-                width: 36,
-                height: 4,
-                margin: const EdgeInsets.only(bottom: SpineSpacing.md),
-                decoration: BoxDecoration(
-                  color: scheme.outlineVariant,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-
-            // Title & Format Toggle Row
+            // Title & Format Toggle Row (AdaptiveSheet already provides handle)
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  uppercaseForLocale(
-                    l10n?.archivistWrappedTitle ?? 'Arşiv Özeti',
-                    Localizations.maybeLocaleOf(context),
-                  ),
-                  style: SpineTypography.metadataCaps.copyWith(
-                    color: semantic.brass,
-                    fontSize: 13,
-                    letterSpacing: 2.0,
+                Expanded(
+                  child: Text(
+                    uppercaseForLocale(
+                      l10n?.archivistWrappedTitle ?? 'Arşiv Özeti',
+                      Localizations.maybeLocaleOf(context),
+                    ),
+                    style: SpineTypography.metadataCaps.copyWith(
+                      color: semantic.brass,
+                      fontSize: 13,
+                      letterSpacing: 2.0,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
+                const SizedBox(width: SpineSpacing.sm),
                 // Story / Square toggle
                 Container(
                   padding: const EdgeInsets.all(2),
@@ -251,36 +243,44 @@ class _FormatChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final semantic = context.spineColors;
+    final inactiveColor = Theme.of(context).colorScheme.onSurfaceVariant;
 
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(SpineRadius.chip),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          decoration: BoxDecoration(
-            color: isSelected ? semantic.brass.withValues(alpha: 0.2) : Colors.transparent,
-            borderRadius: BorderRadius.circular(SpineRadius.chip),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                icon,
-                size: 14,
-                color: isSelected ? semantic.brass : Colors.white60,
-              ),
-              const SizedBox(width: 4),
-              Text(
-                label,
-                style: SpineTypography.labelMono.copyWith(
-                  color: isSelected ? semantic.brass : Colors.white60,
-                  fontSize: 10,
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w400,
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      label: label,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(SpineRadius.chip),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            decoration: BoxDecoration(
+              color: isSelected
+                  ? semantic.brass.withValues(alpha: 0.2)
+                  : Colors.transparent,
+              borderRadius: BorderRadius.circular(SpineRadius.chip),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  icon,
+                  size: 14,
+                  color: isSelected ? semantic.brass : inactiveColor,
                 ),
-              ),
-            ],
+                const SizedBox(width: 4),
+                Text(
+                  label,
+                  style: SpineTypography.labelMono.copyWith(
+                    color: isSelected ? semantic.brass : inactiveColor,
+                    fontSize: 10,
+                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w400,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

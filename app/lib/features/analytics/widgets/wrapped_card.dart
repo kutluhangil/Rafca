@@ -44,25 +44,19 @@ class WrappedCard extends StatelessWidget {
       ArchivistArchetype.nocturnalSeeker => l10n?.archetypeNocturnalSeeker ?? 'Gece Arşivcisi',
     };
 
-    return Container(
-      width: width,
-      height: height,
-      padding: const EdgeInsets.all(SpineSpacing.xl),
-      decoration: BoxDecoration(
-        color: SpineColors.darkSurface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: SpineColors.darkPrimaryContainer.withValues(alpha: 0.4),
-          width: 1.5,
-        ),
-        boxShadow: const [
-          BoxShadow(
-            color: Colors.black87,
-            blurRadius: 32,
-            offset: Offset(0, 16),
+    return MediaQuery.withNoTextScaling(
+      child: Container(
+        width: width,
+        height: height,
+        padding: const EdgeInsets.all(SpineSpacing.xl),
+        decoration: BoxDecoration(
+          color: SpineColors.darkSurface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: SpineColors.darkPrimaryContainer.withValues(alpha: 0.4),
+            width: 1.5,
           ),
-        ],
-      ),
+        ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -342,6 +336,7 @@ class WrappedCard extends StatelessWidget {
             ],
           ),
         ],
+      ),
       ),
     );
   }

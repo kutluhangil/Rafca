@@ -33,39 +33,53 @@ class LevelIndicator extends StatelessWidget {
         : 'RAFA PARALEL TUTUN / HOLD PARALLEL';
     final text = label ?? defaultLabel;
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: SpineSpacing.md,
-            vertical: SpineSpacing.xs,
-          ),
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.15),
-            borderRadius: BorderRadius.circular(SpineRadius.chip),
-            border: Border.all(
-              color: color,
-              width: SpineBorders.hairline,
+    return Semantics(
+      liveRegion: true,
+      label: text,
+      excludeSemantics: true,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: SpineSpacing.md,
+              vertical: SpineSpacing.xs,
+            ),
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.15),
+              borderRadius: BorderRadius.circular(SpineRadius.chip),
+              border: Border.all(
+                color: color,
+                width: SpineBorders.hairline,
+              ),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  isLeveled
+                      ? Icons.check_circle_outline
+                      : Icons.screen_rotation_outlined,
+                  size: 14,
+                  color: color,
+                ),
+                const SizedBox(width: SpineSpacing.sm),
+                Flexible(
+                  child: Text(
+                    uppercaseForLocale(
+                      text,
+                      Localizations.maybeLocaleOf(context),
+                    ),
+                    style: SpineTypography.metadataCaps.copyWith(color: color),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
             ),
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                isLeveled ? Icons.check_circle_outline : Icons.screen_rotation_outlined,
-                size: 14,
-                color: color,
-              ),
-              const SizedBox(width: SpineSpacing.sm),
-              Text(
-                uppercaseForLocale(text, Localizations.maybeLocaleOf(context)),
-                style: SpineTypography.metadataCaps.copyWith(color: color),
-              ),
-            ],
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

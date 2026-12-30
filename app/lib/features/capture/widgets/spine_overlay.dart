@@ -45,8 +45,14 @@ class _SpineOverlayState extends State<SpineOverlay>
 
   void _restartAnimation() {
     if (widget.candidates.isEmpty) return;
-    final totalDuration = SpineMotion.segmentationPerSpine * widget.candidates.length;
-    _controller.duration = totalDuration;
+    final rawMs =
+        SpineMotion.segmentationPerSpine.inMilliseconds *
+        widget.candidates.length;
+    final clampedMs = rawMs.clamp(
+      SpineMotion.segmentationPerSpine.inMilliseconds,
+      SpineMotion.ceiling.inMilliseconds,
+    );
+    _controller.duration = Duration(milliseconds: clampedMs);
     _controller.forward(from: 0.0);
   }
 

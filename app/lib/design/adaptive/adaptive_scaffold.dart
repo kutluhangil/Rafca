@@ -22,13 +22,14 @@ class AdaptiveScaffold extends StatelessWidget {
     this.bottomBar,
     this.floatingAction,
     this.largeTitle = true,
+    this.scrollable = true,
   });
 
   /// Shown in the app bar or navigation bar.
   final String title;
 
-  /// Page content. Must be a sliver-friendly widget when [largeTitle] is set,
-  /// since both platforms build the collapsing header out of slivers.
+  /// Page content. When [scrollable] is true, wrapped inside a scroll view;
+  /// when false, receives bounded viewport constraints below the bar.
   final Widget body;
 
   final List<Widget> actions;
@@ -38,6 +39,11 @@ class AdaptiveScaffold extends StatelessWidget {
 
   /// Whether the title starts large and collapses on scroll.
   final bool largeTitle;
+
+  /// Whether the scaffold wraps [body] in a scrollable sliver list.
+  /// Set to false for screens whose body manages its own bounded layout
+  /// (e.g. crop editor, processing overlay).
+  final bool scrollable;
 
   @override
   Widget build(BuildContext context) {
@@ -49,6 +55,29 @@ class AdaptiveScaffold extends StatelessWidget {
 
   Widget _buildMaterial(BuildContext context) {
     final theme = Theme.of(context);
+    if (!scrollable) {
+      return Scaffold(
+        appBar: AppBar(
+          title: Text(title),
+          leading: leading,
+          actions: actions,
+          backgroundColor: theme.colorScheme.surface,
+          surfaceTintColor: Colors.transparent,
+        ),
+        body: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: SpineSpacing.pageMargin,
+            ),
+            child: body,
+          ),
+        ),
+        bottomNavigationBar: bottomBar,
+        floatingActionButton: floatingAction,
+      );
+    }
+
     return Scaffold(
       body: CustomScrollView(
         slivers: [
@@ -75,37 +104,83 @@ class AdaptiveScaffold extends StatelessWidget {
 
   Widget _buildCupertino(BuildContext context) {
     final theme = Theme.of(context);
+    final wrappedLeading = leading == null
+        ? null
+        : Material(type: MaterialType.transparency, child: leading);
+    final wrappedTrailing = actions.isEmpty
+        ? null
+        : Material(
+            type: MaterialType.transparency,
+            child: Row(mainAxisSize: MainAxisSize.min, children: actions),
+          );
+    final navBorder = Border(
+      bottom: BorderSide(
+        color: theme.colorScheme.outlineVariant,
+        width: SpineBorders.hairline,
+      ),
+    );
+
+    if (!scrollable) {
+      return CupertinoPageScaffold(
+        backgroundColor: theme.colorScheme.surface,
+        navigationBar: CupertinoNavigationBar(
+          middle: Text(
+            title,
+            style: SpineTypography.headlineSmall.copyWith(
+              color: theme.colorScheme.onSurface,
+            ),
+          ),
+          leading: wrappedLeading,
+          trailing: wrappedTrailing,
+          backgroundColor: theme.colorScheme.surface,
+          border: navBorder,
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          child: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: SpineSpacing.pageMargin,
+              ),
+              child: body,
+            ),
+          ),
+        ),
+      );
+    }
+
     return CupertinoPageScaffold(
       backgroundColor: theme.colorScheme.surface,
-      child: Stack(
-        children: [
-          CustomScrollView(
-            slivers: [
-              CupertinoSliverNavigationBar(
-                largeTitle: Text(title, style: SpineTypography.headlineMedium),
-                leading: leading,
-                trailing: actions.isEmpty
-                    ? null
-                    : Row(mainAxisSize: MainAxisSize.min, children: actions),
-                backgroundColor: theme.colorScheme.surface,
-                border: Border(
-                  bottom: BorderSide(
-                    color: theme.colorScheme.outlineVariant,
-                    width: SpineBorders.hairline,
+      child: Material(
+        type: MaterialType.transparency,
+        child: Stack(
+          children: [
+            CustomScrollView(
+              slivers: [
+                CupertinoSliverNavigationBar(
+                  largeTitle: Text(
+                    title,
+                    style: SpineTypography.headlineMedium.copyWith(
+                      color: theme.colorScheme.onSurface,
+                    ),
                   ),
+                  leading: wrappedLeading,
+                  trailing: wrappedTrailing,
+                  backgroundColor: theme.colorScheme.surface,
+                  border: navBorder,
                 ),
-              ),
-              SliverPadding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: SpineSpacing.pageMargin,
+                SliverPadding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: SpineSpacing.pageMargin,
+                  ),
+                  sliver: SliverToBoxAdapter(child: body),
                 ),
-                sliver: SliverToBoxAdapter(child: body),
-              ),
-            ],
-          ),
-          if (bottomBar != null)
-            Align(alignment: Alignment.bottomCenter, child: bottomBar!),
-        ],
+              ],
+            ),
+            if (bottomBar != null)
+              Align(alignment: Alignment.bottomCenter, child: bottomBar!),
+          ],
+        ),
       ),
     );
   }

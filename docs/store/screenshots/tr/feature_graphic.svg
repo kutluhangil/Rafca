@@ -24,12 +24,11 @@
 
   <!-- Left: Logo &amp; Branding -->
   <g transform="translate(80, 140)">
-    <!-- Star icon -->
     <path d="M 0 -14 L 3 -3 L 14 0 L 3 3 L 0 14 L -3 3 L -14 0 L -3 -3 Z" fill="#F3DCA2"/>
     <text x="30" y="6" font-family="IBM Plex Mono" font-size="16" letter-spacing="3" fill="#C9963F">NOCTURNAL ARCHIVIST • YEREL ÖNCELİKLİ</text>
     <text x="0" y="80" font-family="Literata" font-size="72" font-weight="600" fill="#F3DCA2" filter="url(#fGlow)">Rafça</text>
     <text x="0" y="140" font-family="Inter" font-size="22" fill="#ECE6DE">Fiziksel kitaplığınızı tek fotoğrafla dijitalleştirin.</text>
-    <text x="0" y="185" font-family="IBM Plex Mono" font-size="16" fill="#A39E96">OFFLINE-FIRST &#8226; ML KIT OCR &#8226; ZERO ADS &#8226; 100% PRIVATE</text>
+    <text x="0" y="185" font-family="IBM Plex Mono" font-size="14" fill="#A39E96">ÇEVRİMDIŞI ÖNCELİKLİ &#8226; CİHAZDA OCR &#8226; REKLAMSIZ &#8226; %100 GİZLİ</text>
   </g>
 
   <!-- Right: Archival Bookshelf Motif -->
@@ -42,7 +41,6 @@
     <g transform="translate(182, 90) rotate(8)">
       <rect x="0" y="0" width="34" height="190" rx="4" fill="#8C3A27" stroke="#B84E34" stroke-width="1.5"/>
     </g>
-    <!-- Shelf base -->
     <rect x="-20" y="280" width="280" height="12" rx="3" fill="url(#brassG)"/>
   </g>
 </svg>

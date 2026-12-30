@@ -93,7 +93,7 @@ class _ReviewBottomSheetState extends State<ReviewBottomSheet> {
                   width: 48,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: scheme.outlineVariant.withValues(alpha: 0.5),
+                    color: scheme.outline,
                     borderRadius: BorderRadius.circular(SpineRadius.chip),
                   ),
                 ),
@@ -134,7 +134,14 @@ class _ReviewBottomSheetState extends State<ReviewBottomSheet> {
                       MatchConfidence.review => ConfidenceLevel.review,
                       MatchConfidence.unknown => ConfidenceLevel.unknown,
                     },
-                    label: item.confidence.name,
+                    label: switch (item.confidence) {
+                      MatchConfidence.matched =>
+                        l10n?.matchedGroup ?? 'Eşleşti',
+                      MatchConfidence.review =>
+                        l10n?.needsReviewGroup ?? 'İncele',
+                      MatchConfidence.unknown =>
+                        l10n?.unrecognizedGroup ?? 'Tanınamadı',
+                    },
                   ),
                 ],
               ),
@@ -161,11 +168,18 @@ class _ReviewBottomSheetState extends State<ReviewBottomSheet> {
                             fit: BoxFit.contain,
                           )
                         : Center(
-                            child: Text(
-                              item.rawText.isEmpty
-                                  ? (l10n?.spineImagePlaceholder ?? 'SIRT GÖRSELİ')
-                                  : item.rawText,
-                              style: SpineTypography.labelMono,
+                            child: Padding(
+                              padding: const EdgeInsets.all(SpineSpacing.md),
+                              child: Text(
+                                item.rawText.isEmpty
+                                    ? (l10n?.spineImagePlaceholder ??
+                                        'SIRT GÖRSELİ')
+                                    : item.rawText,
+                                style: SpineTypography.labelMono,
+                                textAlign: TextAlign.center,
+                                maxLines: 4,
+                                overflow: TextOverflow.ellipsis,
+                              ),
                             ),
                           ),
                   ),
@@ -197,7 +211,10 @@ class _ReviewBottomSheetState extends State<ReviewBottomSheet> {
 
               // 4. Candidate List
               Text(
-                (l10n?.suggestedEditions ?? 'DOĞRU BASKIYI SEÇİN').toUpperCase(),
+                uppercaseForLocale(
+                  l10n?.suggestedEditions ?? 'Doğru baskıyı seçin',
+                  Localizations.maybeLocaleOf(context),
+                ),
                 style: SpineTypography.metadataCaps.copyWith(
                   color: scheme.onSurfaceVariant,
                 ),
@@ -407,10 +424,10 @@ class _CandidateCard extends StatelessWidget {
                           size: 20,
                         ),
                       )
-                    : const Icon(
+                    : Icon(
                         Icons.book_outlined,
                         size: 20,
-                        color: Colors.grey,
+                        color: scheme.onSurfaceVariant,
                       ),
               ),
               const SizedBox(width: SpineSpacing.md),
@@ -445,7 +462,7 @@ class _CandidateCard extends StatelessWidget {
                           Text(
                             '${candidate.publishYear}',
                             style: SpineTypography.labelMono.copyWith(
-                              color: scheme.outline,
+                              color: scheme.onSurfaceVariant,
                             ),
                           ),
                         if (candidate.publishYear != null &&
@@ -455,7 +472,7 @@ class _CandidateCard extends StatelessWidget {
                             child: Text(
                               '•',
                               style: SpineTypography.labelMono.copyWith(
-                                color: scheme.outline,
+                                color: scheme.onSurfaceVariant,
                               ),
                             ),
                           ),
@@ -464,7 +481,7 @@ class _CandidateCard extends StatelessWidget {
                             child: Text(
                               candidate.publisher!,
                               style: SpineTypography.labelMono.copyWith(
-                                color: scheme.outline,
+                                color: scheme.onSurfaceVariant,
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,

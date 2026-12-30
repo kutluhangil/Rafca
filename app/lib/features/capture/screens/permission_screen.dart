@@ -32,6 +32,7 @@ class CameraPermissionScreen extends ConsumerWidget {
       leading: onDismiss != null
           ? IconButton(
               icon: const Icon(Icons.close),
+              tooltip: l10n?.close ?? 'Kapat',
               onPressed: onDismiss,
             )
           : null,
@@ -64,7 +65,10 @@ class CameraPermissionScreen extends ConsumerWidget {
               const SizedBox(height: SpineSpacing.xl),
 
               Text(
-                (l10n?.cameraPermissionRequired ?? 'KAMERA ERİŞİMİ').toUpperCase(),
+                uppercaseForLocale(
+                  l10n?.cameraPermissionRequired ?? 'KAMERA ERİŞİMİ',
+                  Localizations.maybeLocaleOf(context),
+                ),
                 style: SpineTypography.metadataCaps.copyWith(
                   color: semantic.brass,
                 ),

@@ -3,6 +3,14 @@
 Kaynak plan: `SPINE_BLUEPRINT.md`. Her fazın sonunda kabul kriterleri burada
 işaretlenir.
 
+## 30 Aralık 2026 — Yayın öncesi Faz 3 (Tasarım, Erişilebilirlik, iOS/Android & Mağaza Görselleri)
+
+- [x] `AdaptiveScaffold`: iOS/Cupertino dalına `Material` sarmalayıcısı (`leading`, `actions`, `body`), `largeTitle: false` desteği ve sınırlı yükseklik (`scrollable: false`) modu eklendi; `CropScreen` ve `ProcessingScreen`'deki sınırsız `RenderFlex` çökme riski giderildi.
+- [x] `HomeScreen`, `ShelvesScreen`, `LibraryScreen`, `BookDetailScreen`, `SettingsScreen`: çift `AppBar` ve çift raf başlığı kaldırıldı; dar 360px ekranlardaki yatay taşmalar (`LibraryScreen` başlığı, `BookDetailScreen` ödünç kartı, `ScanResultsScreen` kaynak görsel başlığı, `CameraScreen` mod seçici) düzeltildi; `BookDetailScreen` sayfa kenar boşluğu ve tema uyumlu kapak yer tutucusu eklendi.
+- [x] Erişilebilirlik ve kontrast: tüm ikon düğmelerine `tooltip`, `ShutterButton` / `HomeScreen` tarama düğmesi / filtre & mod haplarına `Semantics`, `LevelIndicator` & `ProcessingScreen`'e `liveRegion`, `WrappedCard` / `ShareCard`'a `MediaQuery.withNoTextScaling` eklendi; karanlık/aydınlık `SnackBar`, `_FormatChip`, `ArOverlayWidget` ve ikincil metin kontrastları WCAG AA uyumlu hâle getirildi; `PendingReviewsBanner`, `LevelIndicator` ve `ArOverlayWidget` yerelleştirildi; `SpineOverlay` animasyon süresi 400ms tavanına sabitlendi.
+- [x] Mağaza görselleri (`scripts/generate_store_screenshots.py`): Türkçe başlıklardaki kenar kırpılmaları ve İngilizce görsellerdeki çevrilmemiş Türkçe metinler giderildi; tüm Android (`1080x2400`), iOS (`1290x2796`) ve Play Feature Graphic (`1024x500`) görselleri yeniden üretilip `Mobile Applications/Rafca/` klasörüyle eşitlendi.
+- [x] Doğrulama: 196/196 Flutter testi yeşil (3 yeni Faz 3 regresyon testi eklendi), `flutter analyze` 0 hata / 0 uyarı, `scripts/check_performance_budgets.sh` geçti.
+
 ## 18 Aralık 2026 — Yayın öncesi Faz 1
 
 - [x] Kuyruğa yeniden eklenen kayda yeni kimlik verilir. Eş zamanlı gönderimler aynı işlemi bekler.

@@ -112,5 +112,32 @@ void main() {
       await tester.pumpWidget(const SizedBox());
       await tester.pumpAndSettle();
     });
+
+    testWidgets('embedded mode omits duplicate AppBar and fits narrow mobile width', (
+      tester,
+    ) async {
+      await db.into(db.shelves).insert(
+            ShelvesCompanion.insert(
+              id: 'sh_empty',
+              name: 'Boş Raf',
+              createdAt: DateTime.now(),
+            ),
+          );
+
+      tester.view.physicalSize = const Size(360, 780);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() => tester.view.resetPhysicalSize());
+
+      await tester.pumpWidget(wrap(const ShelvesScreen(embedded: true)));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.byType(AppBar), findsNothing);
+      expect(find.text('Boş Raf'), findsOneWidget);
+      expect(tester.takeException(), null);
+
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpAndSettle();
+    });
   });
 }

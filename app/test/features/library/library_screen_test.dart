@@ -240,5 +240,34 @@ void main() {
       await tester.pumpWidget(const SizedBox());
       await tester.pumpAndSettle();
     });
+
+    testWidgets('renders populated header without overflow on narrow 360px phone', (
+      tester,
+    ) async {
+      await db.into(db.userBooks).insert(
+            UserBooksCompanion.insert(
+              id: 'narrow_1',
+              manualTitle: const Value('Saatleri Ayarlama Enstitüsü'),
+              manualAuthor: const Value('Ahmet Hamdi Tanpınar'),
+              confidence: MatchConfidence.matched,
+              spineColor: const Value('#C9963F'),
+              addedAt: DateTime.now(),
+            ),
+          );
+
+      tester.view.physicalSize = const Size(360, 780);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() => tester.view.resetPhysicalSize());
+
+      await tester.pumpWidget(wrap(const LibraryScreen()));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.text('Saatleri Ayarlama Enstitüsü'), findsOneWidget);
+      expect(tester.takeException(), null);
+
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpAndSettle();
+    });
   });
 }

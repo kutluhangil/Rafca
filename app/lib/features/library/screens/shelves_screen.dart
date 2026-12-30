@@ -14,7 +14,10 @@ import 'library_screen.dart';
 
 /// Shelves management screen per SPINE_BLUEPRINT.md and shelves_list mockup (Image 14).
 class ShelvesScreen extends ConsumerStatefulWidget {
-  const ShelvesScreen({super.key});
+  const ShelvesScreen({super.key, this.embedded = false});
+
+  /// True when hosted inside [HomeScreen], suppressing a duplicate AppBar.
+  final bool embedded;
 
   @override
   ConsumerState<ShelvesScreen> createState() => _ShelvesScreenState();
@@ -108,26 +111,65 @@ class _ShelvesScreenState extends ConsumerState<ShelvesScreen> {
 
     return Scaffold(
       backgroundColor: scheme.surface,
-      appBar: AppBar(
-        title: Text(l10n?.shelvesTitle ?? 'Raflarınız / Shelves'),
-        backgroundColor: scheme.surface,
-        surfaceTintColor: Colors.transparent,
-      ),
+      appBar: widget.embedded
+          ? null
+          : AppBar(
+              title: Text(l10n?.shelvesTitle ?? 'Raflarınız / Shelves'),
+              backgroundColor: scheme.surface,
+              surfaceTintColor: Colors.transparent,
+            ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _showCreateShelfDialog(context),
         backgroundColor: semantic.brass,
         foregroundColor: semantic.onBrass,
+        elevation: 0,
+        highlightElevation: 0,
         icon: const Icon(Icons.add),
         label: Text(
-          l10n?.createShelf ?? 'YENİ RAF',
+          uppercaseForLocale(
+            l10n?.createShelf ?? 'Yeni Raf',
+            Localizations.maybeLocaleOf(context),
+          ),
           style: SpineTypography.metadataCaps.copyWith(
             color: semantic.onBrass,
           ),
         ),
       ),
       body: shelvesAsync.when(
-        loading: () => const SizedBox.shrink(),
-        error: (e, st) => Center(child: Text('Hata: $e')),
+        loading: () => Center(
+          child: CircularProgressIndicator(color: semantic.brass),
+        ),
+        error: (e, st) => Center(
+          child: Padding(
+            padding: const EdgeInsets.all(SpineSpacing.xl),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.error_outline, color: scheme.error, size: 36),
+                const SizedBox(height: SpineSpacing.md),
+                Text(
+                  l10n?.error ?? 'Hata',
+                  style: SpineTypography.headlineSmall,
+                ),
+                const SizedBox(height: SpineSpacing.xs),
+                Text(
+                  '$e',
+                  style: SpineTypography.bodySmall.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: SpineSpacing.lg),
+                PrimaryButton(
+                  label: l10n?.retry ?? 'Yeniden Dene',
+                  variant: SpineButtonVariant.secondary,
+                  expand: false,
+                  onPressed: () => ref.invalidate(libraryShelvesProvider),
+                ),
+              ],
+            ),
+          ),
+        ),
         data: (shelves) {
           if (shelves.isEmpty) {
             return Center(
@@ -170,6 +212,21 @@ class _ShelvesScreenState extends ConsumerState<ShelvesScreen> {
 
           return CustomScrollView(
             slivers: [
+              if (widget.embedded)
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      SpineSpacing.pageMargin,
+                      SpineSpacing.base,
+                      SpineSpacing.pageMargin,
+                      SpineSpacing.xs,
+                    ),
+                    child: Text(
+                      l10n?.shelvesTitle ?? 'Raflarım',
+                      style: SpineTypography.headlineMedium,
+                    ),
+                  ),
+                ),
               SliverPadding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: SpineSpacing.pageMargin,
@@ -198,6 +255,7 @@ class _ShelvesScreenState extends ConsumerState<ShelvesScreen> {
                                 body: LibraryScreen(
                                   initialShelfId: shelf.id,
                                   initialShelfName: shelf.name,
+                                  showHeaderTitle: false,
                                 ),
                               ),
                             ),

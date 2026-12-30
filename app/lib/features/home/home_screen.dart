@@ -53,7 +53,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ThemeMode.dark => Icons.dark_mode_outlined,
               ThemeMode.light => Icons.light_mode_outlined,
             }),
-            tooltip: 'Theme: ${mode.name}',
+            tooltip: '${l10n?.themeLabel ?? 'Tema'}: ${switch (mode) {
+              ThemeMode.system => l10n?.themeSystem ?? 'Sistem',
+              ThemeMode.dark => l10n?.themeDark ?? 'Koyu',
+              ThemeMode.light => l10n?.themeLight ?? 'Açık',
+            }}',
           ),
           IconButton(
             onPressed: () => context.push(Routes.settings),
@@ -72,7 +76,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         index: _tabIndex,
         children: const [
           LibraryScreen(),
-          ShelvesScreen(),
+          ShelvesScreen(embedded: true),
         ],
       ),
       bottomNavigationBar: Container(
@@ -86,11 +90,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ),
         ),
         child: SafeArea(
-          child: SizedBox(
-            height: 64,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 64),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: [
                 _NavBarItem(
                   icon: Icons.library_books,
                   label: l10n?.libraryTab ?? 'Kütüphane',
@@ -98,26 +104,34 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   onTap: () => setState(() => _tabIndex = 0),
                 ),
                 // Center Scan Action
-                GestureDetector(
-                  onTap: () => context.push(Routes.capture),
-                  child: Container(
-                    width: 48,
-                    height: 48,
-                    decoration: BoxDecoration(
+                Semantics(
+                  button: true,
+                  label: l10n?.scanShelf ?? 'Raf Tara',
+                  child: Tooltip(
+                    message: l10n?.scanShelf ?? 'Raf Tara',
+                    child: Material(
                       color: semantic.brass,
-                      borderRadius: BorderRadius.circular(16),
-                      boxShadow: [
-                        BoxShadow(
-                          color: semantic.brass.withValues(alpha: 0.3),
-                          blurRadius: 16,
-                          spreadRadius: -2,
+                      borderRadius: BorderRadius.circular(14),
+                      child: InkWell(
+                        onTap: () => context.push(Routes.capture),
+                        borderRadius: BorderRadius.circular(14),
+                        child: Container(
+                          width: 48,
+                          height: 48,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                              color: semantic.topEdgeGlow,
+                              width: SpineBorders.hairline,
+                            ),
+                          ),
+                          child: Icon(
+                            Icons.photo_camera,
+                            color: semantic.onBrass,
+                            size: 24,
+                          ),
                         ),
-                      ],
-                    ),
-                    child: Icon(
-                      Icons.photo_camera,
-                      color: semantic.onBrass,
-                      size: 26,
+                      ),
                     ),
                   ),
                 ),
@@ -128,6 +142,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   onTap: () => setState(() => _tabIndex = 1),
                 ),
               ],
+            ),
             ),
           ),
         ),
@@ -156,24 +171,29 @@ class _NavBarItem extends StatelessWidget {
 
     final color = isActive ? semantic.brass : scheme.onSurfaceVariant;
 
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, color: color, size: 24),
-            const SizedBox(height: 2),
-            Text(
-              label,
-              style: SpineTypography.metadataCaps.copyWith(
-                color: color,
-                fontSize: 10,
+    return Semantics(
+      button: true,
+      selected: isActive,
+      label: label,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, color: color, size: 24),
+              const SizedBox(height: 2),
+              Text(
+                label,
+                style: SpineTypography.metadataCaps.copyWith(
+                  color: color,
+                  fontSize: 10,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

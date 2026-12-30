@@ -200,14 +200,18 @@ class _ManualSearchScreenState extends ConsumerState<ManualSearchScreen> {
       largeTitle: false,
       leading: IconButton(
         icon: const Icon(Icons.close),
-        onPressed: () => context.pop(),
+        tooltip: l10n?.close ?? 'Kapat',
+        onPressed: () => Navigator.of(context).maybePop(),
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // 1. Minimalist Search Field
           Text(
-            (l10n?.searchPlaceholder ?? 'KATALOGDA ARA').toUpperCase(),
+            uppercaseForLocale(
+              l10n?.searchPlaceholder ?? 'Katalogda Ara',
+              Localizations.maybeLocaleOf(context),
+            ),
             style: SpineTypography.metadataCaps.copyWith(
               color: scheme.onSurfaceVariant,
             ),
@@ -219,7 +223,7 @@ class _ManualSearchScreenState extends ConsumerState<ManualSearchScreen> {
             decoration: InputDecoration(
               hintText: l10n?.searchPlaceholder ?? 'Kitap adı veya yazar yazın...',
               hintStyle: SpineTypography.bodyLarge.copyWith(
-                color: scheme.onSurfaceVariant.withValues(alpha: 0.6),
+                color: scheme.onSurfaceVariant,
               ),
               prefixIcon: Icon(Icons.search, color: semantic.brass),
               suffixIcon: Row(
@@ -228,6 +232,7 @@ class _ManualSearchScreenState extends ConsumerState<ManualSearchScreen> {
                   if (_searchController.text.isNotEmpty)
                     IconButton(
                       icon: const Icon(Icons.clear),
+                      tooltip: l10n?.close ?? 'Kapat',
                       onPressed: () {
                         _searchController.clear();
                         _onSearchChanged('');
@@ -304,7 +309,7 @@ class _ManualSearchScreenState extends ConsumerState<ManualSearchScreen> {
                 l10n?.manualSearchHint ??
                     'Arama sorgusunu değiştirin veya aşağıdaki butondan elle ekleyin.',
                 style: SpineTypography.bodySmall.copyWith(
-                  color: scheme.outline,
+                  color: scheme.onSurfaceVariant,
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -347,7 +352,11 @@ class _ManualSearchScreenState extends ConsumerState<ManualSearchScreen> {
                       color: scheme.surfaceContainerHigh,
                       borderRadius: BorderRadius.circular(SpineRadius.thumbnail),
                     ),
-                    child: const Icon(Icons.book, size: 20, color: Colors.grey),
+                    child: Icon(
+                      Icons.book,
+                      size: 20,
+                      color: scheme.onSurfaceVariant,
+                    ),
                   ),
                   const SizedBox(width: SpineSpacing.md),
                   Expanded(
@@ -388,14 +397,21 @@ class _ManualSearchScreenState extends ConsumerState<ManualSearchScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                (l10n?.customBookTitle ?? 'ELLE KİTAP GİRİŞİ').toUpperCase(),
-                style: SpineTypography.metadataCaps.copyWith(
-                  color: semantic.brass,
+              Expanded(
+                child: Text(
+                  uppercaseForLocale(
+                    l10n?.customBookTitle ?? 'Elle Kitap Girişi',
+                    Localizations.maybeLocaleOf(context),
+                  ),
+                  style: SpineTypography.metadataCaps.copyWith(
+                    color: semantic.brass,
+                  ),
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
               IconButton(
                 icon: const Icon(Icons.close),
+                tooltip: l10n?.close ?? 'Kapat',
                 onPressed: () => setState(() => _showCustomEntry = false),
               ),
             ],
@@ -424,8 +440,14 @@ class _ManualSearchScreenState extends ConsumerState<ManualSearchScreen> {
               final title = _customTitleController.text.trim();
               final author = _customAuthorController.text.trim();
               if (title.isNotEmpty) {
-                widget.onBookSelected(null, title, author);
-                context.pop();
+                widget.onBookSelected(
+                  null,
+                  title,
+                  author.isNotEmpty
+                      ? author
+                      : (l10n?.unknownAuthor ?? 'Bilinmeyen Yazar'),
+                );
+                Navigator.of(context).maybePop();
               }
             },
           ),

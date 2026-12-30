@@ -22,8 +22,8 @@
       <feDropShadow dx="0" dy="16" stdDeviation="24" flood-color="#000000" flood-opacity="0.8"/>
     </filter>
     <style>
-      .banner-title { font-family: 'Literata', Georgia, serif; font-size: 52px; font-weight: 600; fill: #F3DCA2; text-anchor: middle; letter-spacing: -0.5px; }
-      .banner-sub { font-family: 'Inter', system-ui, sans-serif; font-size: 28px; font-weight: 400; fill: #A39E96; text-anchor: middle; }
+      .banner-title { font-family: 'Literata', Georgia, serif; font-size: 46px; font-weight: 600; fill: #F3DCA2; text-anchor: middle; letter-spacing: -0.5px; }
+      .banner-sub { font-family: 'Inter', system-ui, sans-serif; font-size: 26px; font-weight: 400; fill: #A39E96; text-anchor: middle; }
       .mono-label { font-family: 'IBM Plex Mono', Courier, monospace; font-size: 20px; letter-spacing: 2px; fill: #C9963F; text-transform: uppercase; }
       .app-title { font-family: 'Literata', Georgia, serif; font-size: 38px; font-weight: 600; fill: #ECE6DE; }
       .book-title { font-family: 'Literata', Georgia, serif; font-size: 30px; font-weight: 600; fill: #ECE6DE; }
@@ -35,9 +35,11 @@
   <!-- Deep Obsidian Background -->
   <rect width="1080" height="2400" fill="url(#bgGlow)"/>
 
-  <g transform="translate(540, 180)">
-    <text y="0" class="banner-title">Proof of Capture — Rafınızın Somut İzi</text>
-    <text y="64" class="banner-sub">Fiziksel sırt kırpımı ve renk paleti daima sizinle</text>
+  <!-- Marketing Banner -->
+  <g transform="translate(540, 145)">
+    <text y="0" class="banner-title">Proof of Capture</text>
+    <text y="58" class="banner-title">Rafınızın Somut İzi</text>
+    <text y="114" class="banner-sub">Fiziksel sırt kırpımı ve renk paleti daima sizinle</text>
   </g>
 
   
@@ -61,21 +63,17 @@
 
       <!-- Main Showcase: The Physical Spine Crop vs Metadata -->
       <g transform="translate(25, 140)">
-        <!-- Vertical Spine Crop Display -->
         <rect x="30" y="30" width="160" height="740" rx="16" fill="#24211D" stroke="#C9963F" stroke-width="3" filter="url(#dropShadow)"/>
-        <!-- Spine Title in gold -->
-        <text x="110" y="380" font-family="Literata" font-size="26" fill="#F3DCA2" transform="rotate(-90, 110, 380)" text-anchor="middle" letter-spacing="4">SAATLERİ AYARLAMA ENSTİTÜSÜ</text>
+        <text x="110" y="380" font-family="Literata" font-size="24" fill="#F3DCA2" transform="rotate(-90, 110, 380)" text-anchor="middle" letter-spacing="3">SAATLERİ AYARLAMA ENSTİTÜSÜ</text>
         <circle cx="110" cy="80" r="10" fill="#C9963F"/>
         <rect x="90" y="680" width="40" height="60" rx="4" fill="#C9963F" fill-opacity="0.3"/>
 
-        <!-- Metadata Column alongside Spine -->
         <g transform="translate(225, 40)">
           <text x="0" y="30" class="mono-label">FİZİKSEL SIRT İZİ • PROOF OF CAPTURE</text>
           <text x="0" y="90" font-family="Literata" font-size="36" font-weight="600" fill="#ECE6DE">Saatleri Ayarlama</text>
           <text x="0" y="135" font-family="Literata" font-size="36" font-weight="600" fill="#ECE6DE">Enstitüsü</text>
           <text x="0" y="185" class="book-author">Ahmet Hamdi Tanpınar</text>
 
-          <!-- Palette Swatches (Extracted from spine) -->
           <text x="0" y="260" class="mono-label">ÇIKARILAN RENK PALETİ</text>
           <g transform="translate(0, 280)">
             <rect x="0" y="0" width="56" height="56" rx="10" fill="#24211D" stroke="#C9963F" stroke-width="1.5"/>
@@ -85,7 +83,6 @@
             <rect x="264" y="0" width="56" height="56" rx="10" fill="#1C3829"/>
           </g>
 
-          <!-- Meta Table -->
           <g transform="translate(0, 390)">
             <text x="0" y="24" font-family="IBM Plex Mono" font-size="18" fill="#756F68">YAYINEVİ</text>
             <text x="0" y="56" font-family="Inter" font-size="22" fill="#ECE6DE">Dergâh Yayınları</text>
@@ -103,8 +100,8 @@
       <g transform="translate(25, 960)">
         <rect width="802" height="280" rx="20" fill="url(#cardGrad)" stroke="#C9963F" stroke-width="1" stroke-opacity="0.3"/>
         <text x="30" y="55" class="mono-label">OKUMA NOTU VE ARŞİV BİLGİSİ</text>
-        <text x="30" y="105" font-family="Literata" font-size="24" font-style="italic" fill="#ECE6DE">"Doğu ile Batı arasında bocalayan Türk modernleşmesinin başyapıtı."</text>
-        <text x="30" y="160" font-family="Inter" font-size="20" fill="#A39E96">Durum: Okundu &#8226; Eklenme: 3 Kasım 2026 &#8226; Yerel SQLite Drift ID #104</text>
+        <text x="30" y="105" font-family="Literata" font-size="23" font-style="italic" fill="#ECE6DE">"Doğu ile Batı arasında bocalayan Türk modernleşmesinin başyapıtı."</text>
+        <text x="30" y="160" font-family="Inter" font-size="20" fill="#A39E96">Durum: Okundu &#8226; Eklenme: 30 Aralık 2026 &#8226; Yerel SQLite Drift ID #104</text>
       </g>
     
     </g>

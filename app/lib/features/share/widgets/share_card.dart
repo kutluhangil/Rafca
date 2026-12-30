@@ -44,21 +44,15 @@ class ShareCard extends StatelessWidget {
         : 'LITERATURE / ARCHIVE / DISCOVERY';
     final categoriesStr = uppercaseForLocale(rawCategories, Localizations.maybeLocaleOf(context));
 
-    return Container(
-      width: 360,
-      decoration: BoxDecoration(
-        color: SpineColors.darkSurface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: SpineColors.darkOutlineVariant, width: 1),
-        boxShadow: const [
-          BoxShadow(
-            color: Colors.black54,
-            blurRadius: 24,
-            offset: Offset(0, 12),
-          ),
-        ],
-      ),
-      clipBehavior: Clip.antiAlias,
+    return MediaQuery.withNoTextScaling(
+      child: Container(
+        width: 360,
+        decoration: BoxDecoration(
+          color: SpineColors.darkSurface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: SpineColors.darkOutlineVariant, width: 1),
+        ),
+        clipBehavior: Clip.antiAlias,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -168,6 +162,7 @@ class ShareCard extends StatelessWidget {
             ),
           ),
         ],
+      ),
       ),
     );
   }

@@ -32,10 +32,12 @@ class LibraryScreen extends ConsumerStatefulWidget {
     super.key,
     this.initialShelfId,
     this.initialShelfName,
+    this.showHeaderTitle = true,
   });
 
   final String? initialShelfId;
   final String? initialShelfName;
+  final bool showHeaderTitle;
 
   @override
   ConsumerState<LibraryScreen> createState() => _LibraryScreenState();
@@ -59,24 +61,54 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     final semantic = context.spineColors;
     final scheme = Theme.of(context).colorScheme;
 
-    final booksAsync = ref.watch(
-      libraryBooksProvider(
-        (
-          shelfId: widget.initialShelfId,
-          statusFilter: _selectedStatus,
-          onLoanFilter: _isOnLoanFilter ? true : null,
-          sortOption: _sortOption,
-          search: _searchQuery,
-        ),
-      ),
+    final l10n = AppLocalizations.of(context);
+    final query = (
+      shelfId: widget.initialShelfId,
+      statusFilter: _selectedStatus,
+      onLoanFilter: _isOnLoanFilter ? true : null,
+      sortOption: _sortOption,
+      search: _searchQuery,
     );
+    final booksAsync = ref.watch(libraryBooksProvider(query));
 
     final pendingCountAsync = ref.watch(pendingReviewCountProvider);
     final pendingCount = pendingCountAsync.value ?? 0;
 
     return booksAsync.when(
-      loading: () => const SizedBox.shrink(),
-      error: (e, st) => Center(child: Text('Hata: $e')),
+      loading: () => Center(
+        child: CircularProgressIndicator(color: semantic.brass),
+      ),
+      error: (e, st) => Center(
+        child: Padding(
+          padding: const EdgeInsets.all(SpineSpacing.xl),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.error_outline, color: scheme.error, size: 36),
+              const SizedBox(height: SpineSpacing.md),
+              Text(
+                l10n?.error ?? 'Hata',
+                style: SpineTypography.headlineSmall,
+              ),
+              const SizedBox(height: SpineSpacing.xs),
+              Text(
+                '$e',
+                style: SpineTypography.bodySmall.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: SpineSpacing.lg),
+              PrimaryButton(
+                label: l10n?.retry ?? 'Yeniden Dene',
+                variant: SpineButtonVariant.secondary,
+                expand: false,
+                onPressed: () => ref.invalidate(libraryBooksProvider(query)),
+              ),
+            ],
+          ),
+        ),
+      ),
       data: (books) {
         if (books.isEmpty &&
             _searchQuery.isEmpty &&
@@ -119,15 +151,6 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                 Text(
                   l10n?.goodEvening ?? 'İyi akşamlar.',
                   style: SpineTypography.headlineMedium,
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: SpineSpacing.xs),
-                Text(
-                  l10n?.emptyLibraryDesc ??
-                      'Arşiv raflarınız kürasyonunuzu bekliyor.',
-                  style: SpineTypography.bodyLarge.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: SpineSpacing.xl),
@@ -236,29 +259,50 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     Expanded(
-                      child: Text(
-                        widget.initialShelfName ?? (l10n?.libraryTab ?? 'Kütüphane'),
-                        style: SpineTypography.headlineMedium,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (widget.showHeaderTitle) ...[
+                            Text(
+                              widget.initialShelfName ??
+                                  (l10n?.libraryTab ?? 'Kütüphane'),
+                              style: SpineTypography.headlineMedium,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            const SizedBox(height: 2),
+                          ],
+                          Text(
+                            l10n?.bookCount(books.length) ??
+                                '${books.length} CİLT',
+                            style: SpineTypography.metadataCaps.copyWith(
+                              color: semantic.brass,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                     PopupMenuButton<BookSortOption>(
                       icon: Icon(Icons.sort, color: semantic.brass),
                       tooltip: l10n?.sortBy ?? 'Sırala',
                       initialValue: _sortOption,
-                      onSelected: (option) => setState(() => _sortOption = option),
+                      onSelected: (option) =>
+                          setState(() => _sortOption = option),
                       itemBuilder: (context) => [
                         PopupMenuItem(
                           value: BookSortOption.addedAtDesc,
-                          child: Text(l10n?.sortAddedDate ?? 'Eklenme Tarihi (Yeni)'),
+                          child: Text(
+                            l10n?.sortAddedDate ?? 'Eklenme Tarihi (Yeni)',
+                          ),
                         ),
                         PopupMenuItem(
                           value: BookSortOption.shelfPositionAsc,
-                          child: Text(l10n?.sortShelfPosition ?? 'Fiziksel Raf Sırası'),
+                          child: Text(
+                            l10n?.sortShelfPosition ?? 'Fiziksel Raf Sırası',
+                          ),
                         ),
                         PopupMenuItem(
                           value: BookSortOption.titleAsc,
@@ -291,21 +335,18 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                     ),
                     IconButton(
                       icon: const Icon(Icons.auto_stories_outlined),
-                      tooltip: l10n?.archivistWrappedTitle ?? 'Arşiv Özeti (Wrapped)',
+                      tooltip:
+                          l10n?.archivistWrappedTitle ?? 'Arşiv Özeti (Wrapped)',
                       color: semantic.brass,
                       onPressed: () {
-                        final analytics = ref.read(collectionAnalyticsServiceProvider).analyze(books);
+                        final analytics = ref
+                            .read(collectionAnalyticsServiceProvider)
+                            .analyze(books);
                         ArchivistWrappedBottomSheet.show(
                           context,
                           analytics: analytics,
                         );
                       },
-                    ),
-                    Text(
-                      l10n?.bookCount(books.length) ?? '${books.length} CİLT',
-                      style: SpineTypography.metadataCaps.copyWith(
-                        color: semantic.brass,
-                      ),
                     ),
                   ],
                 ),
@@ -324,6 +365,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                     suffixIcon: _searchQuery.isNotEmpty
                         ? IconButton(
                             icon: const Icon(Icons.clear, size: 18),
+                            tooltip: l10n?.close ?? 'Kapat',
                             onPressed: () {
                               setState(() {
                                 _searchController.clear();
@@ -436,7 +478,14 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                           MatchConfidence.review => ConfidenceLevel.review,
                           MatchConfidence.unknown => ConfidenceLevel.unknown,
                         },
-                        levelLabel: book.confidence.name.toUpperCase(),
+                        levelLabel: switch (book.confidence) {
+                          MatchConfidence.matched =>
+                            l10n?.matchedGroup ?? 'Eşleşti',
+                          MatchConfidence.review =>
+                            l10n?.needsReviewGroup ?? 'İncele',
+                          MatchConfidence.unknown =>
+                            l10n?.unrecognizedGroup ?? 'Tanınamadı',
+                        },
                         crop: _buildCropWidget(book, scheme),
                         footer: [
                           if (book.shelfPosition != null) '#${book.shelfPosition} · ',
@@ -493,13 +542,17 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
       );
     }
 
+    final bgColor = _parseHex(book.spineColor);
+    final fgColor = bgColor.computeLuminance() > 0.45
+        ? Colors.black.withValues(alpha: 0.85)
+        : Colors.white.withValues(alpha: 0.9);
     return Container(
-      color: _parseHex(book.spineColor),
+      color: bgColor,
       alignment: Alignment.center,
       child: Text(
         book.title.characters.firstOrNull ?? '?',
         style: SpineTypography.headlineMedium.copyWith(
-          color: Colors.white.withValues(alpha: 0.8),
+          color: fgColor,
         ),
       ),
     );
@@ -586,31 +639,38 @@ class _FilterChip extends StatelessWidget {
     final semantic = context.spineColors;
     final scheme = Theme.of(context).colorScheme;
 
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(SpineRadius.chip),
-        child: Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: SpineSpacing.base,
-            vertical: SpineSpacing.xs + 2,
-          ),
-          decoration: BoxDecoration(
-            color: isSelected
-                ? semantic.brass.withValues(alpha: 0.2)
-                : scheme.surfaceContainerHigh,
-            borderRadius: BorderRadius.circular(SpineRadius.chip),
-            border: Border.all(
-              color: isSelected ? semantic.brass : semantic.hairline,
-              width: SpineBorders.hairline,
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      label: label,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(SpineRadius.chip),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 36),
+            alignment: Alignment.center,
+            padding: const EdgeInsets.symmetric(
+              horizontal: SpineSpacing.base,
+              vertical: SpineSpacing.xs + 2,
             ),
-          ),
-          child: Text(
-            label,
-            style: SpineTypography.bodySmall.copyWith(
-              color: isSelected ? semantic.brass : scheme.onSurfaceVariant,
-              fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+            decoration: BoxDecoration(
+              color: isSelected
+                  ? semantic.brass.withValues(alpha: 0.2)
+                  : scheme.surfaceContainerHigh,
+              borderRadius: BorderRadius.circular(SpineRadius.chip),
+              border: Border.all(
+                color: isSelected ? semantic.brass : semantic.hairline,
+                width: SpineBorders.hairline,
+              ),
+            ),
+            child: Text(
+              label,
+              style: SpineTypography.bodySmall.copyWith(
+                color: isSelected ? semantic.brass : scheme.onSurfaceVariant,
+                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+              ),
             ),
           ),
         ),

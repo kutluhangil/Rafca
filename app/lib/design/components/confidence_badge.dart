@@ -55,6 +55,7 @@ class ConfidenceBadge extends StatelessWidget {
 
     return Semantics(
       label: label,
+      excludeSemantics: true,
       child: IntrinsicHeight(
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -62,9 +63,13 @@ class ConfidenceBadge extends StatelessWidget {
           children: [
             Container(width: SpineBorders.confidenceBar, color: color),
             const SizedBox(width: SpineSpacing.sm),
-            Text(
-              uppercaseForLocale(label, Localizations.maybeLocaleOf(context)),
-              style: SpineTypography.metadataCaps.copyWith(color: color),
+            Flexible(
+              child: Text(
+                uppercaseForLocale(label, Localizations.maybeLocaleOf(context)),
+                style: SpineTypography.metadataCaps.copyWith(color: color),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ],
         ),
