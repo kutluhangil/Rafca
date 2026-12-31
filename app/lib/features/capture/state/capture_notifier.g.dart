@@ -41,7 +41,7 @@ final class CaptureControllerProvider
   }
 }
 
-String _$captureControllerHash() => r'53d822dff0922ef5f0fb2e943cda0eae35c47263';
+String _$captureControllerHash() => r'6166340de99ba39482b4d9a40fd673de88668aea';
 
 abstract class _$CaptureController extends $Notifier<CaptureState> {
   CaptureState build();
