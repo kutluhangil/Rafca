@@ -6,165 +6,143 @@
   <title>Rafça — Gizlilik Politikası / Privacy Policy</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-dark: #12100E;
-      --bg-card: #1C1916;
-      --border-brass: #C9963F;
-      --border-subtle: rgba(201, 150, 63, 0.2);
-      --text-main: #ECE6DE;
-      --text-muted: #A39E96;
-      --accent-brass: #E5C178;
+      --canvas: #F2F2F7;
+      --card: #FFFFFF;
+      --ink: #111113;
+      --muted: #6E6E73;
+      --accent: #0088FF;
+      --hairline: rgba(17, 17, 19, 0.08);
     }
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background-color: var(--bg-dark);
-      color: var(--text-main);
+      background-color: var(--canvas);
+      color: var(--ink);
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-feature-settings: "cv05" 1, "cv11" 1;
       line-height: 1.65;
-      padding: 40px 20px;
+      padding: 36px 20px 64px;
+      -webkit-font-smoothing: antialiased;
     }
-    .container {
-      max-width: 800px;
-      margin: 0 auto;
+    .container { max-width: 780px; margin: 0 auto; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 32px;
     }
-    header {
-      text-align: center;
-      margin-bottom: 48px;
-      padding-bottom: 32px;
-      border-bottom: 1px solid var(--border-subtle);
-    }
-    .badge {
-      display: inline-block;
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 12px;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--border-brass);
-      padding: 4px 12px;
-      border: 1px solid var(--border-brass);
-      border-radius: 4px;
-      margin-bottom: 16px;
-    }
-    h1 {
-      font-family: 'Literata', serif;
-      font-size: 36px;
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--accent);
+      font-size: 14px;
       font-weight: 600;
-      color: var(--accent-brass);
-      margin-bottom: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--hairline);
+    }
+    .lang-switch {
+      display: inline-flex;
+      gap: 4px;
+      background: rgba(17, 17, 19, 0.06);
+      padding: 4px;
+      border-radius: 999px;
+    }
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+    .lang-btn.active {
+      background: #FFFFFF;
+      color: var(--ink);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+    header { margin-bottom: 28px; }
+    h1 {
+      font-size: 34px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      margin-bottom: 6px;
     }
     .updated {
       font-family: 'IBM Plex Mono', monospace;
       font-size: 13px;
-      color: var(--text-muted);
-    }
-    .lang-switch {
-      display: flex;
-      justify-content: center;
-      gap: 16px;
-      margin-top: 24px;
-    }
-    .lang-btn {
-      background: none;
-      border: 1px solid var(--border-subtle);
-      color: var(--text-main);
-      padding: 8px 16px;
-      border-radius: 4px;
-      cursor: pointer;
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 13px;
-      transition: all 0.2s ease;
-    }
-    .lang-btn.active, .lang-btn:hover {
-      border-color: var(--border-brass);
-      color: var(--accent-brass);
-      background-color: rgba(201, 150, 63, 0.08);
+      color: var(--muted);
     }
     .section-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 8px;
+      background: var(--card);
+      border: 1px solid var(--hairline);
+      border-radius: 22px;
       padding: 28px;
-      margin-bottom: 24px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 18px -6px rgba(0, 0, 0, 0.05);
     }
     h2 {
-      font-family: 'Literata', serif;
-      font-size: 22px;
-      color: var(--accent-brass);
-      margin-bottom: 16px;
-    }
-    h3 {
-      font-size: 16px;
-      font-weight: 600;
-      color: var(--text-main);
-      margin: 16px 0 8px;
-    }
-    p {
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
       margin-bottom: 14px;
-      color: var(--text-main);
+      color: var(--ink);
     }
-    ul {
-      list-style-type: none;
-      margin-bottom: 14px;
-    }
+    p { margin-bottom: 12px; color: var(--muted); font-size: 15px; }
+    ul { list-style: none; }
     li {
       position: relative;
-      padding-left: 20px;
+      padding-left: 18px;
       margin-bottom: 10px;
+      font-size: 15px;
+      color: var(--muted);
     }
+    li strong { color: var(--ink); }
     li::before {
-      content: "•";
+      content: "";
       position: absolute;
       left: 0;
-      color: var(--border-brass);
-      font-weight: bold;
-    }
-    code {
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 13px;
-      background: rgba(0, 0, 0, 0.4);
-      padding: 2px 6px;
-      border-radius: 3px;
-      color: var(--accent-brass);
+      top: 10px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
     }
     footer {
       text-align: center;
-      margin-top: 48px;
-      padding-top: 24px;
-      border-top: 1px solid var(--border-subtle);
-      font-size: 14px;
-      color: var(--text-muted);
+      margin-top: 40px;
+      font-size: 13px;
+      color: var(--muted);
     }
-    footer a {
-      color: var(--border-brass);
-      text-decoration: none;
-    }
-    footer a:hover {
-      text-decoration: underline;
-    }
-    .hidden {
-      display: none;
-    }
+    footer a { color: var(--accent); text-decoration: none; font-weight: 500; }
+    footer a:hover { text-decoration: underline; }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
   <div class="container">
-    <header>
-      <div class="badge">Nocturnal Archivist</div>
-      <h1>Rafça Gizlilik Politikası</h1>
-      <div class="updated">Son Güncelleme / Last Updated: 30 Aralık 2026</div>
+    <div class="topbar">
+      <a class="back-link" href="/">&larr; Rafça</a>
       <div class="lang-switch">
         <button class="lang-btn active" id="btn-tr" onclick="setLang('tr')">Türkçe</button>
         <button class="lang-btn" id="btn-en" onclick="setLang('en')">English</button>
       </div>
+    </div>
+
+    <header>
+      <h1 id="page-title">Rafça Gizlilik Politikası</h1>
+      <div class="updated">Son Güncelleme / Last Updated: 30 Aralık 2026</div>
     </header>
 
-    <!-- TR CONTENT -->
     <main id="content-tr">
       <div class="section-card">
         <h2>1. Temel Felsefemiz: Yerel Öncelikli ve Sıfır Gözetim</h2>
@@ -197,7 +175,6 @@
       </div>
     </main>
 
-    <!-- EN CONTENT -->
     <main id="content-en" class="hidden">
       <div class="section-card">
         <h2>1. Core Principle: Local-First & Zero Surveillance</h2>
@@ -231,8 +208,8 @@
     </main>
 
     <footer>
-      <p>Rafça — Nocturnal Archivist &copy; 2026. Kutluhan Gül.</p>
-      <p>İletişim / Contact: <a href="mailto:destek@kutluhangil.dev">destek@kutluhangil.dev</a></p>
+      <p>Rafça &copy; 2026 · Kutluhan Gül</p>
+      <p style="margin-top:6px;">İletişim / Contact: <a href="mailto:destek@kutluhangil.dev">destek@kutluhangil.dev</a></p>
     </footer>
   </div>
 
@@ -243,6 +220,7 @@
       document.getElementById('content-en').classList.toggle('hidden', isTr);
       document.getElementById('btn-tr').classList.toggle('active', isTr);
       document.getElementById('btn-en').classList.toggle('active', !isTr);
+      document.getElementById('page-title').textContent = isTr ? 'Rafça Gizlilik Politikası' : 'Rafca Privacy Policy';
       document.documentElement.lang = lang;
       document.title = isTr ? "Rafça — Gizlilik Politikası" : "Rafca — Privacy Policy";
     }

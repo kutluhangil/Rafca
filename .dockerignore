@@ -4,6 +4,9 @@
 !data/publishers.txt
 !deploy/match/init/
 !deploy/site/
+!site/
+site/node_modules
+site/dist
 !docs/index.html
 !docs/privacy/index.html
 !docs/media/

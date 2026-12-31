@@ -3,6 +3,12 @@
 Kaynak plan: `SPINE_BLUEPRINT.md`. Her fazın sonunda kabul kriterleri burada
 işaretlenir.
 
+## 31 Aralık 2026 — Canlı Landing Page (`https://rafca.kutluhangil.dev`)
+
+- [x] `site/` dizininde Vite + React 19 + TypeScript + Tailwind CSS v4 + shadcn (`/src/components/ui`) tabanlı canlı, animasyonlu landing page oluşturuldu.
+- [x] 21st.dev `WordPopCaptions` (`site/src/components/ui/mg-cap-word-pop.tsx`, `zod` şemalı + Framer Motion spring kelime vurgulu), Family tarzı yükseklik morflayan adım çekmecesi (`family-tray.tsx`), 4 sekmeli canlı etkileşimli iPhone 16 Pro Liquid Glass simülatörü (`iphone-showcase.tsx`), 16 kitaplı etkileşimli Raf Şeridi oyun alanı (`shelf-playground.tsx`) ve TR/EN dil geçişi eklendi.
+- [x] `docs/privacy/index.html` yeni Apple iOS 26 açık tasarım diline uyarlandı; `deploy/site/Dockerfile` çok aşamalı `node:22-alpine` → `nginx-unprivileged:1.30.1-alpine` akışına geçirildi ve `macmini-server` üzerinde `https://rafca.kutluhangil.dev` + `/privacy/` + `/health` canlı doğrulandı.
+
 ## 31 Aralık 2026 — Apple iOS 26 Liquid Glass Tasarım Yenilemesi (V3)
 
 - [x] Onaylanan Google Stitch V3 (`docs/design-v3-apple/`) Apple iOS 26 Liquid Glass dili tüm Flutter uygulamasına uygulandı: açık iOS sistem gruplu zemin (`#F2F2F7`) + opak beyaz içerik kartları (`#FFFFFF`), koyu Apple karşılığı (`#000000` / `#1C1C1E` / `#2C2C2E`), etkileşimli öğelerde tek Apple Blue (`#0088FF` / `#0091FF`), SF benzeri `Inter` tipografi (`cv05`/`cv11`, sıkı başlık aralığı) ve `NoSplash` + anlık dokunma ölçekleme (`ApplePressScale`).
