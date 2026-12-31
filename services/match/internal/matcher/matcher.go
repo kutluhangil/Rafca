@@ -86,13 +86,25 @@ func New(store *catalog.Store, publishers *normalize.Publishers, config score.Co
 	}
 }
 
+// maxFallbacksPerBatch caps external upstream lookups within one shelf batch
+// so an unindexed 40-book shelf cannot stall past client/server timeouts.
+const maxFallbacksPerBatch = 5
+
 // MatchBatch scores every spine of one photo.
 func (m *Matcher) MatchBatch(ctx context.Context, spines []Spine) ([]Result, error) {
 	results := make([]Result, 0, len(spines))
+	fallbacksUsed := 0
 	for _, spine := range spines {
-		result, err := m.Match(ctx, spine)
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+		allowFallback := fallbacksUsed < maxFallbacksPerBatch
+		result, usedFallback, err := m.matchWithFallbackBudget(ctx, spine, allowFallback)
 		if err != nil {
 			return nil, err
+		}
+		if usedFallback {
+			fallbacksUsed++
 		}
 		results = append(results, result)
 	}
@@ -101,15 +113,20 @@ func (m *Matcher) MatchBatch(ctx context.Context, spines []Spine) ([]Result, err
 
 // Match scores one spine, falling back when the local index cannot place it.
 func (m *Matcher) Match(ctx context.Context, spine Spine) (Result, error) {
+	result, _, err := m.matchWithFallbackBudget(ctx, spine, true)
+	return result, err
+}
+
+func (m *Matcher) matchWithFallbackBudget(ctx context.Context, spine Spine, allowFallback bool) (Result, bool, error) {
 	result, err := m.matchLocally(ctx, spine)
 	if err != nil {
-		return Result{}, err
+		return Result{}, false, err
 	}
-	if result.Confidence != score.Unknown || m.fallback == nil {
-		return result, nil
+	if result.Confidence != score.Unknown || m.fallback == nil || !allowFallback {
+		return result, false, nil
 	}
 	if m.fallbackLanguage != "" && spine.LanguageHint != m.fallbackLanguage {
-		return result, nil
+		return result, false, nil
 	}
 
 	// Section 8.5, tier two. The result is written into books_index and then
@@ -117,26 +134,26 @@ func (m *Matcher) Match(ctx context.Context, spine Spine) (Result, error) {
 	// out of the same scorer and the index has learned the book for next time.
 	query := result.Query
 	if query == "" {
-		return result, nil
+		return result, false, nil
 	}
 	books, err := m.fallback.Lookup(ctx, query, spine.LanguageHint)
 	if err != nil || len(books) == 0 {
 		// Upstream fallback failures (429 quota, timeout, transient 5xx) must
 		// degrade gracefully to UNKNOWN instead of failing the whole shelf batch.
-		return result, nil
+		return result, true, nil
 	}
 	for _, book := range books {
 		if _, err := m.store.Insert(ctx, book); err != nil {
-			return Result{}, fmt.Errorf("matcher: writing back %q: %w", book.Title, err)
+			return Result{}, true, fmt.Errorf("matcher: writing back %q: %w", book.Title, err)
 		}
 	}
 
 	retried, err := m.matchLocally(ctx, spine)
 	if err != nil {
-		return Result{}, err
+		return Result{}, true, err
 	}
 	retried.Source = SourceGoogleBooks
-	return retried, nil
+	return retried, true, nil
 }
 
 func (m *Matcher) matchLocally(ctx context.Context, spine Spine) (Result, error) {

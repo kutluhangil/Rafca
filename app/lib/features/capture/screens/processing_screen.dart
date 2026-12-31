@@ -21,6 +21,15 @@ import '../../review/models/review_models.dart';
 import '../scan/scan_controller.dart';
 import '../widgets/spine_overlay.dart';
 
+/// Lightweight isolate worker returning only image dimensions instead of
+/// marshalling a 48 MB decoded pixel buffer back to the UI isolate.
+({double width, double height})? _decodeImageSizeTask(Uint8List bytes) {
+  final raw = img.decodeImage(bytes);
+  if (raw == null) return null;
+  final baked = img.bakeOrientation(raw);
+  return (width: baked.width.toDouble(), height: baked.height.toDouble());
+}
+
 /// Processing / Scanning screen per SPINE_BLUEPRINT.md 4.7, 7.4 and FAZ 6.
 ///
 /// Runs OCR across 4 rotations, clusters spines, sends ONLY OCR text in a
@@ -75,10 +84,10 @@ class _ProcessingScreenState extends ConsumerState<ProcessingScreen> {
     final file = File(widget.imagePath);
     if (!file.existsSync()) return;
     final bytes = await file.readAsBytes();
-    final decoded = await compute(img.decodeImage, bytes);
-    if (decoded != null && mounted) {
+    final dims = await compute(_decodeImageSizeTask, bytes);
+    if (dims != null && mounted) {
       setState(() {
-        _imageSize = Size(decoded.width.toDouble(), decoded.height.toDouble());
+        _imageSize = Size(dims.width, dims.height);
       });
     }
   }
@@ -244,7 +253,7 @@ class _ProcessingScreenState extends ConsumerState<ProcessingScreen> {
         final confidenceScore = (avgConfidence * 0.75).clamp(0.0, 0.79);
 
         final book = ReviewCandidateBook(
-          id: candidate.id.hashCode.abs(),
+          id: stableSyntheticCatalogId('offline:$title:$author'),
           title: title,
           author: author,
           score: confidenceScore,
@@ -302,36 +311,60 @@ class _ProcessingScreenState extends ConsumerState<ProcessingScreen> {
                     children: [
                       const SizedBox(height: SpineSpacing.sm),
 
-                      // 1. Hero Image Frame with Animated Spine Overlays
+                      // 1. Hero Image Frame with Aspect-Accurate Animated Spine Overlays
                       SizedBox(
                         height: previewHeight,
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(SpineRadius.card),
-                          child: Stack(
-                            fit: StackFit.expand,
-                            children: [
-                              Hero(
-                                tag: 'capturedFrame_${widget.imagePath}',
-                                child: Image.file(
-                                  File(widget.imagePath),
-                                  fit: BoxFit.cover,
-                                ),
-                              ),
-                              if (_detectedCandidates.isNotEmpty &&
-                                  _imageSize != null)
-                                LayoutBuilder(
-                                  builder: (context, innerConstraints) {
-                                    return SpineOverlay(
-                                      candidates: _detectedCandidates,
-                                      originalImageSize: _imageSize!,
-                                      viewportSize: Size(
-                                        innerConstraints.maxWidth,
-                                        innerConstraints.maxHeight,
+                          child: ColoredBox(
+                            color: scheme.surfaceContainerLowest,
+                            child: Center(
+                              child: _imageSize != null
+                                  ? FittedBox(
+                                      fit: BoxFit.contain,
+                                      child: SizedBox(
+                                        width: _imageSize!.width,
+                                        height: _imageSize!.height,
+                                        child: Stack(
+                                          fit: StackFit.expand,
+                                          children: [
+                                            Hero(
+                                              tag:
+                                                  'capturedFrame_${widget.imagePath}',
+                                              child: Image.file(
+                                                File(widget.imagePath),
+                                                fit: BoxFit.fill,
+                                                errorBuilder: (_, __, ___) =>
+                                                    const Center(
+                                                  child: Icon(
+                                                    Icons.broken_image_outlined,
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                            if (_detectedCandidates.isNotEmpty)
+                                              SpineOverlay(
+                                                candidates: _detectedCandidates,
+                                                originalImageSize: _imageSize!,
+                                                viewportSize: _imageSize!,
+                                              ),
+                                          ],
+                                        ),
                                       ),
-                                    );
-                                  },
-                                ),
-                            ],
+                                    )
+                                  : Hero(
+                                      tag: 'capturedFrame_${widget.imagePath}',
+                                      child: Image.file(
+                                        File(widget.imagePath),
+                                        fit: BoxFit.contain,
+                                        errorBuilder: (_, __, ___) =>
+                                            const Center(
+                                          child:
+                                              Icon(Icons.broken_image_outlined),
+                                        ),
+                                      ),
+                                    ),
+                            ),
                           ),
                         ),
                       ),

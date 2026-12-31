@@ -306,35 +306,54 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
                             ),
                           ),
                           const SizedBox(height: SpineSpacing.xs),
-                          DropdownButtonFormField<String?>(
-                            isExpanded: true,
-                            initialValue: book.shelfId,
-                            decoration: InputDecoration(
-                              filled: true,
-                              fillColor: scheme.surfaceContainerHigh,
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(SpineRadius.chip),
-                                borderSide: BorderSide(
-                                  color: semantic.hairline,
-                                  width: SpineBorders.hairline,
+                          Builder(
+                            builder: (context) {
+                              final effectiveShelfId = shelves.any(
+                                (s) => s.id == book.shelfId,
+                              )
+                                  ? book.shelfId
+                                  : null;
+                              return DropdownButtonFormField<String?>(
+                                key: ValueKey(
+                                  'shelf_${effectiveShelfId}_${shelves.length}',
                                 ),
-                              ),
-                            ),
-                            items: [
-                              DropdownMenuItem<String?>(
-                                value: null,
-                                child: Text(l10n?.unassignedShelf ?? 'Rafsız / No Shelf'),
-                              ),
-                              for (final s in shelves)
-                                DropdownMenuItem<String?>(
-                                  value: s.id,
-                                  child: Text(s.name),
+                                isExpanded: true,
+                                initialValue: effectiveShelfId,
+                                decoration: InputDecoration(
+                                  filled: true,
+                                  fillColor: scheme.surfaceContainerHigh,
+                                  border: OutlineInputBorder(
+                                    borderRadius:
+                                        BorderRadius.circular(SpineRadius.chip),
+                                    borderSide: BorderSide(
+                                      color: semantic.hairline,
+                                      width: SpineBorders.hairline,
+                                    ),
+                                  ),
                                 ),
-                            ],
-                            onChanged: (newShelfId) {
-                              ref
-                                  .read(libraryRepositoryProvider)
-                                  .updateBookShelf(widget.userBookId, newShelfId);
+                                items: [
+                                  DropdownMenuItem<String?>(
+                                    value: null,
+                                    child: Text(
+                                      l10n?.unassignedShelf ??
+                                          'Rafsız / No Shelf',
+                                    ),
+                                  ),
+                                  for (final s in shelves)
+                                    DropdownMenuItem<String?>(
+                                      value: s.id,
+                                      child: Text(s.name),
+                                    ),
+                                ],
+                                onChanged: (newShelfId) {
+                                  ref
+                                      .read(libraryRepositoryProvider)
+                                      .updateBookShelf(
+                                        widget.userBookId,
+                                        newShelfId,
+                                      );
+                                },
+                              );
                             },
                           ),
                           const SizedBox(height: SpineSpacing.lg),
@@ -347,6 +366,7 @@ class _BookDetailScreenState extends ConsumerState<BookDetailScreen> {
                           ),
                           const SizedBox(height: SpineSpacing.xs),
                           DropdownButtonFormField<ReadingStatus>(
+                            key: ValueKey('status_${book.status.name}'),
                             isExpanded: true,
                             initialValue: book.status,
                             decoration: InputDecoration(

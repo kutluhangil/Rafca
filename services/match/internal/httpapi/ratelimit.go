@@ -34,6 +34,10 @@ func NewRateLimiter(limit int, window time.Duration) *RateLimiter {
 	}
 }
 
+// maxTrackedAddresses bounds memory inside a single rate-limit window under a
+// distributed flood of unique client IPs.
+const maxTrackedAddresses = 10000
+
 // Allow reports whether address may make another request.
 func (r *RateLimiter) Allow(address string) bool {
 	r.mutex.Lock()
@@ -41,10 +45,13 @@ func (r *RateLimiter) Allow(address string) bool {
 
 	now := r.now()
 	if now.After(r.resetAt) {
-		// The whole window is dropped rather than aged per key, so memory
-		// cannot grow with the number of addresses seen.
-		r.counts = make(map[string]int, len(r.counts))
+		// Reallocate with default capacity so a spike in one window never
+		// permanently pins a large hash table in RAM.
+		r.counts = make(map[string]int)
 		r.resetAt = now.Add(r.window)
+	}
+	if _, exists := r.counts[address]; !exists && len(r.counts) >= maxTrackedAddresses {
+		return false
 	}
 	if r.counts[address] >= r.limit {
 		return false

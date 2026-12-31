@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:ui' show Rect;
 import 'package:share_plus/share_plus.dart';
 
 import '../../library/models/library_models.dart';
@@ -26,7 +27,10 @@ class ExportService {
       ];
 
       final escaped = fields.map((String f) {
-        if (f.contains(',') || f.contains('"') || f.contains('\n')) {
+        if (f.contains(',') ||
+            f.contains('"') ||
+            f.contains('\n') ||
+            f.contains('\r')) {
           return '"${f.replaceAll('"', '""')}"';
         }
         return f;
@@ -39,6 +43,9 @@ class ExportService {
   }
 
   /// Shares exported data as a text file via system share dialog.
+  ///
+  /// Supplies a non-empty [sharePositionOrigin] fallback so iPadOS
+  /// `UIPopoverPresentationController` never crashes on presentation.
   Future<void> shareExport(
     String content, {
     required String filename,
@@ -54,6 +61,7 @@ class ExportService {
       ShareParams(
         files: [xFile],
         subject: subject,
+        sharePositionOrigin: const Rect.fromLTWH(0, 0, 1, 1),
       ),
     );
   }

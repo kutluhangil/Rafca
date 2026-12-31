@@ -111,12 +111,22 @@ class ArMatchingEngine {
     return lines.first;
   }
 
+  /// Normalizes Turkish dotted `İ` before `toLowerCase()` so Dart does not emit
+  /// a combining dot above (`U+0307`) that splits words like `'İSTANBUL'` into
+  /// `'i stanbul'`, while preserving Turkish letters (`ğüşıöç`).
+  static String _normalizeForTrigrams(String text) {
+    final lowered = text
+        .replaceAll('İ', 'i')
+        .toLowerCase()
+        .replaceAll('\u0307', '');
+    return lowered
+        .replaceAll(RegExp(r'[^\w\sğüşıöç]'), ' ')
+        .trim();
+  }
+
   /// Extracts 3-character character n-grams matching PostgreSQL `pg_trgm`.
   static Set<String> makeTrigrams(String text) {
-    final clean = text
-        .toLowerCase()
-        .replaceAll(RegExp(r'[^\w\sğüşıöçĞÜŞİÖÇ]'), ' ')
-        .trim();
+    final clean = _normalizeForTrigrams(text);
     final words = clean.split(RegExp(r'\s+'));
     final grams = <String>{};
 

@@ -17,6 +17,7 @@ import '../../../design/tokens/colors.dart';
 import '../../../design/tokens/spacing.dart';
 import '../../../design/tokens/typography.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../capture/scan/scan_controller.dart';
 import '../models/review_models.dart';
 import '../state/review_controller.dart';
 import '../widgets/review_bottom_sheet.dart';
@@ -97,18 +98,17 @@ class _ScanResultsScreenState extends ConsumerState<ScanResultsScreen> {
         imageBytes: bytes,
         mediaType: _mediaTypeForPath(item.cropPath),
       );
+      if (!mounted) return;
 
       if (reading.isEmpty) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                l10n?.enhanceFailed ??
-                    'Sırt okunamadı. Manuel arama deneyebilirsiniz.',
-              ),
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              l10n?.enhanceFailed ??
+                  'Sırt okunamadı. Manuel arama deneyebilirsiniz.',
             ),
-          );
-        }
+          ),
+        );
         return;
       }
 
@@ -121,6 +121,7 @@ class _ScanResultsScreenState extends ConsumerState<ScanResultsScreen> {
           languageHint: langHint,
         ),
       ]);
+      if (!mounted) return;
 
       final notifier =
           ref.read(reviewControllerProvider(widget.initialBatch).notifier);
@@ -155,7 +156,7 @@ class _ScanResultsScreenState extends ConsumerState<ScanResultsScreen> {
           manualAuthor: reading.author.isNotEmpty ? reading.author : unknownAuthor,
           alternatives: [
             ReviewCandidateBook(
-              id: reading.combinedQuery.hashCode.abs(),
+              id: stableSyntheticCatalogId('enhance:${reading.combinedQuery}'),
               title: reading.title.isNotEmpty
                   ? reading.title
                   : reading.combinedQuery,
@@ -479,15 +480,24 @@ class _ScanResultsScreenState extends ConsumerState<ScanResultsScreen> {
               if (batch.totalIssuesCount > 0)
                 const SizedBox(width: SpineSpacing.sm),
               Expanded(
-                child: PrimaryButton(
-                  label: _isSaving
-                      ? (l10n?.processing ?? 'KAYDEDİLİYOR...')
-                      : (l10n?.addMatchedBooksButton(matched.length) ??
-                          '${matched.length} KİTABI EKLE'),
-                  variant: SpineButtonVariant.primary,
-                  onPressed: _isSaving || matched.isEmpty
-                      ? null
-                      : () => _saveAllMatched(batch),
+                child: Builder(
+                  builder: (context) {
+                    final hasDiscardedPending = batch.isExistingPendingReview &&
+                        batch.items.any((i) => i.isDiscarded);
+                    final canSave = !_isSaving &&
+                        (matched.isNotEmpty || hasDiscardedPending);
+                    final label = _isSaving
+                        ? (l10n?.processing ?? 'KAYDEDİLİYOR...')
+                        : (matched.isEmpty && hasDiscardedPending
+                            ? (l10n?.save ?? 'Kaydet')
+                            : (l10n?.addMatchedBooksButton(matched.length) ??
+                                '${matched.length} KİTABI EKLE'));
+                    return PrimaryButton(
+                      label: label,
+                      variant: SpineButtonVariant.primary,
+                      onPressed: canSave ? () => _saveAllMatched(batch) : null,
+                    );
+                  },
                 ),
               ),
             ],

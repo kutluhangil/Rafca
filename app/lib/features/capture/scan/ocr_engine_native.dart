@@ -1,18 +1,37 @@
 import 'dart:io';
-import 'dart:typed_data';
 import 'dart:ui' show Size;
 
+import 'package:flutter/foundation.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 import 'package:image/image.dart' as img;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:spine_clustering/spine_clustering.dart';
 
+/// Isolate worker to decode, bake EXIF orientation, optionally rotate and encode JPG.
+({int width, int height, Uint8List? rotatedJpg})? _prepareImageForOcrTask(
+  ({Uint8List bytes, int rotationDegrees}) args,
+) {
+  final raw = img.decodeImage(args.bytes);
+  if (raw == null) return null;
+  final baked = img.bakeOrientation(raw);
+  if (args.rotationDegrees == 0) {
+    return (width: baked.width, height: baked.height, rotatedJpg: null);
+  }
+  final rotated = img.copyRotate(baked, angle: args.rotationDegrees);
+  return (
+    width: baked.width,
+    height: baked.height,
+    rotatedJpg: Uint8List.fromList(img.encodeJpg(rotated, quality: 90)),
+  );
+}
+
 class OcrEngine {
   OcrEngine()
       : _recognizer = TextRecognizer(script: TextRecognitionScript.latin);
 
   final TextRecognizer _recognizer;
+  bool _disposed = false;
 
   /// Runs OCR on [imagePath] rotated clockwise by [rotationDegrees] (0, 90, 180, 270),
   /// and returns recognized elements mapped back to original image coordinates.
@@ -22,6 +41,7 @@ class OcrEngine {
     int? imageWidth,
     int? imageHeight,
   }) async {
+    if (_disposed) return const [];
     final originalFile = File(imagePath);
     if (!originalFile.existsSync()) {
       throw ArgumentError('Image file does not exist at $imagePath');
@@ -35,25 +55,28 @@ class OcrEngine {
 
     if (origW == 0 || origH == 0 || rotationDegrees != 0) {
       final bytes = await originalFile.readAsBytes();
-      final decoded = img.decodeImage(bytes);
-      if (decoded == null) {
+      final prepared = await compute(_prepareImageForOcrTask, (
+        bytes: bytes,
+        rotationDegrees: rotationDegrees,
+      ));
+      if (prepared == null) {
         throw StateError('Cannot decode image at $imagePath');
       }
-      origW = decoded.width;
-      origH = decoded.height;
+      origW = prepared.width;
+      origH = prepared.height;
 
-      if (rotationDegrees != 0) {
-        final rotated = img.copyRotate(decoded, angle: rotationDegrees);
+      if (prepared.rotatedJpg != null) {
         final tempDir = await getTemporaryDirectory();
         final tempFilename =
-            'rot_${rotationDegrees}_${p.basenameWithoutExtension(imagePath)}.jpg';
+            'rot_${rotationDegrees}_${DateTime.now().microsecondsSinceEpoch}_${p.basenameWithoutExtension(imagePath)}.jpg';
         tempFile = File(p.join(tempDir.path, tempFilename));
-        await tempFile.writeAsBytes(img.encodeJpg(rotated, quality: 90));
+        await tempFile.writeAsBytes(prepared.rotatedJpg!);
         targetPath = tempFile.path;
       }
     }
 
     try {
+      if (_disposed) return const [];
       final inputImage = InputImage.fromFilePath(targetPath);
       final recognizedText = await _recognizer.processImage(inputImage);
       return _extractElements(
@@ -81,6 +104,7 @@ class OcrEngine {
     required int formatRawValue,
     required int bytesPerRow,
   }) async {
+    if (_disposed) return const [];
     final rotation = InputImageRotationValue.fromRawValue(rotationDegrees) ??
         InputImageRotation.rotation0deg;
     final format = InputImageFormatValue.fromRawValue(formatRawValue) ??
@@ -148,6 +172,8 @@ class OcrEngine {
   }
 
   void dispose() {
+    if (_disposed) return;
+    _disposed = true;
     _recognizer.close();
   }
 }

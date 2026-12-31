@@ -11,7 +11,10 @@ class CloudRestore {
   final ReadPage read;
 
   factory CloudRestore.supabase(LibraryBackup backup, SupabaseClient client) {
-    final user = client.auth.currentUser!;
+    final user = client.auth.currentUser;
+    if (user == null) {
+      throw StateError('Sign in before restoring from cloud.');
+    }
     return CloudRestore(backup, (table, offset) async {
       return client
           .from(table)
@@ -52,6 +55,7 @@ class CloudRestore {
             throw const FormatException();
           }
         }
+        if (page.length < 500) break;
       }
       data[entry.value] = rows;
     }

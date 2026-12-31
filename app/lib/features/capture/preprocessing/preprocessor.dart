@@ -19,6 +19,7 @@ class CapturePreprocessor {
     List<math.Point<double>> corners, {
     int? targetWidth,
     int? targetHeight,
+    int maxOutputSide = 4000,
   }) {
     assert(corners.length == 4, 'Corners list must contain exactly 4 points.');
 
@@ -33,9 +34,18 @@ class CapturePreprocessor {
     final leftLen = _distance(p0, p3);
     final rightLen = _distance(p1, p2);
 
-    final outW = targetWidth ?? math.max(1, ((topLen + bottomLen) / 2).round());
-    final outH =
+    var outW = targetWidth ?? math.max(1, ((topLen + bottomLen) / 2).round());
+    var outH =
         targetHeight ?? math.max(1, ((leftLen + rightLen) / 2).round());
+
+    // Bound output dimensions BEFORE allocating the destination buffer so
+    // high-megapixel (48MP+) camera shots cannot cause an OOM crash.
+    final maxDim = math.max(outW, outH);
+    if (maxOutputSide > 0 && maxDim > maxOutputSide) {
+      final scale = maxOutputSide / maxDim;
+      outW = math.max(1, (outW * scale).round());
+      outH = math.max(1, (outH * scale).round());
+    }
 
     final dst = img.Image(width: outW, height: outH);
 

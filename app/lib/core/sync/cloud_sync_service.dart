@@ -169,10 +169,18 @@ class CloudSyncService {
     var failed = 0;
     String? lastError;
 
-    // Re-enqueuing a shelf or book can move it behind its dependants.
+    // Upserts run parent->child (shelf -> userBook -> scan -> loan) so foreign
+    // keys always exist remotely; deletes run afterwards in reverse child->parent
+    // order (loan -> scan -> userBook -> shelf) so FK constraints never reject a
+    // delete and unlinked children update before their parent is removed.
     entries.sort((a, b) {
-      final order = a.entity.index.compareTo(b.entity.index);
-      return order == 0 ? a.id.compareTo(b.id) : order;
+      final opA = a.operation == SyncOperation.delete ? 1 : 0;
+      final opB = b.operation == SyncOperation.delete ? 1 : 0;
+      if (opA != opB) return opA.compareTo(opB);
+      final entityOrder = opA == 0
+          ? a.entity.index.compareTo(b.entity.index)
+          : b.entity.index.compareTo(a.entity.index);
+      return entityOrder == 0 ? a.id.compareTo(b.id) : entityOrder;
     });
     for (final entry in entries) {
       try {

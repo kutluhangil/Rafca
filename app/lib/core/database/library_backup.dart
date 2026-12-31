@@ -61,11 +61,21 @@ class LibraryBackup {
       db.transaction(() async {
         await requireEmpty();
         Iterable<Map<String, dynamic>> rows(String key) sync* {
-          for (final row in (data[key] as List).cast<Map<String, dynamic>>()) {
-            if (key != 'catalog' && (row['id'] as String).trim().isEmpty) {
-              throw const FormatException();
+          final rawList = data[key];
+          if (rawList is! List) {
+            throw const FormatException('Missing or invalid section list');
+          }
+          for (final entry in rawList) {
+            if (entry is! Map<String, dynamic>) {
+              throw const FormatException('Invalid row entry');
             }
-            yield {...row, 'capturePath': null, 'pendingSync': local};
+            if (key != 'catalog') {
+              final id = entry['id'];
+              if (id is! String || id.trim().isEmpty) {
+                throw const FormatException('Invalid row id');
+              }
+            }
+            yield {...entry, 'capturePath': null, 'pendingSync': local};
           }
         }
 

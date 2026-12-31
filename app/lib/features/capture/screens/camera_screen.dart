@@ -61,6 +61,8 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
   BarcodeEngine? _barcodeEngine;
   late CameraCaptureMode _captureMode;
   bool _isInit = false;
+  bool _isInitializingCamera = false;
+  bool _isCapturingPhoto = false;
   bool _isPermissionChecked = false;
   bool _hasPermission = false;
   bool _isProcessingBarcode = false;
@@ -92,6 +94,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
 
     final granted =
         await ref.read(captureControllerProvider.notifier).checkPermission();
+    if (!mounted) return;
 
     setState(() {
       _isPermissionChecked = true;
@@ -105,6 +108,8 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
   }
 
   Future<void> _initCamera() async {
+    if (_isInitializingCamera || _cameraController != null) return;
+    _isInitializingCamera = true;
     try {
       final cameras = await availableCameras();
       if (cameras.isEmpty) {
@@ -142,11 +147,16 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
       }
 
       // Flash off by default (blueprint 7.1)
-      await controller.setFlashMode(FlashMode.off);
+      try {
+        await controller.setFlashMode(FlashMode.off);
+      } catch (_) {
+        // Some front/virtual cameras do not expose torch/flash controls.
+      }
 
       setState(() {
         _cameraController = controller;
         _isInit = true;
+        _initError = null;
       });
 
       if (_captureMode == CameraCaptureMode.arLens) {
@@ -160,6 +170,8 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
                   'Kamera başlatılamadı: $e',
         );
       }
+    } finally {
+      _isInitializingCamera = false;
     }
   }
 
@@ -180,9 +192,9 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
     }
   }
 
-  Future<void> _stopArImageStream() async {
+  Future<void> _stopArImageStream([CameraController? target]) async {
     ref.read(arLensControllerProvider.notifier).stopLens();
-    final controller = _cameraController;
+    final controller = target ?? _cameraController;
     if (!_isImageStreamActive || controller == null) {
       _isImageStreamActive = false;
       return;
@@ -201,6 +213,10 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
     if (!mounted || _captureMode != CameraCaptureMode.arLens) return;
     if (image.planes.isEmpty) return;
 
+    // Pre-check throttle before copying multi-megabyte YUV camera planes.
+    final arNotifier = ref.read(arLensControllerProvider.notifier);
+    if (!arNotifier.canAcceptFrame) return;
+
     final Uint8List bytes;
     if (image.planes.length == 1) {
       bytes = image.planes.first.bytes;
@@ -214,75 +230,88 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
 
     final formatRaw = image.format.raw is int ? image.format.raw as int : 17;
     unawaited(
-      ref.read(arLensControllerProvider.notifier).processRawFrame(
-            bytes: bytes,
-            imageWidth: image.width,
-            imageHeight: image.height,
-            rotationDegrees: _sensorOrientation,
-            formatRawValue: formatRaw,
-            bytesPerRow: image.planes.first.bytesPerRow,
-          ),
+      arNotifier.processRawFrame(
+        bytes: bytes,
+        imageWidth: image.width,
+        imageHeight: image.height,
+        rotationDegrees: _sensorOrientation,
+        formatRawValue: formatRaw,
+        bytesPerRow: image.planes.first.bytesPerRow,
+      ),
     );
   }
 
   void _startSensors() {
-    _accelSub = accelerometerEventStream().listen((event) {
-      final now = DateTime.now();
-      final mag = math.sqrt(
-        event.x * event.x + event.y * event.y + event.z * event.z,
-      );
+    _accelSub?.cancel();
+    _accelSub = accelerometerEventStream().listen(
+      (event) {
+        if (!mounted) return;
+        final now = DateTime.now();
+        final mag = math.sqrt(
+          event.x * event.x + event.y * event.y + event.z * event.z,
+        );
 
-      _recentAccels.add((time: now, mag: mag));
-      _recentAccels.removeWhere(
-        (e) => now.difference(e.time).inMilliseconds > 300,
-      );
+        _recentAccels.add((time: now, mag: mag));
+        _recentAccels.removeWhere(
+          (e) => now.difference(e.time).inMilliseconds > 300,
+        );
 
-      var isStable = true;
-      if (_recentAccels.length >= 3) {
-        final mean =
-            _recentAccels.map((e) => e.mag).reduce((a, b) => a + b) /
-            _recentAccels.length;
-        final variance =
-            _recentAccels
-                .map((e) => math.pow(e.mag - mean, 2))
-                .reduce((a, b) => a + b) /
-            _recentAccels.length;
-        // Blueprint 7.1: acceleration variance threshold
-        if (variance > 1.2) {
-          isStable = false;
+        var isStable = true;
+        if (_recentAccels.length >= 3) {
+          final mean =
+              _recentAccels.map((e) => e.mag).reduce((a, b) => a + b) /
+              _recentAccels.length;
+          final variance =
+              _recentAccels
+                  .map((e) => math.pow(e.mag - mean, 2))
+                  .reduce((a, b) => a + b) /
+              _recentAccels.length;
+          // Blueprint 7.1: acceleration variance threshold
+          if (variance > 1.2) {
+            isStable = false;
+          }
         }
-      }
 
-      // Roll and pitch in degrees
-      final roll = math.atan2(event.y, event.z) * 180.0 / math.pi;
-      final pitch =
-          math.atan2(
-            -event.x,
-            math.sqrt(event.y * event.y + event.z * event.z),
-          ) *
-          180.0 /
-          math.pi;
-
-      ref.read(captureControllerProvider.notifier).updateSensors(
-        rollDegrees: roll,
-        pitchDegrees: pitch,
-        isStable: isStable,
-      );
-    });
+        final tilt = computeShelfTiltDegrees(event.x, event.y, event.z);
+        ref.read(captureControllerProvider.notifier).updateSensors(
+              rollDegrees: tilt.rollDegrees,
+              pitchDegrees: tilt.pitchDegrees,
+              isStable: isStable,
+            );
+      },
+      onError: (_) {
+        // Keep shutter usable on devices/simulators without an accelerometer.
+      },
+    );
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    final controller = _cameraController;
-    if (controller == null || !controller.value.isInitialized) return;
-
-    if (state == AppLifecycleState.inactive) {
-      unawaited(_stopArImageStream());
-      unawaited(controller.dispose());
-      _cameraController = null;
-      setState(() => _isInit = false);
+    if (state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.paused) {
+      _accelSub?.pause();
+      final controller = _cameraController;
+      if (controller != null) {
+        _cameraController = null;
+        // Stop image streaming on the captured controller BEFORE disposing it
+        // so iOS/Android camera sessions never crash on backgrounding in AR mode.
+        unawaited(
+          _stopArImageStream(controller).whenComplete(controller.dispose),
+        );
+        if (mounted) {
+          setState(() => _isInit = false);
+        }
+      }
     } else if (state == AppLifecycleState.resumed) {
-      unawaited(_initCamera());
+      if (!_hasPermission) {
+        // User may have just granted Camera access in OS Settings.
+        unawaited(_checkPermissionAndInit());
+        return;
+      }
+      _accelSub?.resume();
+      if (_cameraController == null) {
+        unawaited(_initCamera());
+      }
     }
   }
 
@@ -291,15 +320,27 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
     WidgetsBinding.instance.removeObserver(this);
     _accelSub?.cancel();
     _barcodeEngine?.dispose();
-    unawaited(_stopArImageStream());
-    _cameraController?.dispose();
+    final controller = _cameraController;
+    _cameraController = null;
+    if (controller != null) {
+      unawaited(
+        _stopArImageStream(controller).whenComplete(controller.dispose),
+      );
+    } else {
+      ref.read(arLensControllerProvider.notifier).stopLens();
+    }
     super.dispose();
   }
 
   Future<void> _takePhoto() async {
     final controller = _cameraController;
-    if (controller == null || !controller.value.isInitialized) return;
+    if (controller == null ||
+        !controller.value.isInitialized ||
+        _isCapturingPhoto) {
+      return;
+    }
 
+    _isCapturingPhoto = true;
     try {
       await _stopArImageStream();
       final xFile = await controller.takePicture();
@@ -307,12 +348,13 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
 
       ref.read(captureControllerProvider.notifier).setPhotoCaptured(xFile.path);
 
-      // Navigate to crop screen
-      unawaited(
-        context.push(
-          '${Routes.captureCrop}?imagePath=${Uri.encodeComponent(xFile.path)}',
-        ),
+      // Navigate to crop screen and resume AR stream if user pops back in AR mode.
+      await context.push(
+        '${Routes.captureCrop}?imagePath=${Uri.encodeComponent(xFile.path)}',
       );
+      if (mounted && _captureMode == CameraCaptureMode.arLens) {
+        await _startArImageStream();
+      }
     } catch (e) {
       if (mounted) {
         final l10n = AppLocalizations.of(context);
@@ -325,6 +367,8 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
           ),
         );
       }
+    } finally {
+      _isCapturingPhoto = false;
     }
   }
 
@@ -338,9 +382,11 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
 
     setState(() => _isProcessingBarcode = true);
 
+    String? tempPhotoPath;
     try {
       await _stopArImageStream();
       final xFile = await controller.takePicture();
+      tempPhotoPath = xFile.path;
       if (!mounted) return;
 
       _barcodeEngine ??= BarcodeEngine();
@@ -393,6 +439,14 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
         );
       }
     } finally {
+      if (tempPhotoPath != null) {
+        try {
+          final tempFile = File(tempPhotoPath);
+          if (tempFile.existsSync()) {
+            await tempFile.delete();
+          }
+        } catch (_) {}
+      }
       if (mounted) {
         setState(() => _isProcessingBarcode = false);
       }
@@ -657,8 +711,14 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
         captureState is CaptureCapturing && captureState.flashOn;
 
     final nextMode = isFlashOn ? FlashMode.off : FlashMode.torch;
-    await controller.setFlashMode(nextMode);
-    ref.read(captureControllerProvider.notifier).toggleFlash();
+    try {
+      await controller.setFlashMode(nextMode);
+      if (mounted) {
+        ref.read(captureControllerProvider.notifier).toggleFlash();
+      }
+    } catch (_) {
+      // Devices without torch/flash (e.g., iPads or virtual cameras) silently ignore.
+    }
   }
 
   @override

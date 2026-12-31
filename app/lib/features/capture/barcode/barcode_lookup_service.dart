@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 
 import '../../../core/database/app_database.dart';
 import '../../review/models/review_models.dart';
+import '../scan/scan_controller.dart';
 import 'isbn_validator.dart';
 
 final barcodeLookupServiceProvider = Provider<BarcodeLookupService>((ref) {
@@ -83,14 +84,17 @@ class BarcodeLookupService {
     );
   }
 
+  static const _requestTimeout = Duration(seconds: 10);
+
   Future<ReviewCandidateBook?> _lookupOpenLibrary(String isbn13) async {
     final uri = Uri.parse(
       'https://openlibrary.org/api/books?bibkeys=ISBN:$isbn13&format=json&jscmd=data',
     );
-    final response = await _client.get(uri);
+    final response = await _client.get(uri).timeout(_requestTimeout);
     if (response.statusCode != 200) return null;
 
-    final jsonMap = jsonDecode(response.body) as Map<String, dynamic>;
+    final jsonMap =
+        jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
     final key = 'ISBN:$isbn13';
     if (!jsonMap.containsKey(key)) return null;
 
@@ -129,7 +133,7 @@ class BarcodeLookupService {
           coverMap['small'] as String?;
     }
 
-    final id = isbn13.hashCode & 0x7FFFFFFF;
+    final id = stableSyntheticCatalogId('isbn:$isbn13');
     return ReviewCandidateBook(
       id: id,
       title: title,
@@ -145,10 +149,11 @@ class BarcodeLookupService {
     final uri = Uri.parse(
       'https://www.googleapis.com/books/v1/volumes?q=isbn:$isbn13',
     );
-    final response = await _client.get(uri);
+    final response = await _client.get(uri).timeout(_requestTimeout);
     if (response.statusCode != 200) return null;
 
-    final jsonMap = jsonDecode(response.body) as Map<String, dynamic>;
+    final jsonMap =
+        jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
     final totalItems = jsonMap['totalItems'] as int? ?? 0;
     if (totalItems == 0) return null;
 
@@ -190,7 +195,7 @@ class BarcodeLookupService {
       coverUrl = thumb;
     }
 
-    final id = isbn13.hashCode & 0x7FFFFFFF;
+    final id = stableSyntheticCatalogId('isbn:$isbn13');
     return ReviewCandidateBook(
       id: id,
       title: title,

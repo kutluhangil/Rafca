@@ -23,6 +23,9 @@ class ShareService {
   }
 
   /// Shares PNG image bytes via system share dialog.
+  ///
+  /// Supplies a non-empty [sharePositionOrigin] fallback so iPadOS
+  /// `UIPopoverPresentationController` never crashes on presentation.
   Future<void> shareImage(
     Uint8List pngBytes, {
     String? text,
@@ -38,6 +41,7 @@ class ShareService {
         files: [xFile],
         text: text,
         subject: subject,
+        sharePositionOrigin: const Rect.fromLTWH(0, 0, 1, 1),
       ),
     );
   }
@@ -48,6 +52,7 @@ class ShareService {
       ShareParams(
         text: text,
         subject: subject,
+        sharePositionOrigin: const Rect.fromLTWH(0, 0, 1, 1),
       ),
     );
   }

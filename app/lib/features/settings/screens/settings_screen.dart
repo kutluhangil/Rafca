@@ -111,14 +111,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   Future<void> _toggleSync(bool enabled) async {
-    final strings = AppLocalizations.of(context)!;
+    if (_isSyncing) return;
+    final strings = AppLocalizations.of(context);
     setState(() => _isSyncing = true);
     try {
       if (enabled && !await _authenticate(restore: false)) return;
       if (!mounted) return;
       ref.read(cloudSyncEnabledProvider.notifier).setEnabled(enabled);
     } catch (_) {
-      _notice(strings.backupFailed);
+      _notice(strings?.backupFailed ?? 'Yedekleme işlemi tamamlanamadı.');
       return;
     } finally {
       if (mounted) setState(() => _isSyncing = false);
@@ -127,9 +128,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   Future<void> _restore({required bool cloud}) async {
-    final strings = AppLocalizations.of(context)!;
+    if (_isSyncing) return;
+    final strings = AppLocalizations.of(context);
     if (!cloud && ref.read(cloudSyncEnabledProvider)) {
-      _notice(strings.disableSyncFirst);
+      _notice(strings?.disableSyncFirst ?? 'Önce bulut senkronizasyonunu kapatın.');
       return;
     }
     setState(() => _isSyncing = true);
@@ -157,11 +159,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         }
         await backup.importJson(await file.readAsString());
       }
-      _notice(strings.restoreDone);
+      _notice(strings?.restoreDone ?? 'Yedek geri yüklendi.');
     } on LibraryNotEmpty {
-      _notice(strings.restoreEmpty);
+      _notice(strings?.restoreEmpty ?? 'Geri yükleme için kütüphane boş olmalıdır.');
     } catch (_) {
-      _notice(strings.backupFailed);
+      _notice(strings?.backupFailed ?? 'Yedekleme işlemi tamamlanamadı.');
     } finally {
       if (mounted) setState(() => _isSyncing = false);
     }
@@ -214,7 +216,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         subject: 'Rafça Library Export (CSV)',
       );
     } catch (_) {
-      if (mounted) _notice(AppLocalizations.of(context)!.backupFailed);
+      if (mounted) {
+        _notice(
+          AppLocalizations.of(context)?.backupFailed ??
+              'Yedekleme işlemi tamamlanamadı.',
+        );
+      }
     } finally {
       if (mounted) setState(() => _isExporting = false);
     }
@@ -234,7 +241,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         subject: 'Rafça Library Export (JSON)',
       );
     } catch (_) {
-      if (mounted) _notice(AppLocalizations.of(context)!.backupFailed);
+      if (mounted) {
+        _notice(
+          AppLocalizations.of(context)?.backupFailed ??
+              'Yedekleme işlemi tamamlanamadı.',
+        );
+      }
     } finally {
       if (mounted) setState(() => _isExporting = false);
     }
@@ -509,8 +521,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 if (syncConfigured)
                   ListTile(
                     leading: const Icon(Icons.cloud_download_outlined),
-                    title: Text(l10n!.restoreCloud),
-                    subtitle: Text(l10n.cloudNotice),
+                    title: Text(l10n?.restoreCloud ?? 'Buluttan Geri Yükle'),
+                    subtitle: Text(
+                      l10n?.cloudNotice ?? 'Şifreli bulut yedeğinden geri yükle',
+                    ),
                     onTap: _isSyncing ? null : () => _restore(cloud: true),
                   ),
                 if (syncConfigured && cloudSyncEnabled) ...[
@@ -606,8 +620,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 const Divider(height: 1),
                 ListTile(
                   leading: Icon(Icons.restore, color: semantic.brass),
-                  title: Text(AppLocalizations.of(context)!.restoreFile),
-                  subtitle: Text(AppLocalizations.of(context)!.restoreEmpty),
+                  title: Text(l10n?.restoreFile ?? 'Dosyadan Geri Yükle'),
+                  subtitle: Text(
+                    l10n?.restoreEmpty ?? 'Geri yükleme için kütüphane boş olmalıdır.',
+                  ),
                   onTap: _isSyncing ? null : () => _restore(cloud: false),
                 ),
                 const Divider(height: 1),
@@ -624,7 +640,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     l10n?.clearLibrarySubtitle ?? 'Tüm verileri sil',
                   ),
                   trailing: const Icon(Icons.chevron_right),
-                  onTap: _isSyncing ? null : _showClearLibraryDialog,
+                  onTap: (_isSyncing || _isExporting)
+                      ? null
+                      : _showClearLibraryDialog,
                 ),
               ],
             ),

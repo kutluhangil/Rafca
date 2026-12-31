@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -10,6 +12,12 @@ class LibraryRepository {
   LibraryRepository(this._db);
 
   final AppDatabase _db;
+  static int _idCounter = 0;
+
+  static String _nextLocalId(String prefix) {
+    _idCounter = (_idCounter + 1) & 0xFFFF;
+    return '${prefix}_${DateTime.now().microsecondsSinceEpoch}_$_idCounter';
+  }
 
   /// Watch all books in the library. Supports filtering and sorting.
   Stream<List<LibraryBook>> watchLibraryBooks({
@@ -176,39 +184,68 @@ class LibraryRepository {
     return query.watchSingle().map((row) => row.read(countExp) ?? 0);
   }
 
-  /// Watch shelves with book count and representative spine colors.
+  /// Watch shelves with confirmed book count and representative spine colors.
+  ///
+  /// Uses a single reactive leftOuterJoin across `shelves` and `user_books` so
+  /// shelf cards update live whenever books are added, moved, or deleted,
+  /// without N+1 queries or pending-review count mismatches.
   Stream<List<LibraryShelf>> watchShelves() {
-    return _db.select(_db.shelves).watch().asyncMap((shelvesList) async {
-      final result = <LibraryShelf>[];
+    final query = _db.select(_db.shelves).join([
+      leftOuterJoin(
+        _db.userBooks,
+        _db.userBooks.shelfId.equalsExp(_db.shelves.id) &
+            _db.userBooks.confidence.equalsValue(MatchConfidence.matched),
+      ),
+    ])..orderBy([
+        OrderingTerm.asc(_db.shelves.sortOrder),
+        OrderingTerm.asc(_db.shelves.createdAt),
+        OrderingTerm.asc(_db.userBooks.shelfPosition),
+        OrderingTerm.asc(_db.userBooks.addedAt),
+      ]);
 
-      for (final shelf in shelvesList) {
-        final books = await (_db.select(_db.userBooks)
-              ..where((u) => u.shelfId.equals(shelf.id)))
-            .get();
+    return query.watch().map((rows) {
+      final shelfOrder = <String>[];
+      final shelfMeta = <String, Shelf>{};
+      final counts = <String, int>{};
+      final colors = <String, List<String>>{};
 
-        final colors = books
-            .map((b) => b.spineColor)
-            .whereType<String>()
-            .take(10)
-            .toList();
-
-        result.add(
-          LibraryShelf(
-            id: shelf.id,
-            name: shelf.name,
-            sortOrder: shelf.sortOrder,
-            createdAt: shelf.createdAt,
-            bookCount: books.length,
-            spineColors: colors,
-          ),
-        );
+      for (final row in rows) {
+        final shelf = row.readTable(_db.shelves);
+        final book = row.readTableOrNull(_db.userBooks);
+        if (!shelfMeta.containsKey(shelf.id)) {
+          shelfOrder.add(shelf.id);
+          shelfMeta[shelf.id] = shelf;
+          counts[shelf.id] = 0;
+          colors[shelf.id] = <String>[];
+        }
+        if (book != null) {
+          counts[shelf.id] = counts[shelf.id]! + 1;
+          final color = book.spineColor;
+          if (color != null && colors[shelf.id]!.length < 10) {
+            colors[shelf.id]!.add(color);
+          }
+        }
       }
 
-      return result;
+      return [
+        for (final id in shelfOrder)
+          LibraryShelf(
+            id: id,
+            name: shelfMeta[id]!.name,
+            sortOrder: shelfMeta[id]!.sortOrder,
+            createdAt: shelfMeta[id]!.createdAt,
+            bookCount: counts[id]!,
+            spineColors: colors[id]!,
+          ),
+      ];
     });
   }
 
   /// Watch a single book by its userBook ID.
+  ///
+  /// Uses `watch()` instead of `watchSingleOrNull()` so corrupted/imported
+  /// duplicate active loan rows can never crash the detail screen with
+  /// `StateError: Too many elements`.
   Stream<LibraryBook?> watchBook(String userBookId) {
     final query = _db.select(_db.userBooks).join([
       leftOuterJoin(
@@ -224,10 +261,13 @@ class LibraryRepository {
         _db.bookLoans.userBookId.equalsExp(_db.userBooks.id) &
             _db.bookLoans.returnedAt.isNull(),
       ),
-    ])..where(_db.userBooks.id.equals(userBookId));
+    ])
+      ..where(_db.userBooks.id.equals(userBookId))
+      ..orderBy([OrderingTerm.desc(_db.bookLoans.loanedAt)]);
 
-    return query.watchSingleOrNull().map((row) {
-      if (row == null) return null;
+    return query.watch().map((rows) {
+      if (rows.isEmpty) return null;
+      final row = rows.first;
       final userBook = row.readTable(_db.userBooks);
       final catalogBook = row.readTableOrNull(_db.catalogBooks);
       final shelf = row.readTableOrNull(_db.shelves);
@@ -328,7 +368,7 @@ class LibraryRepository {
     String? manualAuthor,
     String? spineColor,
   }) async {
-    final userBookId = 'book_${DateTime.now().millisecondsSinceEpoch}';
+    final userBookId = _nextLocalId('book');
     final now = DateTime.now();
 
     await _db.transaction(() async {
@@ -373,21 +413,61 @@ class LibraryRepository {
     return userBookId;
   }
 
-  /// Deletes a book from the user's library and enqueues sync delete.
+  /// Deletes a book (and any dependent loan history rows) from the user's
+  /// library and enqueues sync deletes atomically so SQLite FK constraints
+  /// never fail when deleting a previously loaned book.
+  ///
+  /// Also removes the unreferenced on-device spine crop file after commit so
+  /// long-lived libraries do not leak orphaned storage.
   Future<void> deleteBook(String userBookId) async {
+    String? orphanedCapturePath;
     await _db.transaction(() async {
+      final existing = await (_db.select(_db.userBooks)
+            ..where((u) => u.id.equals(userBookId)))
+          .getSingleOrNull();
+      final candidatePath = existing?.capturePath;
+
+      final loans = await (_db.select(_db.bookLoans)
+            ..where((l) => l.userBookId.equals(userBookId)))
+          .get();
+      if (loans.isNotEmpty) {
+        await (_db.delete(_db.bookLoans)
+              ..where((l) => l.userBookId.equals(userBookId)))
+            .go();
+        for (final loan in loans) {
+          await _db.syncQueueDao.enqueue(
+            entity: SyncEntity.loan,
+            rowId: loan.id,
+            operation: SyncOperation.delete,
+          );
+        }
+      }
       await (_db.delete(_db.userBooks)..where((u) => u.id.equals(userBookId))).go();
       await _db.syncQueueDao.enqueue(
         entity: SyncEntity.userBook,
         rowId: userBookId,
         operation: SyncOperation.delete,
       );
+
+      if (candidatePath != null && candidatePath.isNotEmpty) {
+        final stillReferenced = await (_db.select(_db.userBooks)
+              ..where((u) => u.capturePath.equals(candidatePath))
+              ..limit(1))
+            .getSingleOrNull();
+        if (stillReferenced == null) {
+          orphanedCapturePath = candidatePath;
+        }
+      }
     });
+
+    if (orphanedCapturePath != null) {
+      await _deleteLocalFileQuietly(orphanedCapturePath!);
+    }
   }
 
   /// Creates a new shelf and enqueues sync.
   Future<String> createShelf(String name) async {
-    final id = 'shelf_${DateTime.now().millisecondsSinceEpoch}';
+    final id = _nextLocalId('shelf');
     final now = DateTime.now();
 
     await _db.transaction(() async {
@@ -409,13 +489,30 @@ class LibraryRepository {
     return id;
   }
 
-  /// Deletes a shelf, unlinks its books, and enqueues sync delete.
+  /// Deletes a shelf, unlinks its books, and enqueues sync updates + delete.
   Future<void> deleteShelf(String shelfId) async {
     await _db.transaction(() async {
-      // Unlink books from this shelf
-      await (_db.update(_db.userBooks)..where((u) => u.shelfId.equals(shelfId))).write(
-        const UserBooksCompanion(shelfId: Value(null)),
-      );
+      final affectedBooks = await (_db.select(_db.userBooks)
+            ..where((u) => u.shelfId.equals(shelfId)))
+          .get();
+      // Unlink books from this shelf and mark them pending sync so remote
+      // records do not keep a stale shelf reference.
+      if (affectedBooks.isNotEmpty) {
+        await (_db.update(_db.userBooks)..where((u) => u.shelfId.equals(shelfId)))
+            .write(
+          const UserBooksCompanion(
+            shelfId: Value(null),
+            pendingSync: Value(true),
+          ),
+        );
+        for (final book in affectedBooks) {
+          await _db.syncQueueDao.enqueue(
+            entity: SyncEntity.userBook,
+            rowId: book.id,
+            operation: SyncOperation.upsert,
+          );
+        }
+      }
       // Delete shelf
       await (_db.delete(_db.shelves)..where((s) => s.id.equals(shelfId))).go();
       await _db.syncQueueDao.enqueue(
@@ -483,7 +580,11 @@ class LibraryRepository {
     return _mapRows(rows);
   }
 
-  /// Records a book loan (Faz 11 — Ödünç Ver).
+  /// Records a book loan atomically (Faz 11 — Ödünç Ver).
+  ///
+  /// Closes any stale active loan for the same book inside the same transaction
+  /// so rapid double-taps can never create duplicate active loans or duplicate
+  /// library rows.
   Future<String> loanBook({
     required String userBookId,
     required String borrowerName,
@@ -491,46 +592,70 @@ class LibraryRepository {
     DateTime? dueDate,
     String? notes,
   }) async {
-    final loanId = 'loan_${DateTime.now().millisecondsSinceEpoch}';
+    final loanId = _nextLocalId('loan');
     final now = DateTime.now();
 
-    await _db.into(_db.bookLoans).insert(
+    await _db.transaction(() async {
+      final activeLoans = await (_db.select(_db.bookLoans)
+            ..where(
+              (l) => l.userBookId.equals(userBookId) & l.returnedAt.isNull(),
+            ))
+          .get();
+      for (final existing in activeLoans) {
+        await (_db.update(_db.bookLoans)..where((l) => l.id.equals(existing.id)))
+            .write(
           BookLoansCompanion(
-            id: Value(loanId),
-            userBookId: Value(userBookId),
-            borrowerName: Value(borrowerName),
-            borrowerContact: Value(borrowerContact),
-            loanedAt: Value(now),
-            dueDate: Value(dueDate),
-            notes: Value(notes),
+            returnedAt: Value(now),
             pendingSync: const Value(true),
           ),
         );
+        await _db.syncQueueDao.enqueue(
+          entity: SyncEntity.loan,
+          rowId: existing.id,
+          operation: SyncOperation.upsert,
+        );
+      }
 
-    await _db.syncQueueDao.enqueue(
-      entity: SyncEntity.loan,
-      rowId: loanId,
-      operation: SyncOperation.upsert,
-    );
+      await _db.into(_db.bookLoans).insert(
+            BookLoansCompanion(
+              id: Value(loanId),
+              userBookId: Value(userBookId),
+              borrowerName: Value(borrowerName.trim()),
+              borrowerContact: Value(borrowerContact),
+              loanedAt: Value(now),
+              dueDate: Value(dueDate),
+              notes: Value(notes),
+              pendingSync: const Value(true),
+            ),
+          );
+
+      await _db.syncQueueDao.enqueue(
+        entity: SyncEntity.loan,
+        rowId: loanId,
+        operation: SyncOperation.upsert,
+      );
+    });
 
     return loanId;
   }
 
-  /// Marks an active loan as returned (Faz 11 — İade Al).
+  /// Marks an active loan as returned atomically (Faz 11 — İade Al).
   Future<void> returnBook(String loanId) async {
     final now = DateTime.now();
-    await (_db.update(_db.bookLoans)..where((l) => l.id.equals(loanId))).write(
-      BookLoansCompanion(
-        returnedAt: Value(now),
-        pendingSync: const Value(true),
-      ),
-    );
+    await _db.transaction(() async {
+      await (_db.update(_db.bookLoans)..where((l) => l.id.equals(loanId))).write(
+        BookLoansCompanion(
+          returnedAt: Value(now),
+          pendingSync: const Value(true),
+        ),
+      );
 
-    await _db.syncQueueDao.enqueue(
-      entity: SyncEntity.loan,
-      rowId: loanId,
-      operation: SyncOperation.upsert,
-    );
+      await _db.syncQueueDao.enqueue(
+        entity: SyncEntity.loan,
+        rowId: loanId,
+        operation: SyncOperation.upsert,
+      );
+    });
   }
 
   /// Watches all active loans or full history.
@@ -543,15 +668,44 @@ class LibraryRepository {
     return query.watch();
   }
 
-  /// Completely wipes local library data (userBooks, shelves, scans, syncQueue, bookLoans).
+  /// Completely wipes local library data (userBooks, shelves, scans, syncQueue,
+  /// bookLoans) and deletes associated on-device capture files.
   Future<void> clearAllData() async {
+    final filesToDelete = <String>{};
     await _db.transaction(() async {
+      final books = await _db.select(_db.userBooks).get();
+      for (final b in books) {
+        if (b.capturePath != null && b.capturePath!.isNotEmpty) {
+          filesToDelete.add(b.capturePath!);
+        }
+      }
+      final scans = await _db.select(_db.scans).get();
+      for (final s in scans) {
+        if (s.capturePath != null && s.capturePath!.isNotEmpty) {
+          filesToDelete.add(s.capturePath!);
+        }
+      }
       await _db.delete(_db.bookLoans).go();
       await _db.delete(_db.userBooks).go();
       await _db.delete(_db.shelves).go();
       await _db.delete(_db.scans).go();
       await _db.delete(_db.syncQueueEntries).go();
     });
+
+    for (final path in filesToDelete) {
+      await _deleteLocalFileQuietly(path);
+    }
+  }
+
+  static Future<void> _deleteLocalFileQuietly(String path) async {
+    try {
+      final file = File(path);
+      if (file.existsSync()) {
+        await file.delete();
+      }
+    } catch (_) {
+      // Best-effort cleanup; never fail a committed DB mutation over file I/O.
+    }
   }
 }
 

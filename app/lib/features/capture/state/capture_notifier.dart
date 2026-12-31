@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:permission_handler/permission_handler.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:spine_clustering/spine_clustering.dart';
@@ -5,6 +7,33 @@ import 'package:spine_clustering/spine_clustering.dart';
 import 'capture_state.dart';
 
 part 'capture_notifier.g.dart';
+
+/// Computes roll (side-to-side skew) and pitch (forward/backward tilt from
+/// vertical) in degrees for a phone held parallel to a vertical bookshelf.
+///
+/// Works in both portrait (`|y| >= |x|`) and landscape (`|x| > |y|`):
+/// - Upright portrait facing a vertical shelf `(0, 9.81, 0)` -> `(0°, 0°)`.
+/// - Upright landscape facing a vertical shelf `(±9.81, 0, 0)` -> `(0°, 0°)`.
+/// - Lying flat on a table `(0, 0, ±9.81)` -> `pitch = ±90°` (not leveled).
+({double rollDegrees, double pitchDegrees}) computeShelfTiltDegrees(
+  double x,
+  double y,
+  double z,
+) {
+  final inPlaneMag = math.sqrt(x * x + y * y);
+  final pitch = math.atan2(z, inPlaneMag) * 180.0 / math.pi;
+
+  final double roll;
+  if (y.abs() >= x.abs()) {
+    // Portrait upright (or inverted): gravity mostly along Y; skew is along X.
+    roll = math.atan2(x, y.abs()) * 180.0 / math.pi;
+  } else {
+    // Landscape upright: gravity mostly along X; skew is along Y.
+    roll = math.atan2(y, x.abs()) * 180.0 / math.pi;
+  }
+
+  return (rollDegrees: roll, pitchDegrees: pitch);
+}
 
 @riverpod
 class CaptureController extends _$CaptureController {
@@ -25,16 +54,25 @@ class CaptureController extends _$CaptureController {
     }
   }
 
-  /// Requests camera permission from user.
+  /// Requests camera permission from user, opening OS settings when the
+  /// permission has already been permanently denied so the user is never stuck.
   Future<bool> requestPermission() async {
+    final current = await Permission.camera.status;
+    if (current.isPermanentlyDenied || current.isRestricted) {
+      await openAppSettings();
+      return false;
+    }
+
     final result = await Permission.camera.request();
     if (result.isGranted) {
       state = const CaptureCapturing();
       return true;
-    } else {
-      state = const CapturePermissionRequired();
-      return false;
     }
+    if (result.isPermanentlyDenied || result.isRestricted) {
+      await openAppSettings();
+    }
+    state = const CapturePermissionRequired();
+    return false;
   }
 
   /// Updates roll & pitch angles in degrees, plus stability boolean.

@@ -40,10 +40,20 @@ class MatchSpineInput {
   final String reverse;
   final String languageHint;
 
+  /// Matches `matchd`'s `maxSpineTextRunes = 512` ceiling so dense back-cover
+  /// OCR blocks never cause a whole shelf batch to fail with HTTP 400.
+  static const int maxSpineTextRunes = 512;
+
+  static String _clampText(String value) {
+    final runes = value.runes;
+    if (runes.length <= maxSpineTextRunes) return value;
+    return String.fromCharCodes(runes.take(maxSpineTextRunes));
+  }
+
   Map<String, dynamic> toJson() => {
         'id': id,
-        'forward': forward,
-        'reverse': reverse,
+        'forward': _clampText(forward),
+        'reverse': _clampText(reverse),
         if (languageHint.isNotEmpty) 'language_hint': languageHint,
       };
 }
@@ -197,18 +207,40 @@ class MatchApiClient {
     String? baseUrl,
     http.Client? httpClient,
   })  : baseUrl = (baseUrl ?? defaultMatchApiBaseUrl).replaceAll(RegExp(r'/+$'), ''),
-        _client = httpClient ?? http.Client();
+        _client = httpClient ?? http.Client(),
+        _ownsClient = httpClient == null;
 
   final String baseUrl;
   final http.Client _client;
+  final bool _ownsClient;
 
-  /// Sends a single batch of OCR spine texts to `POST /v1/match`.
+  /// Stay comfortably below `matchd`'s `maxSpinesPerBatch = 100` and 1 MiB body
+  /// limit so wide bookcases never fail with HTTP 400 / 413.
+  static const int maxBatchSize = 50;
+
+  /// Sends OCR spine texts to `POST /v1/match`, chunking oversized shelves into
+  /// server-safe batches automatically.
   Future<List<MatchSpineResponse>> matchSpines(
     List<MatchSpineInput> spines, {
     Duration timeout = const Duration(seconds: 15),
   }) async {
     if (spines.isEmpty) return const [];
 
+    final allResponses = <MatchSpineResponse>[];
+    for (var start = 0; start < spines.length; start += maxBatchSize) {
+      final end = (start + maxBatchSize < spines.length)
+          ? start + maxBatchSize
+          : spines.length;
+      final chunk = spines.sublist(start, end);
+      allResponses.addAll(await _matchBatch(chunk, timeout: timeout));
+    }
+    return allResponses;
+  }
+
+  Future<List<MatchSpineResponse>> _matchBatch(
+    List<MatchSpineInput> spines, {
+    required Duration timeout,
+  }) async {
     final uri = Uri.parse('$baseUrl/v1/match');
     final response = await _client
         .post(
@@ -234,6 +266,13 @@ class MatchApiClient {
         .whereType<Map<String, dynamic>>()
         .map(MatchSpineResponse.fromJson)
         .toList();
+  }
+
+  /// Releases the underlying HTTP connection pool when owned by this client.
+  void close() {
+    if (_ownsClient) {
+      _client.close();
+    }
   }
 
   /// Sends a single user-approved spine crop to `POST /v1/enhance` for VLM transcription.
@@ -306,5 +345,7 @@ class MatchApiClient {
 }
 
 final matchApiClientProvider = Provider<MatchApiClient>((ref) {
-  return MatchApiClient();
+  final client = MatchApiClient();
+  ref.onDispose(client.close);
+  return client;
 });

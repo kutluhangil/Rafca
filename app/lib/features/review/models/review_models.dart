@@ -107,9 +107,11 @@ class ReviewItem {
     MatchConfidence? confidence,
     double? confidenceScore,
     ReviewCandidateBook? selectedBook,
+    bool clearSelectedBook = false,
     List<ReviewCandidateBook>? alternatives,
     String? manualTitle,
     String? manualAuthor,
+    bool clearManual = false,
     bool? isDiscarded,
   }) {
     return ReviewItem(
@@ -119,10 +121,12 @@ class ReviewItem {
       rawText: rawText ?? this.rawText,
       confidence: confidence ?? this.confidence,
       confidenceScore: confidenceScore ?? this.confidenceScore,
-      selectedBook: selectedBook ?? this.selectedBook,
+      selectedBook: clearSelectedBook
+          ? null
+          : (selectedBook ?? this.selectedBook),
       alternatives: alternatives ?? this.alternatives,
-      manualTitle: manualTitle ?? this.manualTitle,
-      manualAuthor: manualAuthor ?? this.manualAuthor,
+      manualTitle: clearManual ? null : (manualTitle ?? this.manualTitle),
+      manualAuthor: clearManual ? null : (manualAuthor ?? this.manualAuthor),
       isDiscarded: isDiscarded ?? this.isDiscarded,
     );
   }

@@ -44,14 +44,20 @@ class ArLensController extends StateNotifier<ArLensState> {
   /// Activates the AR lens and initializes the index from the library.
   Future<void> startLens() async {
     final books = await repo.getAllBooks();
+    if (!mounted) return;
     engine.updateIndex(books);
     state = state.copyWith(isActive: true, items: []);
   }
 
   /// Deactivates the AR lens and clears HUD items.
   void stopLens() {
+    if (!mounted) return;
     state = state.copyWith(isActive: false, isProcessing: false, items: []);
   }
+
+  /// Cheap synchronous pre-check so camera stream callbacks can skip copying
+  /// multi-megabyte YUV frame buffers while throttled or busy.
+  bool get canAcceptFrame => mounted && !_shouldDropFrame();
 
   bool _shouldDropFrame() {
     if (!state.isActive || state.isProcessing) return true;
@@ -72,7 +78,7 @@ class ArLensController extends StateNotifier<ArLensState> {
     required int imageWidth,
     required int imageHeight,
   }) async {
-    if (_shouldDropFrame()) return;
+    if (!canAcceptFrame) return;
 
     state = state.copyWith(isProcessing: true);
 
@@ -83,13 +89,16 @@ class ArLensController extends StateNotifier<ArLensState> {
         imageWidth: imageWidth,
         imageHeight: imageHeight,
       );
+      if (!mounted || !state.isActive) return;
       _publishElements(
         elements,
         effectiveWidth: imageWidth,
         effectiveHeight: imageHeight,
       );
     } catch (_) {
-      state = state.copyWith(isProcessing: false);
+      if (mounted) {
+        state = state.copyWith(isProcessing: false);
+      }
     }
   }
 
@@ -103,7 +112,7 @@ class ArLensController extends StateNotifier<ArLensState> {
     required int formatRawValue,
     required int bytesPerRow,
   }) async {
-    if (_shouldDropFrame()) return;
+    if (!canAcceptFrame) return;
     if (bytes.isEmpty || imageWidth <= 0 || imageHeight <= 0) return;
 
     state = state.copyWith(isProcessing: true);
@@ -117,6 +126,7 @@ class ArLensController extends StateNotifier<ArLensState> {
         formatRawValue: formatRawValue,
         bytesPerRow: bytesPerRow,
       );
+      if (!mounted || !state.isActive) return;
 
       final isQuarterTurn = rotationDegrees == 90 || rotationDegrees == 270;
       final effectiveWidth = isQuarterTurn ? imageHeight : imageWidth;
@@ -128,7 +138,9 @@ class ArLensController extends StateNotifier<ArLensState> {
         effectiveHeight: effectiveHeight,
       );
     } catch (_) {
-      state = state.copyWith(isProcessing: false);
+      if (mounted) {
+        state = state.copyWith(isProcessing: false);
+      }
     }
   }
 

@@ -116,7 +116,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
             _selectedStatus == null &&
             !_isOnLoanFilter &&
             widget.initialShelfId == null) {
-          return _buildEmptyState(context);
+          return _buildEmptyState(context, pendingCount: pendingCount);
         }
 
         return _buildPopulatedState(
@@ -131,7 +131,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
   }
 
   /// Empty state in Apple iOS 26 style.
-  Widget _buildEmptyState(BuildContext context) {
+  Widget _buildEmptyState(BuildContext context, {int pendingCount = 0}) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final semantic = context.spineColors;
@@ -153,6 +153,13 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
               mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
+                if (pendingCount > 0) ...[
+                  PendingReviewsBanner(
+                    count: pendingCount,
+                    onTap: () => _openPendingReviews(context),
+                  ),
+                  const SizedBox(height: SpineSpacing.lg),
+                ],
                 Text(
                   l10n?.goodEvening ?? 'İyi akşamlar.',
                   style: SpineTypography.headlineMedium,
@@ -722,7 +729,9 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
   }
 
   void _openBookDetail(BuildContext context, String userBookId) {
-    context.push('${Routes.bookDetail}?id=$userBookId');
+    context.push(
+      '${Routes.bookDetail}?id=${Uri.encodeQueryComponent(userBookId)}',
+    );
   }
 
   Color _parseHex(String? hex) {

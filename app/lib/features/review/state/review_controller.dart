@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/legacy.dart';
 
@@ -16,6 +18,7 @@ class ReviewStateNotifier extends StateNotifier<ReviewBatch> {
           if (item.id == itemId)
             item.copyWith(
               selectedBook: book,
+              clearManual: true,
               confidence: MatchConfidence.matched,
               confidenceScore: 0.95,
             )
@@ -34,7 +37,7 @@ class ReviewStateNotifier extends StateNotifier<ReviewBatch> {
             item.copyWith(
               manualTitle: title.trim(),
               manualAuthor: author.trim(),
-              selectedBook: null,
+              clearSelectedBook: true,
               confidence: MatchConfidence.matched,
               confidenceScore: 1.0,
             )
@@ -178,6 +181,7 @@ class ReviewStateNotifier extends StateNotifier<ReviewBatch> {
     final discarded = state.items.where((i) => i.isDiscarded).toList();
     if (resolved.isEmpty && discarded.isEmpty) return 0;
 
+    final orphanedPaths = <String>[];
     await db.transaction(() async {
       for (final item in resolved) {
         int? catalogBookId;
@@ -215,6 +219,21 @@ class ReviewStateNotifier extends StateNotifier<ReviewBatch> {
       }
 
       for (final item in discarded) {
+        final loans = await (db.select(db.bookLoans)
+              ..where((l) => l.userBookId.equals(item.id)))
+            .get();
+        if (loans.isNotEmpty) {
+          await (db.delete(db.bookLoans)
+                ..where((l) => l.userBookId.equals(item.id)))
+              .go();
+          for (final loan in loans) {
+            await db.syncQueueDao.enqueue(
+              entity: SyncEntity.loan,
+              rowId: loan.id,
+              operation: SyncOperation.delete,
+            );
+          }
+        }
         await (db.delete(db.userBooks)..where((u) => u.id.equals(item.id)))
             .go();
         await db.syncQueueDao.enqueue(
@@ -222,8 +241,20 @@ class ReviewStateNotifier extends StateNotifier<ReviewBatch> {
           rowId: item.id,
           operation: SyncOperation.delete,
         );
+        if (item.cropPath.isNotEmpty) {
+          orphanedPaths.add(item.cropPath);
+        }
       }
     });
+
+    for (final path in orphanedPaths) {
+      try {
+        final file = File(path);
+        if (file.existsSync()) {
+          await file.delete();
+        }
+      } catch (_) {}
+    }
 
     return resolved.length;
   }

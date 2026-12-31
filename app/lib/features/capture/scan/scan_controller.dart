@@ -8,6 +8,53 @@ import 'package:spine_clustering/spine_clustering.dart';
 
 import 'ocr_engine.dart';
 
+/// Deterministic cross-run FNV-1a synthetic catalog ID in the high 30-bit space
+/// `[0x40000000, 0x7FFFFFFF]` so offline / ISBN-cached rows stay stable across
+/// app restarts and never collide with low positive Postgres sequence IDs.
+int stableSyntheticCatalogId(String key) {
+  var hash = 0x811c9dc5;
+  for (final codeUnit in key.codeUnits) {
+    hash ^= codeUnit & 0xFF;
+    hash = (hash * 0x01000193) & 0xFFFFFFFF;
+  }
+  return 0x40000000 | (hash & 0x3FFFFFFF);
+}
+
+({int width, int height})? _decodeDimensionsTask(Uint8List bytes) {
+  final raw = img.decodeImage(bytes);
+  if (raw == null) return null;
+  final baked = img.bakeOrientation(raw);
+  return (width: baked.width, height: baked.height);
+}
+
+List<({String id, Uint8List pngBytes, String hexColor})> _cropSpinesBatchTask(
+  ({
+    Uint8List bytes,
+    List<({String id, int x, int y, int width, int height})> rects,
+  }) args,
+) {
+  final raw = img.decodeImage(args.bytes);
+  if (raw == null) return const [];
+  final decoded = img.bakeOrientation(raw);
+
+  final out = <({String id, Uint8List pngBytes, String hexColor})>[];
+  for (final rect in args.rects) {
+    final x = rect.x.clamp(0, math.max(0, decoded.width - 1)).toInt();
+    final y = rect.y.clamp(0, math.max(0, decoded.height - 1)).toInt();
+    final w = math.min(rect.width, decoded.width - x).toInt();
+    final h = math.min(rect.height, decoded.height - y).toInt();
+    if (w < 2 || h < 2) continue;
+
+    final cropped = img.copyCrop(decoded, x: x, y: y, width: w, height: h);
+    out.add((
+      id: rect.id,
+      pngBytes: Uint8List.fromList(img.encodePng(cropped)),
+      hexColor: ScanController._extractDominantColor(cropped),
+    ));
+  }
+  return out;
+}
+
 class ScanResult {
   const ScanResult({
     required this.candidates,
@@ -48,13 +95,13 @@ class ScanController {
 
     onProgress(0.05, 'GÖRÜNTÜ YÜKLENİYOR...');
     final bytes = await file.readAsBytes();
-    final decoded = img.decodeImage(bytes);
-    if (decoded == null) {
+    final dims = await compute(_decodeDimensionsTask, bytes);
+    if (dims == null) {
       throw StateError('Görüntü çözülemedi.');
     }
 
-    final origW = decoded.width;
-    final origH = decoded.height;
+    final origW = dims.width;
+    final origH = dims.height;
     final allElements = <OcrTextElement>[];
 
     // 4 rotations for text detection per SPINE_BLUEPRINT.md 7.3 step 1
@@ -82,44 +129,52 @@ class ScanController {
       detectedSoFar: candidates,
     );
 
-    // Step 9: Crop candidates and extract dominant colors
+    // Step 9: Crop candidates and extract dominant colors off the main isolate
     final appDir = await getApplicationDocumentsDirectory();
     final capturesDir = Directory(p.join(appDir.path, 'spine', 'captures'));
     if (!capturesDir.existsSync()) {
       capturesDir.createSync(recursive: true);
     }
 
-    final timestamp = DateTime.now().millisecondsSinceEpoch;
-    final cropPaths = <String, String>{};
-    final dominantColors = <String, String>{};
-
-    for (var i = 0; i < candidates.length; i++) {
-      final cand = candidates[i];
-      final prog = 0.70 + (i / math.max(1, candidates.length)) * 0.25;
-      onProgress(prog, 'SIRT AYRIŞTIRILIYOR [${cand.id}]...');
-
+    final rects = <({String id, int x, int y, int width, int height})>[];
+    for (final cand in candidates) {
       final margin = cand.bbox.width * 0.04;
-      final clampedBox =
-          cand.bbox.expand(margin).clampTo(decoded.width, decoded.height);
-
+      final clampedBox = cand.bbox.expand(margin).clampTo(origW, origH);
       final cropW = clampedBox.width.round();
       final cropH = clampedBox.height.round();
-
       if (cropW >= 2 && cropH >= 2) {
-        final cropped = img.copyCrop(
-          decoded,
+        rects.add((
+          id: cand.id,
           x: clampedBox.left.round(),
           y: clampedBox.top.round(),
           width: cropW,
           height: cropH,
-        );
+        ));
+      }
+    }
 
-        final cropFilename = 'spine_${timestamp}_${cand.id}.png';
+    final timestamp = DateTime.now().microsecondsSinceEpoch;
+    final cropPaths = <String, String>{};
+    final dominantColors = <String, String>{};
+
+    if (rects.isNotEmpty) {
+      onProgress(0.75, 'SIRTLAR AYRIŞTIRILIYOR...');
+      final croppedResults = await compute(_cropSpinesBatchTask, (
+        bytes: bytes,
+        rects: rects,
+      ));
+
+      for (var i = 0; i < croppedResults.length; i++) {
+        final item = croppedResults[i];
+        final prog = 0.80 + (i / math.max(1, croppedResults.length)) * 0.18;
+        onProgress(prog, 'SIRT KAYDEDİLİYOR [${item.id}]...');
+
+        final cropFilename = 'spine_${timestamp}_${item.id}.png';
         final cropFile = File(p.join(capturesDir.path, cropFilename));
-        await cropFile.writeAsBytes(img.encodePng(cropped));
+        await cropFile.writeAsBytes(item.pngBytes);
 
-        cropPaths[cand.id] = cropFile.path;
-        dominantColors[cand.id] = _extractDominantColor(cropped);
+        cropPaths[item.id] = cropFile.path;
+        dominantColors[item.id] = item.hexColor;
       }
     }
 
