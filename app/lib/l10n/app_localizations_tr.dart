@@ -12,19 +12,19 @@ class AppLocalizationsTr extends AppLocalizations {
   String get appName => 'Rafça';
 
   @override
-  String get cancel => 'İPTAL';
+  String get cancel => 'İptal';
 
   @override
-  String get save => 'KAYDET';
+  String get save => 'Kaydet';
 
   @override
-  String get delete => 'SİL';
+  String get delete => 'Sil';
 
   @override
-  String get remove => 'KALDIR';
+  String get remove => 'Kaldır';
 
   @override
-  String get edit => 'DÜZENLE';
+  String get edit => 'Düzenle';
 
   @override
   String get search => 'Ara...';
@@ -33,7 +33,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get close => 'Kapat';
 
   @override
-  String get confirm => 'ONAYLA';
+  String get confirm => 'Onayla';
 
   @override
   String get retry => 'Yeniden Dene';
@@ -42,25 +42,16 @@ class AppLocalizationsTr extends AppLocalizations {
   String get unknown => 'Bilinmiyor';
 
   @override
-  String get notSpecified => 'Belirtilmemiş';
-
-  @override
   String get error => 'Hata';
 
   @override
   String get success => 'Başarılı';
 
   @override
-  String get libraryTab => 'Kütüphane';
-
-  @override
-  String get shelvesTab => 'Raflar';
+  String get libraryTab => 'Kitaplık';
 
   @override
   String get scanShelf => 'Raf Tara';
-
-  @override
-  String get designGallery => 'Tasarım Galerisi';
 
   @override
   String get settings => 'Ayarlar';
@@ -75,19 +66,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get cameraLevel => 'Kamera Düz';
 
   @override
-  String get cameraTooTilted => 'Kamera Çok Eğik';
-
-  @override
-  String get holdSteady => 'Sabit Tutun';
-
-  @override
   String get adjustCrop => 'Kırpımı Ayarla';
 
   @override
   String get dragCorners => 'Köşeleri raf kenarlarına sürükleyin';
 
   @override
-  String get scanButton => 'TARA';
+  String get scanButton => 'Tara';
 
   @override
   String get processing => 'İşleniyor...';
@@ -103,31 +88,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get grantPermission => 'İzin Ver';
 
   @override
-  String get processingTitle => 'Raf Analiz Ediliyor';
-
-  @override
-  String get perspectiveCorrection => 'Perspektif düzeltiliyor';
-
-  @override
-  String get runningOcr => 'Sırt metinleri okunuyor (OCR)';
-
-  @override
-  String get segmentingSpines => 'Kitap sırtları ayrıştırılıyor';
-
-  @override
-  String get matchingCatalog => 'Katalogla eşleştiriliyor';
-
-  @override
-  String get processingComplete => 'Tamamlandı';
-
-  @override
   String get scanResultsTitle => 'Tarama Sonuçları';
-
-  @override
-  String get viewOriginalPhoto => 'Orijinal Fotoğrafı Göster';
-
-  @override
-  String get hideOriginalPhoto => 'Orijinal Fotoğrafı Gizle';
 
   @override
   String get matchedGroup => 'Eşleşen Kitaplar';
@@ -140,16 +101,13 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String reviewIssuesButton(int count) {
-    return '$count SORUNU İNCELE';
+    return '$count sorunu incele';
   }
 
   @override
   String addMatchedBooksButton(int count) {
-    return '$count KİTABI EKLE';
+    return '$count kitabı ekle';
   }
-
-  @override
-  String get reviewSheetTitle => 'Baskı Düzeltme';
 
   @override
   String get suggestedEditions => 'Önerilen Baskılar';
@@ -176,24 +134,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get authorLabel => 'Yazar';
 
   @override
-  String get publisherLabel => 'Yayınevi';
-
-  @override
-  String get yearLabel => 'Basım Yılı';
-
-  @override
-  String get isbnLabel => 'ISBN';
-
-  @override
-  String get saveToLibrary => 'Kütüphaneye Ekle';
-
-  @override
-  String get goodEvening => 'İyi akşamlar.';
-
-  @override
-  String get libraryQuiet => 'Kütüphane sessiz.';
-
-  @override
   String get scanFirstShelf => 'İlk Rafınızı Tarayın';
 
   @override
@@ -218,9 +158,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get filterRead => 'Okundu';
 
   @override
-  String get filterAbandoned => 'Bırakıldı';
-
-  @override
   String get noResults => 'Aramanızla eşleşen kitap bulunamadı.';
 
   @override
@@ -232,17 +169,8 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get bookDetailTitle => 'Kitap Detayı';
-
-  @override
-  String get proofOfCapture => 'PROOF OF CAPTURE';
-
-  @override
   String get proofOfCaptureDesc =>
       'Fiziksel raf taramasından elde edilen sırt kırpımı';
-
-  @override
-  String get readingStatusLabel => 'Okuma Durumu';
 
   @override
   String get shelfLabel => 'Bulunduğu Raf';
@@ -252,9 +180,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get editDetails => 'Bilgileri Düzenle';
-
-  @override
-  String get removeFromLibrary => 'Kütüphaneden Kaldır';
 
   @override
   String get deleteConfirmTitle => 'Kitabı Kaldır';
@@ -294,9 +219,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get shareCollectionTitle => 'Koleksiyonu Paylaş';
 
   @override
-  String get shareShelfTitle => 'Rafı Paylaş';
-
-  @override
   String get autumnCollection => 'Koleksiyon';
 
   @override
@@ -310,9 +232,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get shareMessage => 'Mesaj';
-
-  @override
-  String get imageSaved => 'Görsel kaydedildi';
 
   @override
   String shareTextSummary(int count) {
@@ -433,13 +352,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get libraryCleared => 'Kütüphane temizlendi.';
 
   @override
-  String get exportSuccess => 'Veriler dışa aktarıldı.';
-
-  @override
   String get aboutSection => 'Hakkında & Gizlilik';
-
-  @override
-  String get appVersion => 'Sürüm';
 
   @override
   String get privacyStatement => 'Gizlilik Sözleşmesi';
@@ -455,9 +368,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get filterOnLoan => 'Ödünçtekiler';
 
   @override
-  String get sortBy => 'Sırala';
-
-  @override
   String get sortShelfPosition => 'Fiziksel Raf Sırası';
 
   @override
@@ -470,14 +380,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get sortAuthor => 'Yazar (A-Z)';
 
   @override
-  String shelfPositionBadge(int position) {
-    return 'Raf Sırası #$position';
-  }
-
-  @override
-  String get loanSectionTitle => 'ÖDÜNÇ TAKİPÇİSİ';
-
-  @override
   String get loanBook => 'Ödünç Ver';
 
   @override
@@ -485,9 +387,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get loanStatusActive => 'Ödünç Verildi';
-
-  @override
-  String get loanStatusAvailable => 'Kütüphanede Mevcut';
 
   @override
   String get borrowerName => 'Ödünç Alan Kişi';
@@ -509,12 +408,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get loanNotesHint => 'İsteğe bağlı not...';
-
-  @override
-  String get loanSuccess => 'Kitap ödünç verildi olarak kaydedildi.';
-
-  @override
-  String get returnSuccess => 'Kitap kütüphaneye iade alındı.';
 
   @override
   String get loanDate => 'Veriliş Tarihi';
@@ -588,9 +481,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get isbnNotFound => 'ISBN ile eşleşen kitap bulunamadı.';
 
   @override
-  String get searchingIsbn => 'ISBN sorgulanıyor...';
-
-  @override
   String get invalidIsbn => 'Geçersiz ISBN numarası.';
 
   @override
@@ -616,9 +506,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get arStatusOwnedUnread => 'Okuma Listenizde';
 
   @override
-  String get arStatusNotOwned => 'Kütüphanede Yok';
-
-  @override
   String get arAddToWishlist => 'İstek Listesine Ekle';
 
   @override
@@ -631,44 +518,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get unknownAuthor => 'Bilinmeyen Yazar';
 
   @override
-  String get unknownVolume => 'Bilinmeyen Eser';
-
-  @override
-  String get archivalLogTitle => 'İŞLEM GÜNLÜĞÜ / ARCHIVAL LOG';
-
-  @override
-  String get scanStartedLog => 'TARAMA BAŞLATILIYOR...';
-
-  @override
-  String get loadingImageLog => 'GÖRÜNTÜ YÜKLENİYOR...';
-
-  @override
-  String runningOcrLog(int degrees) {
-    return 'OCR ÇALIŞTIRILIYOR [$degrees°]...';
-  }
-
-  @override
-  String get clusteringLog => 'METİN BLOKLARI KÜMELENİYOR...';
-
-  @override
-  String spinesDetectedLog(int count) {
-    return '$count SIRT ADAYI TESPİT EDİLDİ.';
-  }
-
-  @override
-  String extractingSpineLog(String id) {
-    return 'SIRT AYRIŞTIRILIYOR [$id]...';
-  }
-
-  @override
-  String get matchingServerLog => 'KATALOG SERVİSİYLE EŞLEŞTİRİLİYOR...';
-
-  @override
-  String get offlineFallbackLog =>
-      'ÇEVRİMDIŞI MOD: YEREL OCR ÇIKTISI KULLANILIYOR.';
-
-  @override
-  String get scanCompleteLog => 'İŞLEM TAMAMLANDI.';
+  String get offlineResultsHint =>
+      'Çevrimdışısınız. Başlıklar telefonda okunan metinden dolduruldu.';
 
   @override
   String sourceImageHeader(int count) {
@@ -758,24 +609,10 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get bookNotFoundTitle => 'Kitap Bulunamadı';
-
-  @override
   String get bookNotFoundDesc => 'Kitap kaydı silinmiş veya bulunamadı.';
 
   @override
   String get spinePhotoNotFound => 'SIRT FOTOĞRAFI BULUNAMADI';
-
-  @override
-  String editionYear(int year) {
-    return '$year BASKISI';
-  }
-
-  @override
-  String get archiveRecord => 'ARŞİV KAYDI';
-
-  @override
-  String get viewDetails => 'Detayları Görüntüle';
 
   @override
   String get privacyBullets =>
@@ -783,37 +620,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get onboardingSkip => 'Atla';
-
-  @override
-  String get onboardingNext => 'Devam Et';
-
-  @override
-  String get onboardingGetStarted => 'Başla';
-
-  @override
-  String get onboardingWelcomeTitle => 'Kütüphaneniz, dijitalleşti.';
-
-  @override
-  String get onboardingWelcomeBody =>
-      'Fiziksel raflarınızı tek bir fotoğrafla aranabilir bir arşive dönüştürün.';
-
-  @override
-  String get onboardingScanTitle => 'Her sırtı anında tanıyın.';
-
-  @override
-  String get onboardingScanBody =>
-      'Cihaz içi OCR başlıkları doğrudan raf fotoğrafından okur — ham görüntüler telefonunuzdan asla çıkmaz.';
-
-  @override
-  String get onboardingScanBadge => 'CİHAZDA OCR · GÖRÜNTÜ YÜKLENMEZ';
-
-  @override
-  String get onboardingCollectionTitle =>
-      'Rafına veya rengine göre düzenleyin.';
-
-  @override
-  String get onboardingCollectionBody =>
-      'Okuma durumunu, fiziksel raf sırasını ve ödünç verdiğiniz kitapları takip edin; arşivinizi dilediğinizde dışa aktarın.';
 
   @override
   String get cloudSyncNotConfigured =>
@@ -842,4 +648,166 @@ class AppLocalizationsTr extends AppLocalizations {
   String cloudSyncFailed(String error) {
     return 'Senkronizasyon tamamlanamadı: $error';
   }
+
+  @override
+  String get allShelves => 'Bütün kitaplar';
+
+  @override
+  String get manageShelves => 'Rafları düzenle';
+
+  @override
+  String get browseCovers => 'Kapaklara göz at';
+
+  @override
+  String get moreActions => 'Diğer';
+
+  @override
+  String get emptyShelfTitle => 'Rafınız henüz boş';
+
+  @override
+  String bookLocation(String shelf, int position) {
+    return '$shelf, soldan $position. kitap';
+  }
+
+  @override
+  String bookPosition(int position) {
+    return 'Soldan $position. kitap';
+  }
+
+  @override
+  String get bookInfo => 'Kitap bilgileri';
+
+  @override
+  String onLoanTo(String name) {
+    return 'Ödünçte: $name';
+  }
+
+  @override
+  String get dragToTurn => 'Çevirmek için sürükleyin';
+
+  @override
+  String addBooksCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kitabı ekle',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reviewResultsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sonucu incele',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String spinesFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sırt bulundu',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noSpinesFound => 'Sırt bulunamadı';
+
+  @override
+  String get noSpinesFoundHint => 'Rafa biraz yaklaşıp yeniden çekin.';
+
+  @override
+  String get scanAgain => 'Yeniden tara';
+
+  @override
+  String get tourReplay => 'Turu yeniden izle';
+
+  @override
+  String get tourReplaySubtitle =>
+      'Örnek kitaplıkla açılır, kitaplarınıza dokunmaz';
+
+  @override
+  String get tourWelcomeTitle => 'Rafça’ya hoş geldiniz';
+
+  @override
+  String get tourWelcomeBody =>
+      'Örnek bir rafla kısa bir tur yapalım. Bu kitaplar kurgusal ve kendi kitaplığınıza eklenmez.';
+
+  @override
+  String get tourStart => 'Tura başla';
+
+  @override
+  String get tourScanTitle => 'Rafı tarayın';
+
+  @override
+  String get tourScanBody =>
+      'Düğmeye basın. Sırtlar telefonunuzda okunur, fotoğraf cihazınızda kalır.';
+
+  @override
+  String get tourOpenTitle => 'Bir kitaba dokunun';
+
+  @override
+  String get tourOpenBody =>
+      'Kitaplığınız rafın önünde durur. Sayfayı yukarı ve aşağı çekebilirsiniz.';
+
+  @override
+  String get tourBrowseTitle => 'Kapaklara göz atın';
+
+  @override
+  String get tourBrowseBody =>
+      'Arama alanının yanındaki düğmeye dokunun. Ekran, seçtiğiniz kitabın rengini alır.';
+
+  @override
+  String get tourDoneTitle => 'Sıra sizin rafınızda';
+
+  @override
+  String get tourDoneBody =>
+      'Örnek kitaplar kaldırılacak. Turu Ayarlar’dan yeniden izleyebilirsiniz.';
+
+  @override
+  String get tourScanMine => 'Rafımı tara';
+
+  @override
+  String get tourLater => 'Daha sonra';
+
+  @override
+  String get demoShelfLiving => 'Salon';
+
+  @override
+  String get demoShelfStudy => 'Çalışma odası';
+
+  @override
+  String get demoBookRaven => 'Kuzgun Kulesi’nin Çırağı';
+
+  @override
+  String get demoBookSand => 'Kum Denizi';
+
+  @override
+  String get demoBookAsh => 'Kül Dağına Yolculuk';
+
+  @override
+  String get demoBookEye => 'Duvardaki Göz';
+
+  @override
+  String get demoBookFog => 'Sis Sokağı Dosyası';
+
+  @override
+  String get demoBookPlanet => 'Küçük Gezegenin Bahçıvanı';
+
+  @override
+  String get demoBookWhale => 'Beyaz Derinlik';
+
+  @override
+  String get demoBookStairs => 'Vicdanın Merdiveni';
+
+  @override
+  String get demoBookCoat => 'Yeşil Paltolu Kadın';
+
+  @override
+  String get demoBookClocks => 'Geciken Saatler Dairesi';
 }

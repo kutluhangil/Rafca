@@ -3,6 +3,17 @@
 Kaynak plan: `SPINE_BLUEPRINT.md`. Her fazın sonunda kabul kriterleri burada
 işaretlenir.
 
+## 31 Aralık 2026 — Vizör: uygulama arayüzü baştan tasarlandı
+
+- [x] Ana ekran: tam ekran raf, sürüklenen "Kitaplık" sayfası ve deklanşör (`HomeScreen`, `LibraryScreen`, `ShelfScene`). Raf seçimi başlık menüsünde, sıralama/barkod/paylaşım "Diğer" menüsünde.
+- [x] Kitap detayı: bulanık raf önünde dönen 3B kitap ve cam panel. Raf, baskı, ödünç kaydı, sırt fotoğrafı, düzenleme ve kaldırma "Kitap bilgileri" sayfasında.
+- [x] Kapaklara göz atma (`/browse`) ve tarama paneli (`ScanPanel`). Bütün sırtlar eşleştiyse tek dokunuşla eklenir, değilse inceleme ekranı açılır.
+- [x] İlk açılış turu: 10 kurgusal kitap, Gemini kapakları, bellekteki `DemoLibraryRepository`. Ayarlar'dan yeniden izlenir; testler gerçek veritabanına yazılmadığını doğrular.
+- [x] Kaldırılanlar: `OnboardingScreen`, `BookCard`, ana ekrandaki sekme çubuğu ve tema düğmesi (tema Ayarlar'da), kullanılmayan 40+ metin.
+- [x] Doğrulama: `flutter analyze` hatasız, `flutter test` yeşil, Chrome'da TR/açık ve EN/koyu tur baştan sona gezildi.
+- [ ] Gerçek telefonda deneme: raf kaydırma ve bulanıklık performansı, kamera ile tarama paneli.
+- [ ] Mağaza ekran görüntüleri ve tanıtım sitesi hâlâ eski arayüzü gösteriyor.
+
 ## 31 Aralık 2026 — Canlı Landing Page (`https://rafca.kutluhangil.dev`)
 
 - [x] `site/` dizininde Vite + React 19 + TypeScript + Tailwind CSS v4 + shadcn (`/src/components/ui`) tabanlı canlı, animasyonlu landing page oluşturuldu.

@@ -2,11 +2,14 @@ import 'dart:io';
 
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/database/tables.dart';
+import '../../../core/preferences/app_preferences.dart';
 import '../../review/models/review_models.dart';
 import '../models/library_models.dart';
+import 'demo_library.dart';
 
 class LibraryRepository {
   LibraryRepository(this._db);
@@ -709,9 +712,13 @@ class LibraryRepository {
   }
 }
 
+/// The reader's library, or the sample library while the first-run tour is on
+/// screen. The switch lives here so no screen has to know about the tour.
 final libraryRepositoryProvider = Provider<LibraryRepository>((ref) {
-  final db = ref.watch(appDatabaseProvider);
-  return LibraryRepository(db);
+  if (!ref.watch(onboardingCompletedProvider)) {
+    return ref.watch(demoLibraryProvider);
+  }
+  return LibraryRepository(ref.watch(appDatabaseProvider));
 });
 
 typedef LibraryFilterParams = ({
@@ -735,6 +742,11 @@ final libraryBooksProvider = StreamProvider.autoDispose.family<List<LibraryBook>
   },
 );
 
+final libraryBookProvider =
+    StreamProvider.autoDispose.family<LibraryBook?, String>(
+  (ref, id) => ref.watch(libraryRepositoryProvider).watchBook(id),
+);
+
 final libraryShelvesProvider = StreamProvider.autoDispose<List<LibraryShelf>>((ref) {
   final repo = ref.watch(libraryRepositoryProvider);
   return repo.watchShelves();
@@ -744,3 +756,6 @@ final pendingReviewCountProvider = StreamProvider.autoDispose<int>((ref) {
   final repo = ref.watch(libraryRepositoryProvider);
   return repo.watchPendingReviewCount();
 });
+
+/// The shelf the reader is standing in front of; null shows every book.
+final selectedShelfProvider = StateProvider<String?>((ref) => null);

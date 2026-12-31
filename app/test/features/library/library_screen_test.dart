@@ -5,9 +5,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rafca/core/database/app_database.dart';
 import 'package:rafca/core/database/tables.dart';
-import 'package:rafca/design/components/book_card.dart';
+import 'package:rafca/design/components/book_cover.dart';
 import 'package:rafca/design/components/primary_button.dart';
 import 'package:rafca/design/theme/spine_theme.dart';
+import 'package:rafca/features/library/models/library_models.dart';
 import 'package:rafca/features/library/screens/library_screen.dart';
 import 'package:rafca/l10n/app_localizations.dart';
 
@@ -48,15 +49,14 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
 
-      expect(find.text('İyi akşamlar.'), findsOneWidget);
-      expect(find.text('Kütüphane sessiz.'), findsOneWidget);
+      expect(find.text('Rafınız henüz boş'), findsOneWidget);
       expect(find.byType(PrimaryButton), findsOneWidget);
 
       await tester.pumpWidget(const SizedBox());
       await tester.pumpAndSettle();
     });
 
-    testWidgets('renders populated state with ShelfStrip, cards and counts', (tester) async {
+    testWidgets('renders populated state with covers and counts', (tester) async {
       final now = DateTime.now();
 
       // Seed 2 matched books
@@ -93,7 +93,8 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
 
-      expect(find.text('Kütüphane'), findsWidgets);
+      expect(find.text('Kitaplık'), findsOneWidget);
+      expect(find.byType(BookCover), findsNWidgets(2));
       expect(find.text('2 Kitap'), findsOneWidget);
       expect(find.text('Tutunamayanlar'), findsOneWidget);
       expect(find.text('Tehlikeli Oyunlar'), findsOneWidget);
@@ -174,7 +175,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
 
-      expect(find.widgetWithText(BookCard, 'Körlük'), findsOneWidget);
+      expect(find.widgetWithText(BookCover, 'Körlük'), findsOneWidget);
       expect(find.text('Görmek'), findsNothing);
 
       await tester.pumpWidget(const SizedBox());
@@ -225,8 +226,20 @@ void main() {
       expect(find.text('Ödünç Verilen Kitap'), findsOneWidget);
       expect(find.text('Raftaki Kitap'), findsOneWidget);
 
-      // Verify Sort menu icon is present
-      expect(find.byIcon(Icons.sort), findsOneWidget);
+      // The lent book is marked on its cover
+      expect(find.byIcon(Icons.person_rounded), findsOneWidget);
+
+      // Sorting lives in the "more" menu
+      await tester.tap(find.byTooltip('Diğer'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byWidgetPredicate(
+        (w) => w is CheckedPopupMenuItem && w.value == BookSortOption.authorAsc,
+      ));
+      await tester.pumpAndSettle();
+      expect(
+        tester.getTopLeft(find.text('Raftaki Kitap')).dx,
+        greaterThan(tester.getTopLeft(find.text('Ödünç Verilen Kitap')).dx),
+      );
 
       // Tap Ödünçtekiler filter chip
       await tester.tap(find.text('Ödünçtekiler'));

@@ -68,8 +68,7 @@ class ScanResult {
 }
 
 typedef ScanProgressCallback = void Function(
-  double progress,
-  String log, {
+  double progress, {
   List<SpineCandidate>? detectedSoFar,
 });
 
@@ -93,7 +92,7 @@ class ScanController {
       throw ArgumentError('Image file not found at $imagePath');
     }
 
-    onProgress(0.05, 'GÖRÜNTÜ YÜKLENİYOR...');
+    onProgress(0.05);
     final bytes = await file.readAsBytes();
     final dims = await compute(_decodeDimensionsTask, bytes);
     if (dims == null) {
@@ -109,7 +108,7 @@ class ScanController {
     for (var i = 0; i < rotations.length; i++) {
       final rot = rotations[i];
       final prog = 0.10 + (i / rotations.length) * 0.45;
-      onProgress(prog, 'OCR ÇALIŞTIRILIYOR [$rot°]...');
+      onProgress(prog);
 
       final elements = await _engine.recognizePath(
         imagePath,
@@ -120,14 +119,10 @@ class ScanController {
       allElements.addAll(elements);
     }
 
-    onProgress(0.60, 'METİN BLOKLARI KÜMELENİYOR...');
+    onProgress(0.60);
     final candidates = segmentSpines(allElements);
 
-    onProgress(
-      0.70,
-      '${candidates.length} SIRT ADAYI TESPİT EDİLDİ.',
-      detectedSoFar: candidates,
-    );
+    onProgress(0.70, detectedSoFar: candidates);
 
     // Step 9: Crop candidates and extract dominant colors off the main isolate
     final appDir = await getApplicationDocumentsDirectory();
@@ -158,7 +153,7 @@ class ScanController {
     final dominantColors = <String, String>{};
 
     if (rects.isNotEmpty) {
-      onProgress(0.75, 'SIRTLAR AYRIŞTIRILIYOR...');
+      onProgress(0.75);
       final croppedResults = await compute(_cropSpinesBatchTask, (
         bytes: bytes,
         rects: rects,
@@ -167,7 +162,7 @@ class ScanController {
       for (var i = 0; i < croppedResults.length; i++) {
         final item = croppedResults[i];
         final prog = 0.80 + (i / math.max(1, croppedResults.length)) * 0.18;
-        onProgress(prog, 'SIRT KAYDEDİLİYOR [${item.id}]...');
+        onProgress(prog);
 
         final cropFilename = 'spine_${timestamp}_${item.id}.png';
         final cropFile = File(p.join(capturesDir.path, cropFilename));
@@ -178,7 +173,7 @@ class ScanController {
       }
     }
 
-    onProgress(1.0, 'İŞLEM TAMAMLANDI.');
+    onProgress(1.0);
 
     return ScanResult(
       candidates: candidates,

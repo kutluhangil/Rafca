@@ -84,6 +84,7 @@ class LiquidGlassSurface extends StatelessWidget {
     this.padding,
     this.clearOverMedia = false,
     this.blurSigma = 24.0,
+    this.fill,
   });
 
   final Widget child;
@@ -95,12 +96,14 @@ class LiquidGlassSurface extends StatelessWidget {
 
   final double blurSigma;
 
+  /// Overrides the variant's own tint.
+  final Color? fill;
+
   @override
   Widget build(BuildContext context) {
     final semantic = context.spineColors;
-    final fill = clearOverMedia
-        ? const Color(0x88141416)
-        : semantic.glassFill;
+    final tint = fill ??
+        (clearOverMedia ? const Color(0x88141416) : semantic.glassFill);
     final borderColor = clearOverMedia
         ? const Color(0x38FFFFFF)
         : semantic.glassBorder;
@@ -125,7 +128,7 @@ class LiquidGlassSurface extends StatelessWidget {
           filter: ImageFilter.blur(sigmaX: blurSigma, sigmaY: blurSigma),
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: fill,
+              color: tint,
               borderRadius: borderRadius,
               border: Border.all(color: borderColor, width: 0.75),
             ),

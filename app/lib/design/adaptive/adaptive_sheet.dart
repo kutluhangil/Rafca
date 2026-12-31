@@ -12,6 +12,9 @@ import 'adaptive_platform.dart';
 /// handle, Apple platforms get a detented sheet with a grabber. Feature code
 /// calls this and never asks which platform it is on.
 ///
+/// A [compact] sheet is only as tall as its content on every platform; use it
+/// for a handful of controls that would leave a full sheet empty.
+///
 /// The shape is the same on both: 24px on the top corners only, so the sheet
 /// reads as a binding coming out of the bottom edge rather than a floating
 /// card (DESIGN.md, "Shapes").
@@ -20,11 +23,12 @@ Future<T?> showAdaptiveSheet<T>({
   required WidgetBuilder builder,
   bool isDismissible = true,
   bool useSafeArea = true,
+  bool compact = false,
 }) {
   final scheme = Theme.of(context).colorScheme;
   final colors = context.spineColors;
 
-  if (AdaptivePlatform.current.isCupertino) {
+  if (AdaptivePlatform.current.isCupertino && !compact) {
     return showCupertinoSheet<T>(
       context: context,
       useNestedNavigation: false,

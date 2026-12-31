@@ -78,6 +78,8 @@ flutter:
 
   assets:
     - assets/icons/
+    - assets/shelf/
+    - assets/demo/
 
   # SPINE_BLUEPRINT.md 4.2: the three faces are embedded rather than pulled by
   # the google_fonts package, so the app renders correctly offline and the

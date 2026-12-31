@@ -10,14 +10,10 @@ import '../../share/models/share_models.dart';
 import '../../share/widgets/share_bottom_sheet.dart';
 import '../data/library_repository.dart';
 import '../widgets/shelf_card.dart';
-import 'library_screen.dart';
 
 /// Shelves management screen per SPINE_BLUEPRINT.md and shelves_list mockup (Image 14).
 class ShelvesScreen extends ConsumerStatefulWidget {
-  const ShelvesScreen({super.key, this.embedded = false});
-
-  /// True when hosted inside [HomeScreen], suppressing a duplicate AppBar.
-  final bool embedded;
+  const ShelvesScreen({super.key});
 
   @override
   ConsumerState<ShelvesScreen> createState() => _ShelvesScreenState();
@@ -111,16 +107,12 @@ class _ShelvesScreenState extends ConsumerState<ShelvesScreen> {
 
     return Scaffold(
       backgroundColor: scheme.surface,
-      appBar: widget.embedded
-          ? null
-          : AppBar(
-              title: Text(l10n?.shelvesTitle ?? 'Raflarınız / Shelves'),
-              backgroundColor: scheme.surface,
-              surfaceTintColor: Colors.transparent,
-            ),
-      floatingActionButton: Padding(
-        padding: EdgeInsets.only(bottom: widget.embedded ? 84 : 0),
-        child: FloatingActionButton.extended(
+      appBar: AppBar(
+        title: Text(l10n?.shelvesTitle ?? 'Raflarınız / Shelves'),
+        backgroundColor: scheme.surface,
+        surfaceTintColor: Colors.transparent,
+      ),
+      floatingActionButton: FloatingActionButton.extended(
           onPressed: () => _showCreateShelfDialog(context),
           backgroundColor: semantic.brass,
           foregroundColor: semantic.onBrass,
@@ -138,7 +130,6 @@ class _ShelvesScreenState extends ConsumerState<ShelvesScreen> {
             ),
           ),
         ),
-      ),
       body: shelvesAsync.when(
         loading: () => Center(
           child: CircularProgressIndicator(color: semantic.brass),
@@ -216,21 +207,6 @@ class _ShelvesScreenState extends ConsumerState<ShelvesScreen> {
 
           return CustomScrollView(
             slivers: [
-              if (widget.embedded)
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      SpineSpacing.pageMargin,
-                      SpineSpacing.base,
-                      SpineSpacing.pageMargin,
-                      SpineSpacing.xs,
-                    ),
-                    child: Text(
-                      l10n?.shelvesTitle ?? 'Raflarım',
-                      style: SpineTypography.headlineMedium,
-                    ),
-                  ),
-                ),
               SliverPadding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: SpineSpacing.pageMargin,
@@ -249,21 +225,9 @@ class _ShelvesScreenState extends ConsumerState<ShelvesScreen> {
                       return ShelfCard(
                         shelf: shelf,
                         onTap: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (context) => Scaffold(
-                                appBar: AppBar(
-                                  title: Text(shelf.name),
-                                  backgroundColor: scheme.surface,
-                                ),
-                                body: LibraryScreen(
-                                  initialShelfId: shelf.id,
-                                  initialShelfName: shelf.name,
-                                  showHeaderTitle: false,
-                                ),
-                              ),
-                            ),
-                          );
+                          ref.read(selectedShelfProvider.notifier).state =
+                              shelf.id;
+                          Navigator.of(context).maybePop();
                         },
                         onShare: () {
                           ShareBottomSheet.show(

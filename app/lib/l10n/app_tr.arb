@@ -1,67 +1,54 @@
 {
   "@@locale": "tr",
   "appName": "Rafça",
-  "@appName": { "description": "Uygulama adı" },
-
-  "cancel": "İPTAL",
-  "save": "KAYDET",
-  "delete": "SİL",
-  "remove": "KALDIR",
-  "edit": "DÜZENLE",
+  "@appName": {
+    "description": "Uygulama adı"
+  },
+  "cancel": "İptal",
+  "save": "Kaydet",
+  "delete": "Sil",
+  "remove": "Kaldır",
+  "edit": "Düzenle",
   "search": "Ara...",
   "close": "Kapat",
-  "confirm": "ONAYLA",
+  "confirm": "Onayla",
   "retry": "Yeniden Dene",
   "unknown": "Bilinmiyor",
-  "notSpecified": "Belirtilmemiş",
   "error": "Hata",
   "success": "Başarılı",
-
-  "libraryTab": "Kütüphane",
-  "shelvesTab": "Raflar",
+  "libraryTab": "Kitaplık",
   "scanShelf": "Raf Tara",
-  "designGallery": "Tasarım Galerisi",
   "settings": "Ayarlar",
-
   "cameraTitle": "Raf Tara",
   "levelCamera": "Kamerayı Düz Tutun",
   "cameraLevel": "Kamera Düz",
-  "cameraTooTilted": "Kamera Çok Eğik",
-  "holdSteady": "Sabit Tutun",
   "adjustCrop": "Kırpımı Ayarla",
   "dragCorners": "Köşeleri raf kenarlarına sürükleyin",
-  "scanButton": "TARA",
+  "scanButton": "Tara",
   "processing": "İşleniyor...",
   "cameraPermissionRequired": "Kamera İzni Gerekli",
   "cameraPermissionDesc": "Kitap sırtlarını tarayabilmek için kamera erişimine ihtiyaç var.",
   "grantPermission": "İzin Ver",
-
-  "processingTitle": "Raf Analiz Ediliyor",
-  "perspectiveCorrection": "Perspektif düzeltiliyor",
-  "runningOcr": "Sırt metinleri okunuyor (OCR)",
-  "segmentingSpines": "Kitap sırtları ayrıştırılıyor",
-  "matchingCatalog": "Katalogla eşleştiriliyor",
-  "processingComplete": "Tamamlandı",
-
   "scanResultsTitle": "Tarama Sonuçları",
-  "viewOriginalPhoto": "Orijinal Fotoğrafı Göster",
-  "hideOriginalPhoto": "Orijinal Fotoğrafı Gizle",
   "matchedGroup": "Eşleşen Kitaplar",
   "needsReviewGroup": "İnceleme Gerekenler",
   "unrecognizedGroup": "Tanınamayanlar",
-  "reviewIssuesButton": "{count} SORUNU İNCELE",
+  "reviewIssuesButton": "{count} sorunu incele",
   "@reviewIssuesButton": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
-  "addMatchedBooksButton": "{count} KİTABI EKLE",
+  "addMatchedBooksButton": "{count} kitabı ekle",
   "@addMatchedBooksButton": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
-  "reviewSheetTitle": "Baskı Düzeltme",
   "suggestedEditions": "Önerilen Baskılar",
   "searchManually": "Manuel Ara",
   "notABook": "Kitap Değil",
@@ -70,46 +57,36 @@
   "customBookTitle": "Özel Kitap Girişi",
   "titleLabel": "Kitap Adı",
   "authorLabel": "Yazar",
-  "publisherLabel": "Yayınevi",
-  "yearLabel": "Basım Yılı",
-  "isbnLabel": "ISBN",
-  "saveToLibrary": "Kütüphaneye Ekle",
-
-  "goodEvening": "İyi akşamlar.",
-  "libraryQuiet": "Kütüphane sessiz.",
   "scanFirstShelf": "İlk Rafınızı Tarayın",
   "emptyLibraryDesc": "Fiziksel kitap sırtlarınızı fotoğraflayarak dijital rafınızı oluşturmaya başlayın.",
   "pendingReviewBanner": "{count} bekleyen öğe — incele ve düzelt",
   "@pendingReviewBanner": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "filterAll": "Tümü",
   "filterReading": "Okunuyor",
   "filterUnread": "Okunacak",
   "filterRead": "Okundu",
-  "filterAbandoned": "Bırakıldı",
   "noResults": "Aramanızla eşleşen kitap bulunamadı.",
   "noSuggestions": "Öneri bulunamadı. Lütfen manuel arayın.",
   "bookCount": "{count} Kitap",
   "@bookCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
-
-  "bookDetailTitle": "Kitap Detayı",
-  "proofOfCapture": "PROOF OF CAPTURE",
   "proofOfCaptureDesc": "Fiziksel raf taramasından elde edilen sırt kırpımı",
-  "readingStatusLabel": "Okuma Durumu",
   "shelfLabel": "Bulunduğu Raf",
   "unassignedShelf": "Sahipsiz / Genel",
   "editDetails": "Bilgileri Düzenle",
-  "removeFromLibrary": "Kütüphaneden Kaldır",
   "deleteConfirmTitle": "Kitabı Kaldır",
   "deleteConfirmMessage": "Bu kitabı kütüphanenizden kaldırmak istediğinizden emin misiniz?",
-
   "shelvesTitle": "Raflarım",
   "createShelf": "Yeni Raf Oluştur",
   "shelfNamePlaceholder": "Raf adı (ör. Klasikler, Bilim Kurgu)...",
@@ -119,33 +96,37 @@
   "deleteShelfMessage": "\"{name}\" rafını silmek istediğinizden emin misiniz? (Raftaki kitaplar silinmez, sahipsiz kalır.)",
   "@deleteShelfMessage": {
     "placeholders": {
-      "name": { "type": "String" }
+      "name": {
+        "type": "String"
+      }
     }
   },
   "shareShelf": "Rafı Paylaş",
-
   "shareCollectionTitle": "Koleksiyonu Paylaş",
-  "shareShelfTitle": "Rafı Paylaş",
   "autumnCollection": "Koleksiyon",
   "saveImage": "Görseli Kaydet",
   "shareStory": "Hikaye",
   "shareLink": "Bağlantı",
   "shareMessage": "Mesaj",
-  "imageSaved": "Görsel kaydedildi",
   "shareTextSummary": "Rafça Kütüphanem: {count} kitap",
   "@shareTextSummary": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "capturedDate": "{month} {year} TARİHİNDE YAKALANDI",
   "@capturedDate": {
     "placeholders": {
-      "month": { "type": "String" },
-      "year": { "type": "String" }
+      "month": {
+        "type": "String"
+      },
+      "year": {
+        "type": "String"
+      }
     }
   },
-
   "settingsTitle": "Ayarlar",
   "appearanceSection": "Görünüm",
   "themeLabel": "Tema",
@@ -179,29 +160,18 @@
   "clearLibraryConfirmTitle": "Kütüphaneyi Sıfırla?",
   "clearLibraryConfirmMessage": "Bu işlem tüm yerel verilerinizi kalıcı olarak silecektir. Bu işlem geri alınamaz!",
   "libraryCleared": "Kütüphane temizlendi.",
-  "exportSuccess": "Veriler dışa aktarıldı.",
   "aboutSection": "Hakkında & Gizlilik",
-  "appVersion": "Sürüm",
   "privacyStatement": "Gizlilik Sözleşmesi",
   "privacyContent": "Raf fotoğrafları cihazda kalır. Eşleştirme için OCR metni, yalnızca AI ile Netleştir seçildiğinde tek bir sırt kırpımı gönderilir.",
   "nocturnalArchivist": "Nocturnal Archivist Tasarım Sistemi",
   "filterOnLoan": "Ödünçtekiler",
-  "sortBy": "Sırala",
   "sortShelfPosition": "Fiziksel Raf Sırası",
   "sortAddedDate": "Eklenme Tarihi (Yeni)",
   "sortTitle": "Kitap Başlığı (A-Z)",
   "sortAuthor": "Yazar (A-Z)",
-  "shelfPositionBadge": "Raf Sırası #{position}",
-  "@shelfPositionBadge": {
-    "placeholders": {
-      "position": { "type": "int" }
-    }
-  },
-  "loanSectionTitle": "ÖDÜNÇ TAKİPÇİSİ",
   "loanBook": "Ödünç Ver",
   "returnBook": "İade Al",
   "loanStatusActive": "Ödünç Verildi",
-  "loanStatusAvailable": "Kütüphanede Mevcut",
   "borrowerName": "Ödünç Alan Kişi",
   "borrowerNameHint": "Örn: Ahmet Yılmaz",
   "borrowerContact": "İletişim (Telefon / E-posta)",
@@ -209,15 +179,15 @@
   "loanDueDate": "Beklenen İade Tarihi",
   "loanNotes": "Notlar",
   "loanNotesHint": "İsteğe bağlı not...",
-  "loanSuccess": "Kitap ödünç verildi olarak kaydedildi.",
-  "returnSuccess": "Kitap kütüphaneye iade alındı.",
   "loanDate": "Veriliş Tarihi",
   "borrowerNameRequired": "Lütfen ödünç alan kişinin adını girin.",
   "archivistWrappedTitle": "Arşiv Özeti",
   "shelfMetersEstimate": "{meters} METRE FİZİKSEL RAF",
   "@shelfMetersEstimate": {
     "placeholders": {
-      "meters": { "type": "double" }
+      "meters": {
+        "type": "double"
+      }
     }
   },
   "colorHarmonyTitle": "RENK SPEKTRUMU & AURA",
@@ -239,7 +209,6 @@
   "barcodeMode": "BARKOD (ISBN)",
   "spineMode": "RAF SIRTI",
   "isbnNotFound": "ISBN ile eşleşen kitap bulunamadı.",
-  "searchingIsbn": "ISBN sorgulanıyor...",
   "invalidIsbn": "Geçersiz ISBN numarası.",
   "barcodeScanHint": "Arka kapaktaki ISBN barkodunu çerçeveye ortalayın",
   "bookFoundFromBarcode": "Barkod ile kitap bulundu",
@@ -248,53 +217,33 @@
   "arLensTitle": "CANLI RAF LENSİ",
   "arStatusOwnedRead": "Kütüphanede Var (Okundu)",
   "arStatusOwnedUnread": "Okuma Listenizde",
-  "arStatusNotOwned": "Kütüphanede Yok",
   "arAddToWishlist": "İstek Listesine Ekle",
   "arBookAddedToWishlist": "kitap okuma listenize eklendi",
   "notNow": "Şimdi Değil",
   "unknownAuthor": "Bilinmeyen Yazar",
-  "unknownVolume": "Bilinmeyen Eser",
-  "archivalLogTitle": "İŞLEM GÜNLÜĞÜ / ARCHIVAL LOG",
-  "scanStartedLog": "TARAMA BAŞLATILIYOR...",
-  "loadingImageLog": "GÖRÜNTÜ YÜKLENİYOR...",
-  "runningOcrLog": "OCR ÇALIŞTIRILIYOR [{degrees}°]...",
-  "@runningOcrLog": {
-    "placeholders": {
-      "degrees": { "type": "int" }
-    }
-  },
-  "clusteringLog": "METİN BLOKLARI KÜMELENİYOR...",
-  "spinesDetectedLog": "{count} SIRT ADAYI TESPİT EDİLDİ.",
-  "@spinesDetectedLog": {
-    "placeholders": {
-      "count": { "type": "int" }
-    }
-  },
-  "extractingSpineLog": "SIRT AYRIŞTIRILIYOR [{id}]...",
-  "@extractingSpineLog": {
-    "placeholders": {
-      "id": { "type": "String" }
-    }
-  },
-  "matchingServerLog": "KATALOG SERVİSİYLE EŞLEŞTİRİLİYOR...",
-  "offlineFallbackLog": "ÇEVRİMDIŞI MOD: YEREL OCR ÇIKTISI KULLANILIYOR.",
-  "scanCompleteLog": "İŞLEM TAMAMLANDI.",
+  "offlineResultsHint": "Çevrimdışısınız. Başlıklar telefonda okunan metinden dolduruldu.",
   "sourceImageHeader": "KAYNAK GÖRSEL - {count} ÖĞE TESPİT EDİLDİ",
   "@sourceImageHeader": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "booksAddedSnackbar": "{count} kitap koleksiyonunuza eklendi.",
   "@booksAddedSnackbar": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "saveErrorSnackbar": "Kayıt hatası: {error}",
   "@saveErrorSnackbar": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "reviewItemTitle": "Eseri İncele",
@@ -314,60 +263,54 @@
   "cameraInitFailed": "Kamera başlatılamadı: {error}",
   "@cameraInitFailed": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "photoCaptureFailed": "Fotoğraf çekilemedi: {error}",
   "@photoCaptureFailed": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "barcodeReadError": "Barkod okuma hatası: {error}",
   "@barcodeReadError": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "bookAddedToLibrary": "\"{title}\" kütüphaneye eklendi.",
   "@bookAddedToLibrary": {
     "placeholders": {
-      "title": { "type": "String" }
+      "title": {
+        "type": "String"
+      }
     }
   },
   "cropError": "Kırpma hatası: {error}",
   "@cropError": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
-  "bookNotFoundTitle": "Kitap Bulunamadı",
   "bookNotFoundDesc": "Kitap kaydı silinmiş veya bulunamadı.",
   "spinePhotoNotFound": "SIRT FOTOĞRAFI BULUNAMADI",
-  "editionYear": "{year} BASKISI",
-  "@editionYear": {
-    "placeholders": {
-      "year": { "type": "int" }
-    }
-  },
-  "archiveRecord": "ARŞİV KAYDI",
-  "viewDetails": "Detayları Görüntüle",
   "privacyBullets": "• Kameralar yalnızca raf analizi anında kullanılır; video kaydı tutulmaz.\n• Ham görüntüler buluta aktarılmaz.\n• Eşleştirme servisi açık kaynaklı ve yerel önceliklidir.",
   "onboardingSkip": "Atla",
-  "onboardingNext": "Devam Et",
-  "onboardingGetStarted": "Başla",
-  "onboardingWelcomeTitle": "Kütüphaneniz, dijitalleşti.",
-  "onboardingWelcomeBody": "Fiziksel raflarınızı tek bir fotoğrafla aranabilir bir arşive dönüştürün.",
-  "onboardingScanTitle": "Her sırtı anında tanıyın.",
-  "onboardingScanBody": "Cihaz içi OCR başlıkları doğrudan raf fotoğrafından okur — ham görüntüler telefonunuzdan asla çıkmaz.",
-  "onboardingScanBadge": "CİHAZDA OCR · GÖRÜNTÜ YÜKLENMEZ",
-  "onboardingCollectionTitle": "Rafına veya rengine göre düzenleyin.",
-  "onboardingCollectionBody": "Okuma durumunu, fiziksel raf sırasını ve ödünç verdiğiniz kitapları takip edin; arşivinizi dilediğinizde dışa aktarın.",
   "cloudSyncNotConfigured": "Bu derlemede bulut sunucusu yapılandırılmamış; verileriniz yalnızca cihazda saklanır.",
   "cloudSyncPendingCount": "{count} değişiklik senkronizasyon bekliyor",
   "@cloudSyncPendingCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "cloudSyncUpToDate": "Tüm kayıtlar bulutla güncel",
@@ -376,13 +319,105 @@
   "cloudSyncSuccess": "{count} kayıt bulutla senkronize edildi.",
   "@cloudSyncSuccess": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "cloudSyncFailed": "Senkronizasyon tamamlanamadı: {error}",
   "@cloudSyncFailed": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
-  }
+  },
+  "allShelves": "Bütün kitaplar",
+  "manageShelves": "Rafları düzenle",
+  "browseCovers": "Kapaklara göz at",
+  "moreActions": "Diğer",
+  "emptyShelfTitle": "Rafınız henüz boş",
+  "bookLocation": "{shelf}, soldan {position}. kitap",
+  "@bookLocation": {
+    "placeholders": {
+      "shelf": {
+        "type": "String"
+      },
+      "position": {
+        "type": "int"
+      }
+    }
+  },
+  "bookPosition": "Soldan {position}. kitap",
+  "@bookPosition": {
+    "placeholders": {
+      "position": {
+        "type": "int"
+      }
+    }
+  },
+  "bookInfo": "Kitap bilgileri",
+  "onLoanTo": "Ödünçte: {name}",
+  "@onLoanTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dragToTurn": "Çevirmek için sürükleyin",
+  "addBooksCount": "{count, plural, other{{count} kitabı ekle}}",
+  "@addBooksCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewResultsCount": "{count, plural, other{{count} sonucu incele}}",
+  "@reviewResultsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "spinesFound": "{count, plural, other{{count} sırt bulundu}}",
+  "@spinesFound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noSpinesFound": "Sırt bulunamadı",
+  "noSpinesFoundHint": "Rafa biraz yaklaşıp yeniden çekin.",
+  "scanAgain": "Yeniden tara",
+  "tourReplay": "Turu yeniden izle",
+  "tourReplaySubtitle": "Örnek kitaplıkla açılır, kitaplarınıza dokunmaz",
+  "tourWelcomeTitle": "Rafça’ya hoş geldiniz",
+  "tourWelcomeBody": "Örnek bir rafla kısa bir tur yapalım. Bu kitaplar kurgusal ve kendi kitaplığınıza eklenmez.",
+  "tourStart": "Tura başla",
+  "tourScanTitle": "Rafı tarayın",
+  "tourScanBody": "Düğmeye basın. Sırtlar telefonunuzda okunur, fotoğraf cihazınızda kalır.",
+  "tourOpenTitle": "Bir kitaba dokunun",
+  "tourOpenBody": "Kitaplığınız rafın önünde durur. Sayfayı yukarı ve aşağı çekebilirsiniz.",
+  "tourBrowseTitle": "Kapaklara göz atın",
+  "tourBrowseBody": "Arama alanının yanındaki düğmeye dokunun. Ekran, seçtiğiniz kitabın rengini alır.",
+  "tourDoneTitle": "Sıra sizin rafınızda",
+  "tourDoneBody": "Örnek kitaplar kaldırılacak. Turu Ayarlar’dan yeniden izleyebilirsiniz.",
+  "tourScanMine": "Rafımı tara",
+  "tourLater": "Daha sonra",
+  "demoShelfLiving": "Salon",
+  "demoShelfStudy": "Çalışma odası",
+  "demoBookRaven": "Kuzgun Kulesi’nin Çırağı",
+  "demoBookSand": "Kum Denizi",
+  "demoBookAsh": "Kül Dağına Yolculuk",
+  "demoBookEye": "Duvardaki Göz",
+  "demoBookFog": "Sis Sokağı Dosyası",
+  "demoBookPlanet": "Küçük Gezegenin Bahçıvanı",
+  "demoBookWhale": "Beyaz Derinlik",
+  "demoBookStairs": "Vicdanın Merdiveni",
+  "demoBookCoat": "Yeşil Paltolu Kadın",
+  "demoBookClocks": "Geciken Saatler Dairesi"
 }

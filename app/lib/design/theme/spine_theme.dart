@@ -169,6 +169,14 @@ abstract final class SpineTheme {
           ),
         ),
       ),
+      popupMenuTheme: PopupMenuThemeData(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(SpineRadius.card),
+        ),
+        labelTextStyle: WidgetStatePropertyAll(
+          SpineTypography.bodyMedium.copyWith(color: scheme.onSurface),
+        ),
+      ),
       dividerTheme: DividerThemeData(
         color: semantic.hairline,
         thickness: SpineBorders.hairline,

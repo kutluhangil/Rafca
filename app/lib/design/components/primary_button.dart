@@ -27,7 +27,7 @@ class PrimaryButton extends StatelessWidget {
     super.key,
   });
 
-  /// The label, already localised. Uppercased for display.
+  /// The label, already localised.
   final String label;
 
   /// Null disables the button.
@@ -111,7 +111,7 @@ class PrimaryButton extends StatelessWidget {
         ],
         Flexible(
           child: Text(
-            uppercaseForLocale(label, Localizations.maybeLocaleOf(context)),
+            label,
             textAlign: TextAlign.center,
             overflow: TextOverflow.ellipsis,
           ),

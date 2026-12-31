@@ -1,5 +1,7 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+
 import '../../../core/database/tables.dart';
+import '../../../design/components/book_art.dart';
 
 /// Sorting options for the library book list.
 enum BookSortOption {
@@ -92,6 +94,34 @@ class LibraryBook {
   final String? shelfName;
 
   final DateTime addedAt;
+
+  /// Marks a [coverUrl] that points at a bundled asset instead of the network.
+  static const assetCoverScheme = 'asset:';
+
+  /// Names bundled artwork pale enough to need dark lettering.
+  static const _lightArtworkSuffix = '_light.webp';
+
+  /// This book as the design layer draws it.
+  BookArt get art {
+    final url = coverUrl;
+    final bundled = url != null && url.startsWith(assetCoverScheme);
+    return BookArt(
+      id: id,
+      title: title,
+      author: author,
+      color: spineColorFromHex(spineColor, seed: BookArt.seedFor(id)),
+      cover: bundled
+          ? AssetImage(url.substring(assetCoverScheme.length))
+          : url == null || url.isEmpty
+              ? null
+              : NetworkImage(url) as ImageProvider,
+      coverInk: !bundled
+          ? null
+          : url.endsWith(_lightArtworkSuffix)
+              ? BookArt.darkInk
+              : BookArt.lightInk,
+    );
+  }
 
   LibraryBook copyWith({
     String? id,

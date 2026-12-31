@@ -7,6 +7,7 @@ import 'package:rafca/core/database/app_database.dart';
 import 'package:rafca/core/database/tables.dart';
 import 'package:rafca/design/components/primary_button.dart';
 import 'package:rafca/design/theme/spine_theme.dart';
+import 'package:rafca/features/library/data/library_repository.dart';
 import 'package:rafca/features/library/screens/shelves_screen.dart';
 import 'package:rafca/l10n/app_localizations.dart';
 
@@ -113,7 +114,7 @@ void main() {
       await tester.pumpAndSettle();
     });
 
-    testWidgets('embedded mode omits duplicate AppBar and fits narrow mobile width', (
+    testWidgets('fits a narrow phone and hands the tapped shelf back', (
       tester,
     ) async {
       await db.into(db.shelves).insert(
@@ -128,13 +129,18 @@ void main() {
       tester.view.devicePixelRatio = 1.0;
       addTearDown(() => tester.view.resetPhysicalSize());
 
-      await tester.pumpWidget(wrap(const ShelvesScreen(embedded: true)));
+      await tester.pumpWidget(wrap(const ShelvesScreen()));
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
 
-      expect(find.byType(AppBar), findsNothing);
-      expect(find.text('Boş Raf'), findsOneWidget);
       expect(tester.takeException(), null);
+
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(ShelvesScreen)),
+      );
+      await tester.tap(find.text('Boş Raf'));
+      await tester.pump();
+      expect(container.read(selectedShelfProvider), 'sh_empty');
 
       await tester.pumpWidget(const SizedBox());
       await tester.pumpAndSettle();

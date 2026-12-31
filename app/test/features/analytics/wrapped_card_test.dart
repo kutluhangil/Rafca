@@ -167,14 +167,14 @@ void main() {
       await tester.pumpAndSettle();
 
       // Trigger Share Image
-      await tester.tap(find.widgetWithText(PrimaryButton, 'GÖRSELİ PAYLAŞ'));
+      await tester.tap(find.widgetWithText(PrimaryButton, 'Görseli Paylaş'));
       await tester.pumpAndSettle();
 
       expect(mockShare.capturedBytes, isNotNull);
       expect(mockShare.sharedText, contains('42 Cilt Arşiv'));
 
       // Trigger Share Text
-      await tester.tap(find.widgetWithText(PrimaryButton, 'METİN PAYLAŞ'));
+      await tester.tap(find.widgetWithText(PrimaryButton, 'Metin Paylaş'));
       await tester.pumpAndSettle();
 
       expect(mockShare.sharedText, contains('1.18 Metre Fiziksel Raf Genişliği'));

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rafca/core/database/app_database.dart';
 import 'package:rafca/core/database/tables.dart';
+import 'package:rafca/design/components/glass_controls.dart';
 import 'package:rafca/design/components/primary_button.dart';
 import 'package:rafca/design/theme/spine_theme.dart';
 import 'package:rafca/features/library/screens/book_detail_screen.dart';
@@ -37,7 +38,7 @@ void main() {
       );
     }
 
-    testWidgets('renders book detail and Proof of Capture', (tester) async {
+    testWidgets('renders the book and its edition', (tester) async {
       final now = DateTime.now();
 
       await db.into(db.catalogBooks).insert(
@@ -70,9 +71,9 @@ void main() {
 
       expect(find.text('Rüzgarın Gölgesi'), findsWidgets);
       expect(find.text('Carlos Ruiz Zafón'), findsWidgets);
-      expect(find.text('Everest Yayınları'), findsOneWidget);
-      expect(find.text('2001'), findsOneWidget);
-      expect(find.textContaining('PROOF OF CAPTURE'), findsOneWidget);
+      await tester.tap(find.byTooltip('Kitap bilgileri'));
+      await tester.pumpAndSettle();
+      expect(find.text('Everest Yayınları, 2001'), findsOneWidget);
 
       await tester.pumpWidget(const SizedBox());
       await tester.pumpAndSettle();
@@ -101,8 +102,10 @@ void main() {
 
       expect(find.text('Eski Başlık'), findsWidgets);
 
-      // Tap Edit button
-      await tester.tap(find.widgetWithText(PrimaryButton, 'DÜZENLE'));
+      // Edit lives in the info sheet
+      await tester.tap(find.byTooltip('Kitap bilgileri'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(PrimaryButton, 'Düzenle'));
       await tester.pumpAndSettle();
 
       expect(find.text('Bilgileri Düzenle'), findsOneWidget);
@@ -113,7 +116,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Tap Save
-      await tester.tap(find.widgetWithText(PrimaryButton, 'KAYDET'));
+      await tester.tap(find.widgetWithText(PrimaryButton, 'Kaydet'));
       await tester.pumpAndSettle();
 
       // Verify update
@@ -144,8 +147,10 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
 
-      // Tap Kaldır / Remove button
-      await tester.tap(find.widgetWithText(PrimaryButton, 'KALDIR'));
+      // Remove lives in the info sheet
+      await tester.tap(find.byTooltip('Kitap bilgileri'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(PrimaryButton, 'Kaldır'));
       await tester.pumpAndSettle();
 
       expect(find.text('Kitabı Kaldır'), findsOneWidget);
@@ -154,7 +159,7 @@ void main() {
       await tester.tap(
         find.descendant(
           of: find.byType(AlertDialog),
-          matching: find.text('KALDIR'),
+          matching: find.text('Kaldır'),
         ),
       );
       await tester.pumpAndSettle();
@@ -166,7 +171,7 @@ void main() {
       await tester.pumpAndSettle();
     });
 
-    testWidgets('renders lending card and supports loaning and returning book', (tester) async {
+    testWidgets('lends the book and takes it back', (tester) async {
       final now = DateTime.now();
 
       await db.into(db.userBooks).insert(
@@ -188,15 +193,9 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
 
-      // Shelf position badge
-      expect(find.text('Raf Sırası #5'), findsOneWidget);
+      expect(find.text('Soldan 5. kitap'), findsOneWidget);
 
-      // Loan card shows available
-      expect(find.text('ÖDÜNÇ TAKİPÇİSİ'), findsOneWidget);
-      expect(find.text('KÜTÜPHANEDE MEVCUT'), findsOneWidget);
-
-      // Tap ÖDÜNÇ VER
-      await tester.tap(find.widgetWithText(PrimaryButton, 'ÖDÜNÇ VER'));
+      await tester.tap(find.widgetWithText(GlassPrimaryButton, 'Ödünç Ver'));
       await tester.pumpAndSettle();
 
       expect(find.text('Ödünç Ver'), findsWidgets);
@@ -215,22 +214,21 @@ void main() {
       await tester.tap(
         find.descendant(
           of: find.byType(AlertDialog),
-          matching: find.widgetWithText(PrimaryButton, 'ÖDÜNÇ VER'),
+          matching: find.widgetWithText(PrimaryButton, 'Ödünç Ver'),
         ),
       );
       await tester.pumpAndSettle();
 
-      // Verify active loan displayed
-      expect(find.text('ÖDÜNÇ VERİLDİ'), findsWidgets);
-      expect(find.text('Zeynep Kaya'), findsWidgets);
-      expect(find.widgetWithText(PrimaryButton, 'İADE AL'), findsOneWidget);
+      expect(find.text('Ödünçte: Zeynep Kaya'), findsOneWidget);
 
-      // Tap İADE AL
-      await tester.tap(find.widgetWithText(PrimaryButton, 'İADE AL'));
+      await tester.tap(find.widgetWithText(GlassPrimaryButton, 'İade Al'));
       await tester.pumpAndSettle();
 
-      // Verify returned to available
-      expect(find.text('KÜTÜPHANEDE MEVCUT'), findsOneWidget);
+      expect(find.text('Soldan 5. kitap'), findsOneWidget);
+      expect(
+        find.widgetWithText(GlassPrimaryButton, 'Ödünç Ver'),
+        findsOneWidget,
+      );
 
       await tester.pumpWidget(const SizedBox());
       await tester.pumpAndSettle();

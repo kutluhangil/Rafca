@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -8,16 +9,17 @@ import 'package:image/image.dart' as img;
 import 'package:spine_clustering/spine_clustering.dart';
 
 import '../../../core/api/match_api_client.dart';
+import '../../../core/database/app_database.dart';
 import '../../../core/database/tables.dart';
 import '../../../core/localization/locale_controller.dart';
 import '../../../core/router/app_router.dart';
-import '../../../design/adaptive/adaptive_scaffold.dart';
-import '../../../design/components/primary_button.dart';
-import '../../../design/tokens/colors.dart';
+import '../../../design/components/book_art.dart';
+import '../../../design/components/liquid_glass.dart';
+import '../../../design/components/scan_panel.dart';
 import '../../../design/tokens/spacing.dart';
-import '../../../design/tokens/typography.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../review/models/review_models.dart';
+import '../../review/state/review_controller.dart';
 import '../scan/scan_controller.dart';
 import '../widgets/spine_overlay.dart';
 
@@ -30,7 +32,8 @@ import '../widgets/spine_overlay.dart';
   return (width: baked.width.toDouble(), height: baked.height.toDouble());
 }
 
-/// Processing / Scanning screen per SPINE_BLUEPRINT.md 4.7, 7.4 and FAZ 6.
+/// The captured shelf with its spines outlined as they are found, and the scan
+/// panel in front of it.
 ///
 /// Runs OCR across 4 rotations, clusters spines, sends ONLY OCR text in a
 /// single batch to `POST /v1/match`, and gracefully falls back offline.
@@ -46,13 +49,12 @@ class ProcessingScreen extends ConsumerStatefulWidget {
 class _ProcessingScreenState extends ConsumerState<ProcessingScreen> {
   final ScanController _scanController = ScanController();
 
-  double _progress = 0.0;
-  final List<String> _logs = <String>[];
+  double _progress = 0;
   List<SpineCandidate> _detectedCandidates = const [];
-  ScanResult? _scanResult;
-  Map<String, MatchSpineResponse>? _matchResponses;
-  bool _isDone = false;
-  String? _errorMessage;
+  ReviewBatch? _batch;
+  bool _isOffline = false;
+  bool _isSaving = false;
+  Object? _error;
   Size? _imageSize;
   bool _started = false;
 
@@ -67,16 +69,7 @@ class _ProcessingScreenState extends ConsumerState<ProcessingScreen> {
     super.didChangeDependencies();
     if (!_started) {
       _started = true;
-      final l10n = AppLocalizations.of(context);
-      _logs.add(l10n?.scanStartedLog ?? 'TARAMA BAŞLATILIYOR...');
       _startScan();
-    }
-  }
-
-  void _appendLog(String line) {
-    _logs.add(line);
-    if (_logs.length > 5) {
-      _logs.removeRange(0, _logs.length - 5);
     }
   }
 
@@ -96,11 +89,10 @@ class _ProcessingScreenState extends ConsumerState<ProcessingScreen> {
     try {
       final result = await _scanController.runScan(
         imagePath: widget.imagePath,
-        onProgress: (progress, log, {detectedSoFar}) {
+        onProgress: (progress, {detectedSoFar}) {
           if (!mounted) return;
           setState(() {
             _progress = (progress * 0.82).clamp(0.0, 0.82);
-            _appendLog(log);
             if (detectedSoFar != null) {
               _detectedCandidates = detectedSoFar;
             }
@@ -109,16 +101,13 @@ class _ProcessingScreenState extends ConsumerState<ProcessingScreen> {
       );
 
       if (!mounted) return;
-      final l10n = AppLocalizations.of(context);
       Map<String, MatchSpineResponse>? serverMatches;
+      var offline = false;
 
       if (result.candidates.isNotEmpty) {
         setState(() {
           _progress = 0.88;
           _detectedCandidates = result.candidates;
-          _appendLog(
-            l10n?.matchingServerLog ?? 'KATALOG SERVİSİYLE EŞLEŞTİRİLİYOR...',
-          );
         });
 
         final locale =
@@ -146,14 +135,7 @@ class _ProcessingScreenState extends ConsumerState<ProcessingScreen> {
           } catch (_) {
             // Local-first invariant: offline or unreachable matchd degrades to
             // local review instead of blocking the user's capture.
-            if (mounted) {
-              setState(() {
-                _appendLog(
-                  l10n?.offlineFallbackLog ??
-                      'ÇEVRİMDIŞI MOD: YEREL OCR ÇIKTISI KULLANILIYOR.',
-                );
-              });
-            }
+            offline = true;
           }
         }
       }
@@ -161,17 +143,15 @@ class _ProcessingScreenState extends ConsumerState<ProcessingScreen> {
       if (mounted) {
         setState(() {
           _progress = 1.0;
-          _isDone = true;
-          _scanResult = result;
-          _matchResponses = serverMatches;
+          _isOffline = offline;
           _detectedCandidates = result.candidates;
-          _appendLog(l10n?.scanCompleteLog ?? 'İŞLEM TAMAMLANDI.');
+          _batch = _createReviewBatch(result, serverMatches);
         });
       }
     } catch (e) {
       if (mounted) {
         setState(() {
-          _errorMessage = e.toString();
+          _error = e;
         });
       }
     }
@@ -183,7 +163,10 @@ class _ProcessingScreenState extends ConsumerState<ProcessingScreen> {
     super.dispose();
   }
 
-  ReviewBatch _createReviewBatch(ScanResult result) {
+  ReviewBatch _createReviewBatch(
+    ScanResult result,
+    Map<String, MatchSpineResponse>? serverMatches,
+  ) {
     final l10n = AppLocalizations.of(context);
     final unknownAuthor = l10n?.unknownAuthor ?? 'Bilinmeyen Yazar';
     final scanId = 'scan_${DateTime.now().millisecondsSinceEpoch}';
@@ -193,7 +176,7 @@ class _ProcessingScreenState extends ConsumerState<ProcessingScreen> {
       final cropPath = result.cropPaths[candidate.id] ?? '';
       final spineColor = result.dominantColors[candidate.id] ?? '#12100E';
       final rawText = candidate.rawTextForward.trim();
-      final serverMatch = _matchResponses?[candidate.id];
+      final serverMatch = serverMatches?[candidate.id];
 
       if (serverMatch != null) {
         final candidates = serverMatch.hits
@@ -280,255 +263,181 @@ class _ProcessingScreenState extends ConsumerState<ProcessingScreen> {
     );
   }
 
+  /// Adds the books straight away when every spine was recognised, otherwise
+  /// lets the reader settle the open ones first.
+  Future<void> _continue(ReviewBatch batch) async {
+    if (batch.totalIssuesCount > 0) {
+      context.pushReplacement(Routes.reviewResults, extra: batch);
+      return;
+    }
+    final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _isSaving = true);
+    try {
+      final count = await ReviewStateNotifier(batch)
+          .saveMatchedToLibrary(ref.read(appDatabaseProvider));
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.booksAddedSnackbar(count))),
+      );
+      if (mounted) context.go(Routes.home);
+    } catch (e) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.saveErrorSnackbar('$e'))),
+      );
+      if (mounted) setState(() => _isSaving = false);
+    }
+  }
+
+  void _rescan() {
+    final router = GoRouter.of(context);
+    router.go(Routes.home);
+    router.push(Routes.capture);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final semantic = context.spineColors;
-    final scheme = Theme.of(context).colorScheme;
-    final l10n = AppLocalizations.of(context);
-
-    return AdaptiveScaffold(
-      title: l10n?.processingTitle ?? 'İşleniyor',
-      largeTitle: false,
-      scrollable: false,
-      leading: IconButton(
-        icon: const Icon(Icons.close),
-        tooltip: l10n?.close ?? 'Kapat',
-        onPressed: () => Navigator.of(context).maybePop(),
-      ),
-      body: LayoutBuilder(
-        builder: (context, constraints) {
-          final locale = Localizations.maybeLocaleOf(context);
-          final previewHeight =
-              (constraints.maxHeight * 0.40).clamp(160.0, 320.0);
-
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      const SizedBox(height: SpineSpacing.sm),
-
-                      // 1. Hero Image Frame with Aspect-Accurate Animated Spine Overlays
-                      SizedBox(
-                        height: previewHeight,
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(SpineRadius.card),
-                          child: ColoredBox(
-                            color: scheme.surfaceContainerLowest,
-                            child: Center(
-                              child: _imageSize != null
-                                  ? FittedBox(
-                                      fit: BoxFit.contain,
-                                      child: SizedBox(
-                                        width: _imageSize!.width,
-                                        height: _imageSize!.height,
-                                        child: Stack(
-                                          fit: StackFit.expand,
-                                          children: [
-                                            Hero(
-                                              tag:
-                                                  'capturedFrame_${widget.imagePath}',
-                                              child: Image.file(
-                                                File(widget.imagePath),
-                                                fit: BoxFit.fill,
-                                                errorBuilder: (_, __, ___) =>
-                                                    const Center(
-                                                  child: Icon(
-                                                    Icons.broken_image_outlined,
-                                                  ),
-                                                ),
-                                              ),
-                                            ),
-                                            if (_detectedCandidates.isNotEmpty)
-                                              SpineOverlay(
-                                                candidates: _detectedCandidates,
-                                                originalImageSize: _imageSize!,
-                                                viewportSize: _imageSize!,
-                                              ),
-                                          ],
-                                        ),
-                                      ),
-                                    )
-                                  : Hero(
-                                      tag: 'capturedFrame_${widget.imagePath}',
-                                      child: Image.file(
-                                        File(widget.imagePath),
-                                        fit: BoxFit.contain,
-                                        errorBuilder: (_, __, ___) =>
-                                            const Center(
-                                          child:
-                                              Icon(Icons.broken_image_outlined),
-                                        ),
-                                      ),
-                                    ),
-                            ),
-                          ),
-                        ),
-                      ),
-
-                      const SizedBox(height: SpineSpacing.lg),
-
-                      // 2. Progress Percentage & Bar
-                      Semantics(
-                        liveRegion: true,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    uppercaseForLocale(
-                                      _isDone
-                                          ? (l10n?.processingComplete ??
-                                              'Analiz Tamamlandı')
-                                          : (l10n?.processing ??
-                                              'Tarama Devam Ediyor'),
-                                      locale,
-                                    ),
-                                    style: SpineTypography.metadataCaps.copyWith(
-                                      color: semantic.brass,
-                                    ),
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                                const SizedBox(width: SpineSpacing.sm),
-                                Text(
-                                  '% ${(_progress * 100).round()}',
-                                  style: SpineTypography.metadataCaps.copyWith(
-                                    color: semantic.brass,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: SpineSpacing.xs),
-                            ClipRRect(
-                              borderRadius:
-                                  BorderRadius.circular(SpineRadius.chip),
-                              child: LinearProgressIndicator(
-                                value: _progress,
-                                backgroundColor: scheme.surfaceContainerHighest,
-                                valueColor:
-                                    AlwaysStoppedAnimation<Color>(semantic.brass),
-                                minHeight: 6,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-
-                      const SizedBox(height: SpineSpacing.lg),
-
-                      // 3. Monospace Archival Log Terminal
-                      Container(
-                        padding: const EdgeInsets.all(SpineSpacing.base),
-                        decoration: BoxDecoration(
-                          color: scheme.surfaceContainerLowest,
-                          borderRadius: BorderRadius.circular(SpineRadius.card),
-                          border: Border.all(
-                            color: semantic.hairline,
-                            width: SpineBorders.hairline,
-                          ),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              l10n?.archivalLogTitle ??
-                                  'İŞLEM GÜNLÜĞÜ / ARCHIVAL LOG',
-                              style: SpineTypography.metadataCaps.copyWith(
-                                color: scheme.onSurfaceVariant,
-                              ),
-                            ),
-                            const Divider(height: SpineSpacing.base),
-                            if (_errorMessage != null)
-                              Text(
-                                '${uppercaseForLocale(l10n?.error ?? 'Hata', locale)}: $_errorMessage',
-                                style: SpineTypography.metadataCaps.copyWith(
-                                  color: semantic.unknown,
-                                ),
-                              )
-                            else
-                              for (final line in _logs)
-                                Padding(
-                                  padding: const EdgeInsets.only(
-                                    bottom: SpineSpacing.xs,
-                                  ),
-                                  child: Row(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        '> ',
-                                        style: SpineTypography.metadataCaps
-                                            .copyWith(color: semantic.brass),
-                                      ),
-                                      Expanded(
-                                        child: Text(
-                                          line,
-                                          style: SpineTypography.metadataCaps
-                                              .copyWith(
-                                            color: scheme.onSurface,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: SpineSpacing.lg),
-                    ],
+    final padding = MediaQuery.paddingOf(context);
+    return Scaffold(
+      backgroundColor: Colors.black,
+      body: Column(
+        children: [
+          Expanded(
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                _buildPhoto(),
+                Positioned(
+                  top: padding.top + SpineSpacing.sm,
+                  left: SpineSpacing.base,
+                  child: LiquidGlassIconButton(
+                    clearOverMedia: true,
+                    icon: Icons.close_rounded,
+                    tooltip: AppLocalizations.of(context)!.close,
+                    onPressed: () => Navigator.of(context).maybePop(),
                   ),
-                ),
-              ),
-
-              // 4. Bottom action
-              if (_isDone) ...[
-                Text(
-                  uppercaseForLocale(
-                    l10n?.bookCount(_detectedCandidates.length) ??
-                        '${_detectedCandidates.length} kitap sırtı bulundu',
-                    locale,
-                  ),
-                  style: SpineTypography.headlineSmall,
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: SpineSpacing.md),
-                PrimaryButton(
-                  label: l10n?.scanResultsTitle ?? 'Sonuçları Görüntüle',
-                  variant: SpineButtonVariant.primary,
-                  onPressed: () {
-                    if (_scanResult != null) {
-                      final batch = _createReviewBatch(_scanResult!);
-                      context.pushReplacement(Routes.reviewResults, extra: batch);
-                    } else {
-                      Navigator.of(context).maybePop();
-                    }
-                  },
-                ),
-              ] else if (_errorMessage != null) ...[
-                PrimaryButton(
-                  label: l10n?.retry ?? 'Yeniden Dene',
-                  variant: SpineButtonVariant.secondary,
-                  onPressed: () {
-                    setState(() {
-                      _errorMessage = null;
-                      _progress = 0.0;
-                    });
-                    _startScan();
-                  },
                 ),
               ],
-              const SizedBox(height: SpineSpacing.base),
-            ],
-          );
-        },
+            ),
+          ),
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              SpineSpacing.base,
+              SpineSpacing.md,
+              SpineSpacing.base,
+              math.max(padding.bottom, SpineSpacing.base),
+            ),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 520),
+              child: _buildPanel(AppLocalizations.of(context)!),
+            ),
+          ),
+        ],
       ),
+    );
+  }
+
+  Widget _buildPhoto() {
+    final size = _imageSize;
+    final photo = Hero(
+      tag: 'capturedFrame_${widget.imagePath}',
+      child: Image.file(
+        File(widget.imagePath),
+        fit: size == null ? BoxFit.contain : BoxFit.fill,
+        // A full-resolution capture would hold over 100 MB of pixels.
+        cacheWidth: 1600,
+        excludeFromSemantics: true,
+        errorBuilder: (_, _, _) => const Center(
+          child: Icon(Icons.broken_image_outlined, color: Colors.white54),
+        ),
+      ),
+    );
+    if (size == null) return photo;
+    return InteractiveViewer(
+      maxScale: 5,
+      child: Center(
+        child: AspectRatio(
+          aspectRatio: size.width / size.height,
+          child: LayoutBuilder(
+            builder: (context, constraints) => Stack(
+              fit: StackFit.expand,
+              children: [
+                photo,
+                if (_detectedCandidates.isNotEmpty)
+                  SpineOverlay(
+                    candidates: _detectedCandidates,
+                    originalImageSize: size,
+                    viewportSize: constraints.biggest,
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPanel(AppLocalizations l10n) {
+    final batch = _batch;
+    final error = _error;
+    if (error != null) {
+      return ScanPanel(
+        books: const [],
+        title: l10n.error,
+        subtitle: '$error',
+        actionLabel: l10n.retry,
+        onAction: () {
+          setState(() {
+            _error = null;
+            _progress = 0;
+          });
+          _startScan();
+        },
+        rescanLabel: l10n.scanAgain,
+        onRescan: _rescan,
+      );
+    }
+    if (batch == null) {
+      return ScanPanel(
+        books: const [],
+        title: _detectedCandidates.isEmpty
+            ? l10n.processing
+            : l10n.spinesFound(_detectedCandidates.length),
+        progress: _progress,
+      );
+    }
+    if (batch.items.isEmpty) {
+      return ScanPanel(
+        books: const [],
+        title: l10n.noSpinesFound,
+        subtitle: l10n.noSpinesFoundHint,
+        actionLabel: l10n.scanAgain,
+        onAction: _rescan,
+      );
+    }
+    final matched = batch.matchedItems;
+    final last = matched.lastOrNull;
+    final allMatched = batch.totalIssuesCount == 0;
+    return ScanPanel(
+      books: [for (final item in matched) _artOf(item)],
+      title: last?.displayTitle ?? l10n.spinesFound(batch.items.length),
+      subtitle: _isOffline ? l10n.offlineResultsHint : last?.displayAuthor,
+      actionLabel: allMatched
+          ? l10n.addBooksCount(matched.length)
+          : l10n.reviewResultsCount(batch.items.length),
+      onAction: _isSaving ? null : () => _continue(batch),
+      rescanLabel: l10n.scanAgain,
+      onRescan: _isSaving ? null : _rescan,
+    );
+  }
+
+  static BookArt _artOf(ReviewItem item) {
+    final url = item.displayCoverUrl;
+    return BookArt(
+      id: item.id,
+      title: item.displayTitle,
+      author: item.displayAuthor,
+      color: spineColorFromHex(item.spineColor, seed: BookArt.seedFor(item.id)),
+      cover: url == null || url.isEmpty ? null : NetworkImage(url),
     );
   }
 }

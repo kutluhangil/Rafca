@@ -78,8 +78,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -87,9 +86,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -107,31 +104,31 @@ abstract class AppLocalizations {
   /// No description provided for @cancel.
   ///
   /// In tr, this message translates to:
-  /// **'İPTAL'**
+  /// **'İptal'**
   String get cancel;
 
   /// No description provided for @save.
   ///
   /// In tr, this message translates to:
-  /// **'KAYDET'**
+  /// **'Kaydet'**
   String get save;
 
   /// No description provided for @delete.
   ///
   /// In tr, this message translates to:
-  /// **'SİL'**
+  /// **'Sil'**
   String get delete;
 
   /// No description provided for @remove.
   ///
   /// In tr, this message translates to:
-  /// **'KALDIR'**
+  /// **'Kaldır'**
   String get remove;
 
   /// No description provided for @edit.
   ///
   /// In tr, this message translates to:
-  /// **'DÜZENLE'**
+  /// **'Düzenle'**
   String get edit;
 
   /// No description provided for @search.
@@ -149,7 +146,7 @@ abstract class AppLocalizations {
   /// No description provided for @confirm.
   ///
   /// In tr, this message translates to:
-  /// **'ONAYLA'**
+  /// **'Onayla'**
   String get confirm;
 
   /// No description provided for @retry.
@@ -163,12 +160,6 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Bilinmiyor'**
   String get unknown;
-
-  /// No description provided for @notSpecified.
-  ///
-  /// In tr, this message translates to:
-  /// **'Belirtilmemiş'**
-  String get notSpecified;
 
   /// No description provided for @error.
   ///
@@ -185,26 +176,14 @@ abstract class AppLocalizations {
   /// No description provided for @libraryTab.
   ///
   /// In tr, this message translates to:
-  /// **'Kütüphane'**
+  /// **'Kitaplık'**
   String get libraryTab;
-
-  /// No description provided for @shelvesTab.
-  ///
-  /// In tr, this message translates to:
-  /// **'Raflar'**
-  String get shelvesTab;
 
   /// No description provided for @scanShelf.
   ///
   /// In tr, this message translates to:
   /// **'Raf Tara'**
   String get scanShelf;
-
-  /// No description provided for @designGallery.
-  ///
-  /// In tr, this message translates to:
-  /// **'Tasarım Galerisi'**
-  String get designGallery;
 
   /// No description provided for @settings.
   ///
@@ -230,18 +209,6 @@ abstract class AppLocalizations {
   /// **'Kamera Düz'**
   String get cameraLevel;
 
-  /// No description provided for @cameraTooTilted.
-  ///
-  /// In tr, this message translates to:
-  /// **'Kamera Çok Eğik'**
-  String get cameraTooTilted;
-
-  /// No description provided for @holdSteady.
-  ///
-  /// In tr, this message translates to:
-  /// **'Sabit Tutun'**
-  String get holdSteady;
-
   /// No description provided for @adjustCrop.
   ///
   /// In tr, this message translates to:
@@ -257,7 +224,7 @@ abstract class AppLocalizations {
   /// No description provided for @scanButton.
   ///
   /// In tr, this message translates to:
-  /// **'TARA'**
+  /// **'Tara'**
   String get scanButton;
 
   /// No description provided for @processing.
@@ -284,59 +251,11 @@ abstract class AppLocalizations {
   /// **'İzin Ver'**
   String get grantPermission;
 
-  /// No description provided for @processingTitle.
-  ///
-  /// In tr, this message translates to:
-  /// **'Raf Analiz Ediliyor'**
-  String get processingTitle;
-
-  /// No description provided for @perspectiveCorrection.
-  ///
-  /// In tr, this message translates to:
-  /// **'Perspektif düzeltiliyor'**
-  String get perspectiveCorrection;
-
-  /// No description provided for @runningOcr.
-  ///
-  /// In tr, this message translates to:
-  /// **'Sırt metinleri okunuyor (OCR)'**
-  String get runningOcr;
-
-  /// No description provided for @segmentingSpines.
-  ///
-  /// In tr, this message translates to:
-  /// **'Kitap sırtları ayrıştırılıyor'**
-  String get segmentingSpines;
-
-  /// No description provided for @matchingCatalog.
-  ///
-  /// In tr, this message translates to:
-  /// **'Katalogla eşleştiriliyor'**
-  String get matchingCatalog;
-
-  /// No description provided for @processingComplete.
-  ///
-  /// In tr, this message translates to:
-  /// **'Tamamlandı'**
-  String get processingComplete;
-
   /// No description provided for @scanResultsTitle.
   ///
   /// In tr, this message translates to:
   /// **'Tarama Sonuçları'**
   String get scanResultsTitle;
-
-  /// No description provided for @viewOriginalPhoto.
-  ///
-  /// In tr, this message translates to:
-  /// **'Orijinal Fotoğrafı Göster'**
-  String get viewOriginalPhoto;
-
-  /// No description provided for @hideOriginalPhoto.
-  ///
-  /// In tr, this message translates to:
-  /// **'Orijinal Fotoğrafı Gizle'**
-  String get hideOriginalPhoto;
 
   /// No description provided for @matchedGroup.
   ///
@@ -359,20 +278,14 @@ abstract class AppLocalizations {
   /// No description provided for @reviewIssuesButton.
   ///
   /// In tr, this message translates to:
-  /// **'{count} SORUNU İNCELE'**
+  /// **'{count} sorunu incele'**
   String reviewIssuesButton(int count);
 
   /// No description provided for @addMatchedBooksButton.
   ///
   /// In tr, this message translates to:
-  /// **'{count} KİTABI EKLE'**
+  /// **'{count} kitabı ekle'**
   String addMatchedBooksButton(int count);
-
-  /// No description provided for @reviewSheetTitle.
-  ///
-  /// In tr, this message translates to:
-  /// **'Baskı Düzeltme'**
-  String get reviewSheetTitle;
 
   /// No description provided for @suggestedEditions.
   ///
@@ -422,42 +335,6 @@ abstract class AppLocalizations {
   /// **'Yazar'**
   String get authorLabel;
 
-  /// No description provided for @publisherLabel.
-  ///
-  /// In tr, this message translates to:
-  /// **'Yayınevi'**
-  String get publisherLabel;
-
-  /// No description provided for @yearLabel.
-  ///
-  /// In tr, this message translates to:
-  /// **'Basım Yılı'**
-  String get yearLabel;
-
-  /// No description provided for @isbnLabel.
-  ///
-  /// In tr, this message translates to:
-  /// **'ISBN'**
-  String get isbnLabel;
-
-  /// No description provided for @saveToLibrary.
-  ///
-  /// In tr, this message translates to:
-  /// **'Kütüphaneye Ekle'**
-  String get saveToLibrary;
-
-  /// No description provided for @goodEvening.
-  ///
-  /// In tr, this message translates to:
-  /// **'İyi akşamlar.'**
-  String get goodEvening;
-
-  /// No description provided for @libraryQuiet.
-  ///
-  /// In tr, this message translates to:
-  /// **'Kütüphane sessiz.'**
-  String get libraryQuiet;
-
   /// No description provided for @scanFirstShelf.
   ///
   /// In tr, this message translates to:
@@ -500,12 +377,6 @@ abstract class AppLocalizations {
   /// **'Okundu'**
   String get filterRead;
 
-  /// No description provided for @filterAbandoned.
-  ///
-  /// In tr, this message translates to:
-  /// **'Bırakıldı'**
-  String get filterAbandoned;
-
   /// No description provided for @noResults.
   ///
   /// In tr, this message translates to:
@@ -524,29 +395,11 @@ abstract class AppLocalizations {
   /// **'{count} Kitap'**
   String bookCount(int count);
 
-  /// No description provided for @bookDetailTitle.
-  ///
-  /// In tr, this message translates to:
-  /// **'Kitap Detayı'**
-  String get bookDetailTitle;
-
-  /// No description provided for @proofOfCapture.
-  ///
-  /// In tr, this message translates to:
-  /// **'PROOF OF CAPTURE'**
-  String get proofOfCapture;
-
   /// No description provided for @proofOfCaptureDesc.
   ///
   /// In tr, this message translates to:
   /// **'Fiziksel raf taramasından elde edilen sırt kırpımı'**
   String get proofOfCaptureDesc;
-
-  /// No description provided for @readingStatusLabel.
-  ///
-  /// In tr, this message translates to:
-  /// **'Okuma Durumu'**
-  String get readingStatusLabel;
 
   /// No description provided for @shelfLabel.
   ///
@@ -565,12 +418,6 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Bilgileri Düzenle'**
   String get editDetails;
-
-  /// No description provided for @removeFromLibrary.
-  ///
-  /// In tr, this message translates to:
-  /// **'Kütüphaneden Kaldır'**
-  String get removeFromLibrary;
 
   /// No description provided for @deleteConfirmTitle.
   ///
@@ -638,12 +485,6 @@ abstract class AppLocalizations {
   /// **'Koleksiyonu Paylaş'**
   String get shareCollectionTitle;
 
-  /// No description provided for @shareShelfTitle.
-  ///
-  /// In tr, this message translates to:
-  /// **'Rafı Paylaş'**
-  String get shareShelfTitle;
-
   /// No description provided for @autumnCollection.
   ///
   /// In tr, this message translates to:
@@ -673,12 +514,6 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Mesaj'**
   String get shareMessage;
-
-  /// No description provided for @imageSaved.
-  ///
-  /// In tr, this message translates to:
-  /// **'Görsel kaydedildi'**
-  String get imageSaved;
 
   /// No description provided for @shareTextSummary.
   ///
@@ -890,23 +725,11 @@ abstract class AppLocalizations {
   /// **'Kütüphane temizlendi.'**
   String get libraryCleared;
 
-  /// No description provided for @exportSuccess.
-  ///
-  /// In tr, this message translates to:
-  /// **'Veriler dışa aktarıldı.'**
-  String get exportSuccess;
-
   /// No description provided for @aboutSection.
   ///
   /// In tr, this message translates to:
   /// **'Hakkında & Gizlilik'**
   String get aboutSection;
-
-  /// No description provided for @appVersion.
-  ///
-  /// In tr, this message translates to:
-  /// **'Sürüm'**
-  String get appVersion;
 
   /// No description provided for @privacyStatement.
   ///
@@ -932,12 +755,6 @@ abstract class AppLocalizations {
   /// **'Ödünçtekiler'**
   String get filterOnLoan;
 
-  /// No description provided for @sortBy.
-  ///
-  /// In tr, this message translates to:
-  /// **'Sırala'**
-  String get sortBy;
-
   /// No description provided for @sortShelfPosition.
   ///
   /// In tr, this message translates to:
@@ -962,18 +779,6 @@ abstract class AppLocalizations {
   /// **'Yazar (A-Z)'**
   String get sortAuthor;
 
-  /// No description provided for @shelfPositionBadge.
-  ///
-  /// In tr, this message translates to:
-  /// **'Raf Sırası #{position}'**
-  String shelfPositionBadge(int position);
-
-  /// No description provided for @loanSectionTitle.
-  ///
-  /// In tr, this message translates to:
-  /// **'ÖDÜNÇ TAKİPÇİSİ'**
-  String get loanSectionTitle;
-
   /// No description provided for @loanBook.
   ///
   /// In tr, this message translates to:
@@ -991,12 +796,6 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Ödünç Verildi'**
   String get loanStatusActive;
-
-  /// No description provided for @loanStatusAvailable.
-  ///
-  /// In tr, this message translates to:
-  /// **'Kütüphanede Mevcut'**
-  String get loanStatusAvailable;
 
   /// No description provided for @borrowerName.
   ///
@@ -1039,18 +838,6 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'İsteğe bağlı not...'**
   String get loanNotesHint;
-
-  /// No description provided for @loanSuccess.
-  ///
-  /// In tr, this message translates to:
-  /// **'Kitap ödünç verildi olarak kaydedildi.'**
-  String get loanSuccess;
-
-  /// No description provided for @returnSuccess.
-  ///
-  /// In tr, this message translates to:
-  /// **'Kitap kütüphaneye iade alındı.'**
-  String get returnSuccess;
 
   /// No description provided for @loanDate.
   ///
@@ -1190,12 +977,6 @@ abstract class AppLocalizations {
   /// **'ISBN ile eşleşen kitap bulunamadı.'**
   String get isbnNotFound;
 
-  /// No description provided for @searchingIsbn.
-  ///
-  /// In tr, this message translates to:
-  /// **'ISBN sorgulanıyor...'**
-  String get searchingIsbn;
-
   /// No description provided for @invalidIsbn.
   ///
   /// In tr, this message translates to:
@@ -1244,12 +1025,6 @@ abstract class AppLocalizations {
   /// **'Okuma Listenizde'**
   String get arStatusOwnedUnread;
 
-  /// No description provided for @arStatusNotOwned.
-  ///
-  /// In tr, this message translates to:
-  /// **'Kütüphanede Yok'**
-  String get arStatusNotOwned;
-
   /// No description provided for @arAddToWishlist.
   ///
   /// In tr, this message translates to:
@@ -1274,71 +1049,11 @@ abstract class AppLocalizations {
   /// **'Bilinmeyen Yazar'**
   String get unknownAuthor;
 
-  /// No description provided for @unknownVolume.
+  /// No description provided for @offlineResultsHint.
   ///
   /// In tr, this message translates to:
-  /// **'Bilinmeyen Eser'**
-  String get unknownVolume;
-
-  /// No description provided for @archivalLogTitle.
-  ///
-  /// In tr, this message translates to:
-  /// **'İŞLEM GÜNLÜĞÜ / ARCHIVAL LOG'**
-  String get archivalLogTitle;
-
-  /// No description provided for @scanStartedLog.
-  ///
-  /// In tr, this message translates to:
-  /// **'TARAMA BAŞLATILIYOR...'**
-  String get scanStartedLog;
-
-  /// No description provided for @loadingImageLog.
-  ///
-  /// In tr, this message translates to:
-  /// **'GÖRÜNTÜ YÜKLENİYOR...'**
-  String get loadingImageLog;
-
-  /// No description provided for @runningOcrLog.
-  ///
-  /// In tr, this message translates to:
-  /// **'OCR ÇALIŞTIRILIYOR [{degrees}°]...'**
-  String runningOcrLog(int degrees);
-
-  /// No description provided for @clusteringLog.
-  ///
-  /// In tr, this message translates to:
-  /// **'METİN BLOKLARI KÜMELENİYOR...'**
-  String get clusteringLog;
-
-  /// No description provided for @spinesDetectedLog.
-  ///
-  /// In tr, this message translates to:
-  /// **'{count} SIRT ADAYI TESPİT EDİLDİ.'**
-  String spinesDetectedLog(int count);
-
-  /// No description provided for @extractingSpineLog.
-  ///
-  /// In tr, this message translates to:
-  /// **'SIRT AYRIŞTIRILIYOR [{id}]...'**
-  String extractingSpineLog(String id);
-
-  /// No description provided for @matchingServerLog.
-  ///
-  /// In tr, this message translates to:
-  /// **'KATALOG SERVİSİYLE EŞLEŞTİRİLİYOR...'**
-  String get matchingServerLog;
-
-  /// No description provided for @offlineFallbackLog.
-  ///
-  /// In tr, this message translates to:
-  /// **'ÇEVRİMDIŞI MOD: YEREL OCR ÇIKTISI KULLANILIYOR.'**
-  String get offlineFallbackLog;
-
-  /// No description provided for @scanCompleteLog.
-  ///
-  /// In tr, this message translates to:
-  /// **'İŞLEM TAMAMLANDI.'**
-  String get scanCompleteLog;
+  /// **'Çevrimdışısınız. Başlıklar telefonda okunan metinden dolduruldu.'**
+  String get offlineResultsHint;
 
   /// No description provided for @sourceImageHeader.
   ///
@@ -1472,12 +1187,6 @@ abstract class AppLocalizations {
   /// **'Kırpma hatası: {error}'**
   String cropError(String error);
 
-  /// No description provided for @bookNotFoundTitle.
-  ///
-  /// In tr, this message translates to:
-  /// **'Kitap Bulunamadı'**
-  String get bookNotFoundTitle;
-
   /// No description provided for @bookNotFoundDesc.
   ///
   /// In tr, this message translates to:
@@ -1490,24 +1199,6 @@ abstract class AppLocalizations {
   /// **'SIRT FOTOĞRAFI BULUNAMADI'**
   String get spinePhotoNotFound;
 
-  /// No description provided for @editionYear.
-  ///
-  /// In tr, this message translates to:
-  /// **'{year} BASKISI'**
-  String editionYear(int year);
-
-  /// No description provided for @archiveRecord.
-  ///
-  /// In tr, this message translates to:
-  /// **'ARŞİV KAYDI'**
-  String get archiveRecord;
-
-  /// No description provided for @viewDetails.
-  ///
-  /// In tr, this message translates to:
-  /// **'Detayları Görüntüle'**
-  String get viewDetails;
-
   /// No description provided for @privacyBullets.
   ///
   /// In tr, this message translates to:
@@ -1519,60 +1210,6 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Atla'**
   String get onboardingSkip;
-
-  /// No description provided for @onboardingNext.
-  ///
-  /// In tr, this message translates to:
-  /// **'Devam Et'**
-  String get onboardingNext;
-
-  /// No description provided for @onboardingGetStarted.
-  ///
-  /// In tr, this message translates to:
-  /// **'Başla'**
-  String get onboardingGetStarted;
-
-  /// No description provided for @onboardingWelcomeTitle.
-  ///
-  /// In tr, this message translates to:
-  /// **'Kütüphaneniz, dijitalleşti.'**
-  String get onboardingWelcomeTitle;
-
-  /// No description provided for @onboardingWelcomeBody.
-  ///
-  /// In tr, this message translates to:
-  /// **'Fiziksel raflarınızı tek bir fotoğrafla aranabilir bir arşive dönüştürün.'**
-  String get onboardingWelcomeBody;
-
-  /// No description provided for @onboardingScanTitle.
-  ///
-  /// In tr, this message translates to:
-  /// **'Her sırtı anında tanıyın.'**
-  String get onboardingScanTitle;
-
-  /// No description provided for @onboardingScanBody.
-  ///
-  /// In tr, this message translates to:
-  /// **'Cihaz içi OCR başlıkları doğrudan raf fotoğrafından okur — ham görüntüler telefonunuzdan asla çıkmaz.'**
-  String get onboardingScanBody;
-
-  /// No description provided for @onboardingScanBadge.
-  ///
-  /// In tr, this message translates to:
-  /// **'CİHAZDA OCR · GÖRÜNTÜ YÜKLENMEZ'**
-  String get onboardingScanBadge;
-
-  /// No description provided for @onboardingCollectionTitle.
-  ///
-  /// In tr, this message translates to:
-  /// **'Rafına veya rengine göre düzenleyin.'**
-  String get onboardingCollectionTitle;
-
-  /// No description provided for @onboardingCollectionBody.
-  ///
-  /// In tr, this message translates to:
-  /// **'Okuma durumunu, fiziksel raf sırasını ve ödünç verdiğiniz kitapları takip edin; arşivinizi dilediğinizde dışa aktarın.'**
-  String get onboardingCollectionBody;
 
   /// No description provided for @cloudSyncNotConfigured.
   ///
@@ -1615,6 +1252,264 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Senkronizasyon tamamlanamadı: {error}'**
   String cloudSyncFailed(String error);
+
+  /// No description provided for @allShelves.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bütün kitaplar'**
+  String get allShelves;
+
+  /// No description provided for @manageShelves.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rafları düzenle'**
+  String get manageShelves;
+
+  /// No description provided for @browseCovers.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapaklara göz at'**
+  String get browseCovers;
+
+  /// No description provided for @moreActions.
+  ///
+  /// In tr, this message translates to:
+  /// **'Diğer'**
+  String get moreActions;
+
+  /// No description provided for @emptyShelfTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rafınız henüz boş'**
+  String get emptyShelfTitle;
+
+  /// No description provided for @bookLocation.
+  ///
+  /// In tr, this message translates to:
+  /// **'{shelf}, soldan {position}. kitap'**
+  String bookLocation(String shelf, int position);
+
+  /// No description provided for @bookPosition.
+  ///
+  /// In tr, this message translates to:
+  /// **'Soldan {position}. kitap'**
+  String bookPosition(int position);
+
+  /// No description provided for @bookInfo.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kitap bilgileri'**
+  String get bookInfo;
+
+  /// No description provided for @onLoanTo.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ödünçte: {name}'**
+  String onLoanTo(String name);
+
+  /// No description provided for @dragToTurn.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çevirmek için sürükleyin'**
+  String get dragToTurn;
+
+  /// No description provided for @addBooksCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count, plural, other{{count} kitabı ekle}}'**
+  String addBooksCount(int count);
+
+  /// No description provided for @reviewResultsCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count, plural, other{{count} sonucu incele}}'**
+  String reviewResultsCount(int count);
+
+  /// No description provided for @spinesFound.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count, plural, other{{count} sırt bulundu}}'**
+  String spinesFound(int count);
+
+  /// No description provided for @noSpinesFound.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sırt bulunamadı'**
+  String get noSpinesFound;
+
+  /// No description provided for @noSpinesFoundHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rafa biraz yaklaşıp yeniden çekin.'**
+  String get noSpinesFoundHint;
+
+  /// No description provided for @scanAgain.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeniden tara'**
+  String get scanAgain;
+
+  /// No description provided for @tourReplay.
+  ///
+  /// In tr, this message translates to:
+  /// **'Turu yeniden izle'**
+  String get tourReplay;
+
+  /// No description provided for @tourReplaySubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Örnek kitaplıkla açılır, kitaplarınıza dokunmaz'**
+  String get tourReplaySubtitle;
+
+  /// No description provided for @tourWelcomeTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rafça’ya hoş geldiniz'**
+  String get tourWelcomeTitle;
+
+  /// No description provided for @tourWelcomeBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Örnek bir rafla kısa bir tur yapalım. Bu kitaplar kurgusal ve kendi kitaplığınıza eklenmez.'**
+  String get tourWelcomeBody;
+
+  /// No description provided for @tourStart.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tura başla'**
+  String get tourStart;
+
+  /// No description provided for @tourScanTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rafı tarayın'**
+  String get tourScanTitle;
+
+  /// No description provided for @tourScanBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Düğmeye basın. Sırtlar telefonunuzda okunur, fotoğraf cihazınızda kalır.'**
+  String get tourScanBody;
+
+  /// No description provided for @tourOpenTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir kitaba dokunun'**
+  String get tourOpenTitle;
+
+  /// No description provided for @tourOpenBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kitaplığınız rafın önünde durur. Sayfayı yukarı ve aşağı çekebilirsiniz.'**
+  String get tourOpenBody;
+
+  /// No description provided for @tourBrowseTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapaklara göz atın'**
+  String get tourBrowseTitle;
+
+  /// No description provided for @tourBrowseBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arama alanının yanındaki düğmeye dokunun. Ekran, seçtiğiniz kitabın rengini alır.'**
+  String get tourBrowseBody;
+
+  /// No description provided for @tourDoneTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sıra sizin rafınızda'**
+  String get tourDoneTitle;
+
+  /// No description provided for @tourDoneBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Örnek kitaplar kaldırılacak. Turu Ayarlar’dan yeniden izleyebilirsiniz.'**
+  String get tourDoneBody;
+
+  /// No description provided for @tourScanMine.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rafımı tara'**
+  String get tourScanMine;
+
+  /// No description provided for @tourLater.
+  ///
+  /// In tr, this message translates to:
+  /// **'Daha sonra'**
+  String get tourLater;
+
+  /// No description provided for @demoShelfLiving.
+  ///
+  /// In tr, this message translates to:
+  /// **'Salon'**
+  String get demoShelfLiving;
+
+  /// No description provided for @demoShelfStudy.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çalışma odası'**
+  String get demoShelfStudy;
+
+  /// No description provided for @demoBookRaven.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kuzgun Kulesi’nin Çırağı'**
+  String get demoBookRaven;
+
+  /// No description provided for @demoBookSand.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kum Denizi'**
+  String get demoBookSand;
+
+  /// No description provided for @demoBookAsh.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kül Dağına Yolculuk'**
+  String get demoBookAsh;
+
+  /// No description provided for @demoBookEye.
+  ///
+  /// In tr, this message translates to:
+  /// **'Duvardaki Göz'**
+  String get demoBookEye;
+
+  /// No description provided for @demoBookFog.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sis Sokağı Dosyası'**
+  String get demoBookFog;
+
+  /// No description provided for @demoBookPlanet.
+  ///
+  /// In tr, this message translates to:
+  /// **'Küçük Gezegenin Bahçıvanı'**
+  String get demoBookPlanet;
+
+  /// No description provided for @demoBookWhale.
+  ///
+  /// In tr, this message translates to:
+  /// **'Beyaz Derinlik'**
+  String get demoBookWhale;
+
+  /// No description provided for @demoBookStairs.
+  ///
+  /// In tr, this message translates to:
+  /// **'Vicdanın Merdiveni'**
+  String get demoBookStairs;
+
+  /// No description provided for @demoBookCoat.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeşil Paltolu Kadın'**
+  String get demoBookCoat;
+
+  /// No description provided for @demoBookClocks.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geciken Saatler Dairesi'**
+  String get demoBookClocks;
 }
 
 class _AppLocalizationsDelegate

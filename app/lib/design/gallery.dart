@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/theme/theme_mode_controller.dart';
 import 'adaptive/adaptive_sheet.dart';
-import 'components/book_card.dart';
 import 'components/confidence_badge.dart';
 import 'components/mono_label.dart';
 import 'components/primary_button.dart';
@@ -133,54 +132,6 @@ class _DesignGalleryScreenState extends ConsumerState<DesignGalleryScreen> {
                   ConfidenceBadge(
                     level: ConfidenceLevel.unknown,
                     label: 'Unknown',
-                  ),
-                ],
-              ),
-            ),
-            _Section(
-              title: 'BookCard',
-              note:
-                  'Crop flush left, confidence bar on the edge, hairline '
-                  'rule above the footer.',
-              child: Column(
-                children: [
-                  BookCard(
-                    title: 'The Secret History',
-                    author: 'Donna Tartt',
-                    level: ConfidenceLevel.matched,
-                    levelLabel: 'Matched',
-                    footer: '1992 edition',
-                    crop: const _SpineSwatch(color: Color(0xFF304E2E)),
-                    trailingFooter: Icon(
-                      Icons.bookmark_border,
-                      size: 18,
-                      color: Theme.of(context).colorScheme.outline,
-                    ),
-                    onTap: () => _announce(context, 'The Secret History'),
-                    onMore: () => _announce(context, 'Overflow menu'),
-                    moreTooltip: 'More actions',
-                  ),
-                  const SizedBox(height: SpineSpacing.base),
-                  BookCard(
-                    title: 'Unknown Title',
-                    author: 'Unknown Author',
-                    titleIsPlaceholder: true,
-                    level: ConfidenceLevel.review,
-                    levelLabel: 'Review',
-                    footer: 'conf: 0.45',
-                    crop: const _SpineSwatch(color: Color(0xFF7F5700)),
-                    onTap: () => _announce(context, 'Resolve'),
-                    onMore: () => _announce(context, 'Overflow menu'),
-                    moreTooltip: 'More actions',
-                  ),
-                  const SizedBox(height: SpineSpacing.base),
-                  BookCard(
-                    title: 'Scan Failed',
-                    author: 'Blurry image',
-                    level: ConfidenceLevel.unknown,
-                    levelLabel: 'Unknown',
-                    footer: 'conf: 0.12',
-                    onTap: () => _announce(context, 'Rescan'),
                   ),
                 ],
               ),
@@ -317,18 +268,6 @@ class _DesignGalleryScreenState extends ConsumerState<DesignGalleryScreen> {
               aspectRatio: 16 / 9,
               placeholder: _SpineSwatch(color: Color(0xFF373432)),
               semanticLabel: 'The spine being reviewed',
-            ),
-            const SizedBox(height: SpineSpacing.lg),
-            const MonoLabel('Select correct edition'),
-            const SizedBox(height: SpineSpacing.md),
-            BookCard(
-              title: 'Dune',
-              author: 'Frank Herbert',
-              level: ConfidenceLevel.matched,
-              levelLabel: 'Matched',
-              footer: '1965 ed. · Chilton Books',
-              crop: const _SpineSwatch(color: Color(0xFFDE8B4E)),
-              onTap: () => Navigator.of(context).pop(),
             ),
           ],
         ),

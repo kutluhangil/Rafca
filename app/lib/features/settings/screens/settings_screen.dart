@@ -3,10 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart'
     show Supabase, OtpType, UserAttributes;
 
+import '../../../core/router/app_router.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/database/library_backup.dart';
 import '../../../core/sync/cloud_restore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/localization/locale_controller.dart';
 import '../../../core/preferences/app_preferences.dart';
@@ -654,6 +656,23 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             margin: const EdgeInsets.only(bottom: SpineSpacing.xxl),
             child: Column(
               children: [
+                ListTile(
+                  leading: Icon(
+                    Icons.play_circle_outline_rounded,
+                    color: semantic.brass,
+                  ),
+                  title: Text(l10n?.tourReplay ?? 'Turu yeniden izle'),
+                  subtitle: Text(
+                    l10n?.tourReplaySubtitle ??
+                        'Örnek kitaplıkla açılır, kitaplarınıza dokunmaz',
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () {
+                    ref.read(onboardingCompletedProvider.notifier).reset();
+                    context.go(Routes.onboarding);
+                  },
+                ),
+                const Divider(height: 1),
                 ListTile(
                   leading: Icon(Icons.security_outlined, color: semantic.brass),
                   title: Text(l10n?.privacyStatement ?? 'Gizlilik Sözleşmesi'),

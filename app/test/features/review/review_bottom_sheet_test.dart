@@ -172,7 +172,7 @@ void main() {
       );
 
       expect(
-        find.widgetWithText(PrimaryButton, 'AI İLE NETLEŞTİR (ENHANCE)'),
+        find.widgetWithText(PrimaryButton, 'AI ile Netleştir (Enhance)'),
         findsOneWidget,
       );
       expect(
@@ -181,7 +181,7 @@ void main() {
       );
 
       await tester.tap(
-        find.widgetWithText(PrimaryButton, 'AI İLE NETLEŞTİR (ENHANCE)'),
+        find.widgetWithText(PrimaryButton, 'AI ile Netleştir (Enhance)'),
       );
       await tester.pumpAndSettle();
 

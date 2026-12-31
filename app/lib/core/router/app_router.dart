@@ -7,8 +7,9 @@ import '../../features/capture/screens/crop_screen.dart';
 import '../../features/capture/screens/processing_screen.dart';
 import '../../features/home/home_screen.dart';
 import '../../features/library/screens/book_detail_screen.dart';
+import '../../features/library/screens/browse_screen.dart';
 import '../../features/library/screens/shelves_screen.dart';
-import '../../features/onboarding/screens/onboarding_screen.dart';
+import '../../features/onboarding/screens/tour_screen.dart';
 import '../../features/review/models/review_models.dart';
 import '../../features/review/screens/scan_results_screen.dart';
 import '../../features/settings/screens/settings_screen.dart';
@@ -39,6 +40,7 @@ abstract final class Routes {
 
   /// Faz 8 — Library & Shelves routes
   static const bookDetail = '/book';
+  static const browse = '/browse';
   static const shelves = '/shelves';
 
   /// Faz 9 — Settings route
@@ -63,7 +65,7 @@ GoRouter appRouter(Ref ref) {
       GoRoute(
         path: Routes.onboarding,
         name: 'onboarding',
-        builder: (context, state) => const OnboardingScreen(),
+        builder: (context, state) => const TourScreen(),
       ),
       GoRoute(
         path: Routes.home,
@@ -120,6 +122,11 @@ GoRouter appRouter(Ref ref) {
           final id = state.uri.queryParameters['id'] ?? '';
           return BookDetailScreen(userBookId: id);
         },
+      ),
+      GoRoute(
+        path: Routes.browse,
+        name: 'browse',
+        builder: (context, state) => const BrowseScreen(),
       ),
       GoRoute(
         path: Routes.shelves,

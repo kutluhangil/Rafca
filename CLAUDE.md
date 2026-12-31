@@ -66,17 +66,23 @@ Paylaşılan saf Dart kütüphanesi: `/packages/spine_clustering/**` (Flutter'a 
 
 Bir ajan yalnızca kendi sahip olduğu dosyaları değiştirir. Başka bir ajanın dosyasına dokunmak gerekiyorsa faz durdurulur ve rapor edilir.
 
-## Design direction: stitch-nocturnal-archivist
-Tasarım kaynağı `stitch_spine_book_scanner_app/` — 14 ekran mockup'ı + `nocturnal_archivist/DESIGN.md`.
-**Token otoritesi `DESIGN.md`'dir**, `SPINE_BLUEPRINT.md` §4.1 değil (çakışmada DESIGN.md kazanır).
+## Design direction: Vizör (Apple, Liquid Glass)
+Kullanıcı kararı, 2026-12-31. Eski `stitch-nocturnal-archivist` yönü ve onun DESIGN.md'si geçersizdir.
 Yeni bir design skill sorulmaz, bu satır kararı kaydeder.
 
+- **Ana ekran (Vizör):** arkada raf (`ShelfScene`), önünde sürüklenen buzlu cam "Kitaplık" sayfası, arada deklanşör.
+- **Kitap detayı (Canlı Raf):** bulanık raf, parmakla dönen `Book3D`, altta koyu cam panel (`BookGlassPanel`).
+- **Kapaklara göz atma (Ambiyans, `/browse`):** ekran öndeki kitabın rengini alır, altta sırt şeridi.
+- **Tarama (Vitrin):** `ScanPanel`; yelpaze kapaklar, yenile + "N kitabı ekle".
+- **İlk açılış turu:** gerçek ekranlar + bellekteki `DemoLibraryRepository`. Tur sürerken gerçek veritabanına asla yazılmaz.
+- Demo kapakları (`app/assets/demo/`) Gemini üretimidir ve yazısızdır; başlığı uygulama dizer. Kitap ve yazar adları kurgusaldır, gerçek marka kullanılmaz. Açık renkli görselin adı `_light.webp` ile biter (koyu yazı).
+
 Sabitler:
-- Gölge yok. Derinlik = 1px hairline border (`outline-variant #4f4537`) + üst kenarda %10 beyaz iç parlaklık.
-- Radius: kart 14, sheet 24 (yalnız üst köşeler), buton 12, chip stadium.
-- Spacing skalası: 4 / 8 / 12 / 16 / 24 / 32 / 48.
-- Fontlar `assets/fonts/` altına gömülür — `google_fonts` paketi KULLANILMAZ.
-- IBM Plex Mono her zaman UPPERCASE + letterSpacing, "sistem çıktısı" anlamı taşır.
+- Cam yalnız kromda (bar, panel, yüzen düğme); içerik opak. Tek vurgu rengi Apple Blue.
+- Radius: kart 14, yüzen cam panel 34, kitaplık sayfası 38, buton kapsül.
+- Spacing skalası: 4 / 8 / 12 / 16 / 24 / 32 / 48. Dokunma hedefi en az 44.
+- Düğme ve menü yazıları cümle düzeninde; BÜYÜK HARF kullanılmaz.
+- Fontlar `assets/fonts/` altına gömülür, `google_fonts` paketi KULLANILMAZ.
 - Hiçbir animasyon 400ms'i geçmez; reduce-motion açıkken hepsi 120ms crossfade.
 
 ## Yerelleştirme

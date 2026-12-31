@@ -209,6 +209,12 @@ void main() {
       expect(tester.takeException(), null);
       expect(find.text('Huzur'), findsWidgets);
 
+      // The shelf picker lives in the info sheet.
+      await tester.tap(find.byTooltip('Kitap bilgileri'));
+      await tester.pumpAndSettle();
+      expect(find.text('Bulunduğu Raf'), findsOneWidget);
+      expect(tester.takeException(), null);
+
       await tester.pumpWidget(const SizedBox());
       await tester.pumpAndSettle();
     });
@@ -575,7 +581,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final saveBtn = find.widgetWithText(PrimaryButton, 'KAYDET');
+      final saveBtn = find.widgetWithText(PrimaryButton, 'Kaydet');
       expect(saveBtn, findsOneWidget);
       final widget = tester.widget<PrimaryButton>(saveBtn);
       expect(widget.onPressed, isNotNull);

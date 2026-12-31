@@ -12,19 +12,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appName => 'Rafca';
 
   @override
-  String get cancel => 'CANCEL';
+  String get cancel => 'Cancel';
 
   @override
-  String get save => 'SAVE';
+  String get save => 'Save';
 
   @override
-  String get delete => 'DELETE';
+  String get delete => 'Delete';
 
   @override
-  String get remove => 'REMOVE';
+  String get remove => 'Remove';
 
   @override
-  String get edit => 'EDIT';
+  String get edit => 'Edit';
 
   @override
   String get search => 'Search...';
@@ -33,16 +33,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get close => 'Close';
 
   @override
-  String get confirm => 'CONFIRM';
+  String get confirm => 'Confirm';
 
   @override
   String get retry => 'Retry';
 
   @override
   String get unknown => 'Unknown';
-
-  @override
-  String get notSpecified => 'Not specified';
 
   @override
   String get error => 'Error';
@@ -54,13 +51,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get libraryTab => 'Library';
 
   @override
-  String get shelvesTab => 'Shelves';
-
-  @override
   String get scanShelf => 'Scan Shelf';
-
-  @override
-  String get designGallery => 'Design Gallery';
 
   @override
   String get settings => 'Settings';
@@ -75,19 +66,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cameraLevel => 'Camera Level';
 
   @override
-  String get cameraTooTilted => 'Camera Too Tilted';
-
-  @override
-  String get holdSteady => 'Hold Steady';
-
-  @override
   String get adjustCrop => 'Adjust Crop';
 
   @override
   String get dragCorners => 'Drag corners to match shelf edges';
 
   @override
-  String get scanButton => 'SCAN';
+  String get scanButton => 'Scan';
 
   @override
   String get processing => 'Processing...';
@@ -103,31 +88,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get grantPermission => 'Grant Permission';
 
   @override
-  String get processingTitle => 'Analyzing Shelf';
-
-  @override
-  String get perspectiveCorrection => 'Correcting perspective';
-
-  @override
-  String get runningOcr => 'Reading spine texts (OCR)';
-
-  @override
-  String get segmentingSpines => 'Segmenting book spines';
-
-  @override
-  String get matchingCatalog => 'Matching against catalog';
-
-  @override
-  String get processingComplete => 'Complete';
-
-  @override
   String get scanResultsTitle => 'Scan Results';
-
-  @override
-  String get viewOriginalPhoto => 'Show Original Photo';
-
-  @override
-  String get hideOriginalPhoto => 'Hide Original Photo';
 
   @override
   String get matchedGroup => 'Matched Books';
@@ -140,16 +101,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String reviewIssuesButton(int count) {
-    return 'REVIEW $count ISSUES';
+    return 'Review $count issues';
   }
 
   @override
   String addMatchedBooksButton(int count) {
-    return 'ADD $count BOOKS';
+    return 'Add $count books';
   }
-
-  @override
-  String get reviewSheetTitle => 'Correct Edition';
 
   @override
   String get suggestedEditions => 'Suggested Editions';
@@ -176,24 +134,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authorLabel => 'Author';
 
   @override
-  String get publisherLabel => 'Publisher';
-
-  @override
-  String get yearLabel => 'Publish Year';
-
-  @override
-  String get isbnLabel => 'ISBN';
-
-  @override
-  String get saveToLibrary => 'Add to Library';
-
-  @override
-  String get goodEvening => 'Good evening.';
-
-  @override
-  String get libraryQuiet => 'The library is quiet.';
-
-  @override
   String get scanFirstShelf => 'Scan Your First Shelf';
 
   @override
@@ -218,9 +158,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filterRead => 'Read';
 
   @override
-  String get filterAbandoned => 'Abandoned';
-
-  @override
   String get noResults => 'No books match your search.';
 
   @override
@@ -232,16 +169,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get bookDetailTitle => 'Book Detail';
-
-  @override
-  String get proofOfCapture => 'PROOF OF CAPTURE';
-
-  @override
   String get proofOfCaptureDesc => 'Spine crop from physical shelf capture';
-
-  @override
-  String get readingStatusLabel => 'Reading Status';
 
   @override
   String get shelfLabel => 'Assigned Shelf';
@@ -251,9 +179,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get editDetails => 'Edit Details';
-
-  @override
-  String get removeFromLibrary => 'Remove from Library';
 
   @override
   String get deleteConfirmTitle => 'Remove Book';
@@ -293,9 +218,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shareCollectionTitle => 'Share Collection';
 
   @override
-  String get shareShelfTitle => 'Share Shelf';
-
-  @override
   String get autumnCollection => 'Collection';
 
   @override
@@ -309,9 +231,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shareMessage => 'Message';
-
-  @override
-  String get imageSaved => 'Image saved';
 
   @override
   String shareTextSummary(int count) {
@@ -429,13 +348,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get libraryCleared => 'Library cleared.';
 
   @override
-  String get exportSuccess => 'Data exported successfully.';
-
-  @override
   String get aboutSection => 'About & Privacy';
-
-  @override
-  String get appVersion => 'Version';
 
   @override
   String get privacyStatement => 'Privacy Statement';
@@ -451,9 +364,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filterOnLoan => 'On Loan';
 
   @override
-  String get sortBy => 'Sort by';
-
-  @override
   String get sortShelfPosition => 'Physical Shelf Position';
 
   @override
@@ -466,14 +376,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sortAuthor => 'Author (A-Z)';
 
   @override
-  String shelfPositionBadge(int position) {
-    return 'Shelf Position #$position';
-  }
-
-  @override
-  String get loanSectionTitle => 'LENDING TRACKER';
-
-  @override
   String get loanBook => 'Loan Book';
 
   @override
@@ -481,9 +383,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loanStatusActive => 'Currently On Loan';
-
-  @override
-  String get loanStatusAvailable => 'Available in Library';
 
   @override
   String get borrowerName => 'Borrower Name';
@@ -505,12 +404,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loanNotesHint => 'Optional note...';
-
-  @override
-  String get loanSuccess => 'Book marked as loaned.';
-
-  @override
-  String get returnSuccess => 'Book marked as returned.';
 
   @override
   String get loanDate => 'Loan Date';
@@ -584,9 +477,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get isbnNotFound => 'No book found for this ISBN.';
 
   @override
-  String get searchingIsbn => 'Looking up ISBN...';
-
-  @override
   String get invalidIsbn => 'Invalid ISBN number.';
 
   @override
@@ -612,9 +502,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get arStatusOwnedUnread => 'In Reading List';
 
   @override
-  String get arStatusNotOwned => 'Not in Library';
-
-  @override
   String get arAddToWishlist => 'Add to Wishlist';
 
   @override
@@ -627,43 +514,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get unknownAuthor => 'Unknown Author';
 
   @override
-  String get unknownVolume => 'Unknown Volume';
-
-  @override
-  String get archivalLogTitle => 'PROCESSING LOG / ARCHIVAL LOG';
-
-  @override
-  String get scanStartedLog => 'STARTING SCAN...';
-
-  @override
-  String get loadingImageLog => 'LOADING IMAGE...';
-
-  @override
-  String runningOcrLog(int degrees) {
-    return 'RUNNING OCR [$degrees°]...';
-  }
-
-  @override
-  String get clusteringLog => 'CLUSTERING TEXT BLOCKS...';
-
-  @override
-  String spinesDetectedLog(int count) {
-    return '$count SPINE CANDIDATES DETECTED.';
-  }
-
-  @override
-  String extractingSpineLog(String id) {
-    return 'EXTRACTING SPINE [$id]...';
-  }
-
-  @override
-  String get matchingServerLog => 'MATCHING AGAINST CATALOG SERVICE...';
-
-  @override
-  String get offlineFallbackLog => 'OFFLINE MODE: USING LOCAL OCR OUTPUT.';
-
-  @override
-  String get scanCompleteLog => 'PROCESSING COMPLETE.';
+  String get offlineResultsHint =>
+      'You are offline. Titles were filled in from the text read on your phone.';
 
   @override
   String sourceImageHeader(int count) {
@@ -753,9 +605,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get bookNotFoundTitle => 'Book Not Found';
-
-  @override
   String get bookNotFoundDesc =>
       'This book record was deleted or could not be found.';
 
@@ -763,52 +612,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get spinePhotoNotFound => 'SPINE PHOTO NOT FOUND';
 
   @override
-  String editionYear(int year) {
-    return '$year EDITION';
-  }
-
-  @override
-  String get archiveRecord => 'ARCHIVE RECORD';
-
-  @override
-  String get viewDetails => 'View Details';
-
-  @override
   String get privacyBullets =>
       '• The camera is only used during shelf analysis; no video is recorded.\n• Raw shelf photos are never uploaded to the cloud.\n• The matching service is open-source and local-first.';
 
   @override
   String get onboardingSkip => 'Skip';
-
-  @override
-  String get onboardingNext => 'Next';
-
-  @override
-  String get onboardingGetStarted => 'Get Started';
-
-  @override
-  String get onboardingWelcomeTitle => 'Your library, digitized.';
-
-  @override
-  String get onboardingWelcomeBody =>
-      'Transform your physical shelves into a searchable archive with a single photograph.';
-
-  @override
-  String get onboardingScanTitle => 'Recognize every spine.';
-
-  @override
-  String get onboardingScanBody =>
-      'On-device OCR reads titles directly from your shelf photos — raw images never leave your phone.';
-
-  @override
-  String get onboardingScanBadge => 'ON-DEVICE OCR · NO PHOTO UPLOAD';
-
-  @override
-  String get onboardingCollectionTitle => 'Organize by shelf or mood.';
-
-  @override
-  String get onboardingCollectionBody =>
-      'Track reading status, physical shelf positions, loans, and export your archive anytime.';
 
   @override
   String get cloudSyncNotConfigured =>
@@ -837,4 +645,170 @@ class AppLocalizationsEn extends AppLocalizations {
   String cloudSyncFailed(String error) {
     return 'Sync failed: $error';
   }
+
+  @override
+  String get allShelves => 'All books';
+
+  @override
+  String get manageShelves => 'Edit shelves';
+
+  @override
+  String get browseCovers => 'Browse covers';
+
+  @override
+  String get moreActions => 'More';
+
+  @override
+  String get emptyShelfTitle => 'Your shelf is empty';
+
+  @override
+  String bookLocation(String shelf, int position) {
+    return '$shelf, book $position from the left';
+  }
+
+  @override
+  String bookPosition(int position) {
+    return 'Book $position from the left';
+  }
+
+  @override
+  String get bookInfo => 'Book info';
+
+  @override
+  String onLoanTo(String name) {
+    return 'On loan to $name';
+  }
+
+  @override
+  String get dragToTurn => 'Drag to turn the book';
+
+  @override
+  String addBooksCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Add $count books',
+      one: 'Add 1 book',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reviewResultsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Review $count results',
+      one: 'Review 1 result',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String spinesFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count spines found',
+      one: '1 spine found',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noSpinesFound => 'No spines found';
+
+  @override
+  String get noSpinesFoundHint =>
+      'Move a little closer to the shelf and try again.';
+
+  @override
+  String get scanAgain => 'Scan again';
+
+  @override
+  String get tourReplay => 'Replay the tour';
+
+  @override
+  String get tourReplaySubtitle =>
+      'Uses a sample library and leaves your books alone';
+
+  @override
+  String get tourWelcomeTitle => 'Welcome to Rafça';
+
+  @override
+  String get tourWelcomeBody =>
+      'Take a short tour with a sample shelf. These books are fictional and never join your own library.';
+
+  @override
+  String get tourStart => 'Start the tour';
+
+  @override
+  String get tourScanTitle => 'Scan the shelf';
+
+  @override
+  String get tourScanBody =>
+      'Press the button. Spines are read on your phone and the photo stays on it.';
+
+  @override
+  String get tourOpenTitle => 'Tap a book';
+
+  @override
+  String get tourOpenBody =>
+      'Your library sits in front of the shelf. Drag the sheet up or down.';
+
+  @override
+  String get tourBrowseTitle => 'Browse the covers';
+
+  @override
+  String get tourBrowseBody =>
+      'Tap the button next to search. The screen takes on the colour of the book you pick.';
+
+  @override
+  String get tourDoneTitle => 'Now your own shelf';
+
+  @override
+  String get tourDoneBody =>
+      'The sample books will be removed. You can replay the tour from Settings.';
+
+  @override
+  String get tourScanMine => 'Scan my shelf';
+
+  @override
+  String get tourLater => 'Later';
+
+  @override
+  String get demoShelfLiving => 'Living room';
+
+  @override
+  String get demoShelfStudy => 'Study';
+
+  @override
+  String get demoBookRaven => 'The Raven Tower Apprentice';
+
+  @override
+  String get demoBookSand => 'The Sand Sea';
+
+  @override
+  String get demoBookAsh => 'The Road to Ash Mountain';
+
+  @override
+  String get demoBookEye => 'The Eye on the Wall';
+
+  @override
+  String get demoBookFog => 'The Fog Street File';
+
+  @override
+  String get demoBookPlanet => 'The Gardener of the Small Planet';
+
+  @override
+  String get demoBookWhale => 'The White Deep';
+
+  @override
+  String get demoBookStairs => 'The Stairs of Conscience';
+
+  @override
+  String get demoBookCoat => 'The Woman in the Green Coat';
+
+  @override
+  String get demoBookClocks => 'The Bureau of Late Clocks';
 }

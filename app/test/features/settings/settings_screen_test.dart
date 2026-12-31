@@ -348,7 +348,7 @@ void main() {
       expect(find.text('Kütüphaneyi Sıfırla?'), findsOneWidget);
 
       // Cancel
-      await tester.tap(find.text('İPTAL'));
+      await tester.tap(find.text('İptal'));
       await tester.pumpAndSettle();
 
       var books = await (db.select(db.userBooks)).get();
@@ -358,7 +358,7 @@ void main() {
       await tester.tap(find.text('Kütüphaneyi Sıfırla'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('SİL'));
+      await tester.tap(find.text('Sil'));
       await tester.pumpAndSettle();
 
       books = await (db.select(db.userBooks)).get();

@@ -1,16 +1,12 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/database/tables.dart';
 import '../../../core/router/app_router.dart';
-import '../../../design/components/book_card.dart';
-import '../../../design/components/confidence_badge.dart';
+import '../../../design/components/book_cover.dart';
 import '../../../design/components/liquid_glass.dart';
 import '../../../design/components/primary_button.dart';
-import '../../../design/components/shelf_strip.dart';
 import '../../../design/tokens/colors.dart';
 import '../../../design/tokens/spacing.dart';
 import '../../../design/tokens/typography.dart';
@@ -25,31 +21,39 @@ import '../data/library_repository.dart';
 import '../models/library_models.dart';
 import '../widgets/pending_reviews_banner.dart';
 
-/// The core library view of Rafça.
-///
-/// Implements SPINE_BLUEPRINT.md §8 (FAZ 8), Image 3 (empty state), and Image 4 (populated).
+/// The library as a grid of covers. On the home screen it is the content of
+/// the sheet that slides over the shelf, which is why it takes the sheet's
+/// [scrollController].
 class LibraryScreen extends ConsumerStatefulWidget {
   const LibraryScreen({
+    this.scrollController,
+    this.onReturned,
+    this.onScan,
     super.key,
-    this.initialShelfId,
-    this.initialShelfName,
-    this.showHeaderTitle = true,
   });
 
-  final String? initialShelfId;
-  final String? initialShelfName;
-  final bool showHeaderTitle;
+  final ScrollController? scrollController;
+
+  /// Called with the route the reader comes back from.
+  final ValueChanged<String>? onReturned;
+
+  /// Replaces opening the camera, as on the home screen.
+  final VoidCallback? onScan;
 
   @override
   ConsumerState<LibraryScreen> createState() => _LibraryScreenState();
 }
 
+enum _MoreAction { share, wrapped, barcode, shelves }
+
 class _LibraryScreenState extends ConsumerState<LibraryScreen> {
-  ReadingStatus? _selectedStatus;
-  bool _isOnLoanFilter = false;
-  BookSortOption _sortOption = BookSortOption.addedAtDesc;
-  String _searchQuery = '';
-  final TextEditingController _searchController = TextEditingController();
+  ReadingStatus? _status;
+  bool _onLoan = false;
+  BookSortOption _sort = BookSortOption.addedAtDesc;
+  String _query = '';
+  final _searchController = TextEditingController();
+
+  bool get _isFiltered => _status != null || _onLoan || _query.isNotEmpty;
 
   @override
   void dispose() {
@@ -59,622 +63,319 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final semantic = context.spineColors;
-    final scheme = Theme.of(context).colorScheme;
-
-    final l10n = AppLocalizations.of(context);
-    final query = (
-      shelfId: widget.initialShelfId,
-      statusFilter: _selectedStatus,
-      onLoanFilter: _isOnLoanFilter ? true : null,
-      sortOption: _sortOption,
-      search: _searchQuery,
+    final l10n = AppLocalizations.of(context)!;
+    final shelves = ref.watch(libraryShelvesProvider).value ?? const [];
+    final selectedId = ref.watch(selectedShelfProvider);
+    final shelf = shelves.where((s) => s.id == selectedId).firstOrNull;
+    final params = (
+      shelfId: shelf?.id,
+      statusFilter: _status,
+      onLoanFilter: _onLoan ? true : null,
+      sortOption: _sort,
+      search: _query,
     );
-    final booksAsync = ref.watch(libraryBooksProvider(query));
-
-    final pendingCountAsync = ref.watch(pendingReviewCountProvider);
-    final pendingCount = pendingCountAsync.value ?? 0;
-
-    return booksAsync.when(
-      loading: () => Center(
-        child: CircularProgressIndicator(color: semantic.brass),
-      ),
-      error: (e, st) => Center(
-        child: Padding(
-          padding: const EdgeInsets.all(SpineSpacing.xl),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.error_outline, color: scheme.error, size: 36),
-              const SizedBox(height: SpineSpacing.md),
-              Text(
-                l10n?.error ?? 'Hata',
-                style: SpineTypography.headlineSmall,
-              ),
-              const SizedBox(height: SpineSpacing.xs),
-              Text(
-                '$e',
-                style: SpineTypography.bodySmall.copyWith(
-                  color: scheme.onSurfaceVariant,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: SpineSpacing.lg),
-              PrimaryButton(
-                label: l10n?.retry ?? 'Yeniden Dene',
-                variant: SpineButtonVariant.secondary,
-                expand: false,
-                onPressed: () => ref.invalidate(libraryBooksProvider(query)),
-              ),
-            ],
-          ),
-        ),
-      ),
-      data: (books) {
-        if (books.isEmpty &&
-            _searchQuery.isEmpty &&
-            _selectedStatus == null &&
-            !_isOnLoanFilter &&
-            widget.initialShelfId == null) {
-          return _buildEmptyState(context, pendingCount: pendingCount);
-        }
-
-        return _buildPopulatedState(
-          context: context,
-          books: books,
-          pendingCount: pendingCount,
-          semantic: semantic,
-          scheme: scheme,
-        );
-      },
-    );
-  }
-
-  /// Empty state in Apple iOS 26 style.
-  Widget _buildEmptyState(BuildContext context, {int pendingCount = 0}) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final semantic = context.spineColors;
-    final isLight = theme.brightness == Brightness.light;
-    final l10n = AppLocalizations.of(context);
-
-    return LayoutBuilder(
-      builder: (context, constraints) => SingleChildScrollView(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: constraints.maxHeight),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              SpineSpacing.pageMargin,
-              SpineSpacing.xl,
-              SpineSpacing.pageMargin,
-              120,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                if (pendingCount > 0) ...[
-                  PendingReviewsBanner(
-                    count: pendingCount,
-                    onTap: () => _openPendingReviews(context),
-                  ),
-                  const SizedBox(height: SpineSpacing.lg),
-                ],
-                Text(
-                  l10n?.goodEvening ?? 'İyi akşamlar.',
-                  style: SpineTypography.headlineMedium,
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: SpineSpacing.xl),
-                Container(
-                  width: double.infinity,
-                  constraints: const BoxConstraints(maxWidth: 380),
-                  padding: const EdgeInsets.fromLTRB(
-                    SpineSpacing.base,
-                    SpineSpacing.lg,
-                    SpineSpacing.base,
-                    SpineSpacing.base,
-                  ),
-                  decoration: BoxDecoration(
-                    color: scheme.surfaceContainerLow,
-                    borderRadius: BorderRadius.circular(22),
-                    border: Border.all(
-                      color: semantic.hairline.withValues(alpha: 0.55),
-                      width: SpineBorders.hairline,
-                    ),
-                    boxShadow: isLight
-                        ? const [
-                            BoxShadow(
-                              color: Color(0x0A000000),
-                              blurRadius: 16,
-                              offset: Offset(0, 4),
-                            ),
-                          ]
-                        : null,
-                  ),
-                  child: Opacity(
-                    opacity: 0.55,
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(SpineRadius.thumbnail),
-                      child: const ShelfStrip(
-                        bars: [],
-                        variant: ShelfStripVariant.empty,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: SpineSpacing.xl),
-                Text(
-                  l10n?.libraryQuiet ?? 'Kütüphane sessiz.',
-                  style: SpineTypography.headlineSmall,
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: SpineSpacing.sm),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 340),
-                  child: Text(
-                    l10n?.emptyLibraryDesc ??
-                        'Raflarınızdaki fiziksel kitapları fotoğraflayarak arşivleme yolculuğunuza başlayın.',
-                    style: SpineTypography.bodyMedium.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-                const SizedBox(height: SpineSpacing.xl),
-                PrimaryButton(
-                  label: l10n?.scanFirstShelf ?? 'İlk Rafınızı Tarayın',
-                  variant: SpineButtonVariant.primary,
-                  icon: Icons.photo_camera_rounded,
-                  expand: false,
-                  onPressed: () => context.push(Routes.capture),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  /// Populated library state in Apple iOS 26 style (`02_library.png`).
-  Widget _buildPopulatedState({
-    required BuildContext context,
-    required List<LibraryBook> books,
-    required int pendingCount,
-    required SpineSemanticColors semantic,
-    required ColorScheme scheme,
-  }) {
-    final l10n = AppLocalizations.of(context);
-    final isLight = Theme.of(context).brightness == Brightness.light;
-
-    final shelfBars = [
-      for (final book in books)
-        ShelfStripBar(
-          color: _parseHex(book.spineColor),
-          width: 1.0,
-          semanticLabel: book.title,
-        ),
-    ];
+    final booksAsync = ref.watch(libraryBooksProvider(params));
+    final books = booksAsync.value ?? const <LibraryBook>[];
+    final pendingCount = ref.watch(pendingReviewCountProvider).value ?? 0;
+    final isEmpty = booksAsync.hasValue &&
+        books.isEmpty &&
+        !_isFiltered &&
+        shelf == null;
 
     return CustomScrollView(
+      controller: widget.scrollController,
       slivers: [
-        // 1. Apple iOS 26 Hero ShelfStrip Card
-        if (shelfBars.isNotEmpty)
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                SpineSpacing.pageMargin,
-                SpineSpacing.xs,
-                SpineSpacing.pageMargin,
-                SpineSpacing.xs,
-              ),
-              child: Container(
-                padding: const EdgeInsets.fromLTRB(
-                  SpineSpacing.base,
-                  SpineSpacing.md,
-                  SpineSpacing.base,
-                  SpineSpacing.md,
-                ),
-                decoration: BoxDecoration(
-                  color: scheme.surfaceContainerLow,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: semantic.hairline.withValues(alpha: 0.55),
-                    width: SpineBorders.hairline,
-                  ),
-                  boxShadow: isLight
-                      ? const [
-                          BoxShadow(
-                            color: Color(0x0A000000),
-                            blurRadius: 16,
-                            offset: Offset(0, 4),
-                          ),
-                        ]
-                      : null,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          'RAF ŞERİDİ',
-                          style: SpineTypography.metadataCaps.copyWith(
-                            color: scheme.onSurfaceVariant,
-                            fontSize: 11,
-                          ),
-                        ),
-                        Text(
-                          '${books.length} · ${(books.length * 0.032).toStringAsFixed(1)}m',
-                          style: SpineTypography.labelMono.copyWith(
-                            color: semantic.brass,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: SpineSpacing.md),
-                    ClipRRect(
-                      borderRadius: const BorderRadius.vertical(
-                        top: Radius.circular(6),
-                      ),
-                      child: ShelfStrip(
-                        bars: shelfBars,
-                        variant: ShelfStripVariant.hero,
-                        onBarTap: (index) {
-                          if (index < books.length) {
-                            _openBookDetail(context, books[index].id);
-                          }
-                        },
-                      ),
-                    ),
-                    Container(
-                      height: 3,
-                      decoration: BoxDecoration(
-                        color: scheme.outlineVariant.withValues(alpha: 0.7),
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+        SliverToBoxAdapter(
+          child: _Header(
+            title: shelf?.name ?? l10n.libraryTab,
+            count: booksAsync.hasValue ? books.length : null,
+            shelves: shelves,
+            onSelectShelf: (id) =>
+                ref.read(selectedShelfProvider.notifier).state = id,
+            onManageShelves: () => context.push(Routes.shelves),
           ),
-
-        // 2. Pending Reviews Banner
+        ),
         if (pendingCount > 0)
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.only(top: SpineSpacing.sm),
+              padding: const EdgeInsets.only(bottom: SpineSpacing.sm),
               child: PendingReviewsBanner(
                 count: pendingCount,
                 onTap: () => _openPendingReviews(context),
               ),
             ),
           ),
-
-        // 3. Header, Search & Filter Bar
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              SpineSpacing.pageMargin,
-              SpineSpacing.base,
-              SpineSpacing.pageMargin,
-              SpineSpacing.md,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          if (widget.showHeaderTitle) ...[
-                            Text(
-                              widget.initialShelfName ??
-                                  (l10n?.libraryTab ?? 'Kütüphane'),
-                              style: SpineTypography.headlineMedium,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            const SizedBox(height: 2),
-                          ],
-                          Text(
-                            l10n?.bookCount(books.length) ??
-                                '${books.length} CİLT',
-                            style: SpineTypography.bodySmall.copyWith(
-                              color: scheme.onSurfaceVariant,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    PopupMenuButton<BookSortOption>(
-                      icon: Icon(Icons.sort, color: scheme.onSurface),
-                      tooltip: l10n?.sortBy ?? 'Sırala',
-                      initialValue: _sortOption,
-                      onSelected: (option) =>
-                          setState(() => _sortOption = option),
-                      itemBuilder: (context) => [
-                        PopupMenuItem(
-                          value: BookSortOption.addedAtDesc,
-                          child: Text(
-                            l10n?.sortAddedDate ?? 'Eklenme Tarihi (Yeni)',
-                          ),
-                        ),
-                        PopupMenuItem(
-                          value: BookSortOption.shelfPositionAsc,
-                          child: Text(
-                            l10n?.sortShelfPosition ?? 'Fiziksel Raf Sırası',
-                          ),
-                        ),
-                        PopupMenuItem(
-                          value: BookSortOption.titleAsc,
-                          child: Text(l10n?.sortTitle ?? 'Kitap Başlığı (A-Z)'),
-                        ),
-                        PopupMenuItem(
-                          value: BookSortOption.authorAsc,
-                          child: Text(l10n?.sortAuthor ?? 'Yazar (A-Z)'),
-                        ),
-                      ],
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.ios_share_rounded, size: 20),
-                      tooltip: l10n?.shareCollectionTitle ?? 'Paylaş',
-                      color: scheme.onSurface,
-                      onPressed: () {
-                        ShareBottomSheet.show(
-                          context,
-                          data: ShareCollectionData(
-                            title: widget.initialShelfName ?? 'Rafça',
-                            subtitle: widget.initialShelfName ??
-                                (l10n?.autumnCollection ?? 'Koleksiyon'),
-                            bookCount: books.length,
-                            spineColors: books
-                                .map((b) => b.spineColor ?? '#C9963F')
-                                .toList(),
-                          ),
-                        );
-                      },
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.auto_stories_outlined, size: 20),
-                      tooltip:
-                          l10n?.archivistWrappedTitle ?? 'Arşiv Özeti (Wrapped)',
-                      color: semantic.brass,
-                      onPressed: () {
-                        final analytics = ref
-                            .read(collectionAnalyticsServiceProvider)
-                            .analyze(books);
-                        ArchivistWrappedBottomSheet.show(
-                          context,
-                          analytics: analytics,
-                        );
-                      },
-                    ),
-                  ],
-                ),
-                const SizedBox(height: SpineSpacing.md),
-
-                // Apple Pill Search field
-                TextField(
-                  controller: _searchController,
-                  style: SpineTypography.bodyMedium,
-                  decoration: InputDecoration(
-                    hintText: l10n?.searchPlaceholder ??
-                        'Başlık, yazar veya yayınevi ara...',
-                    hintStyle: SpineTypography.bodyMedium.copyWith(
-                      color: scheme.onSurfaceVariant.withValues(alpha: 0.7),
-                    ),
-                    prefixIcon:
-                        Icon(Icons.search_rounded, color: scheme.onSurfaceVariant),
-                    suffixIcon: _searchQuery.isNotEmpty
-                        ? IconButton(
-                            icon: const Icon(Icons.clear, size: 18),
-                            tooltip: l10n?.close ?? 'Kapat',
-                            onPressed: () {
-                              setState(() {
-                                _searchController.clear();
-                                _searchQuery = '';
-                              });
-                            },
-                          )
-                        : null,
-                    filled: true,
-                    fillColor: isLight
-                        ? const Color(0xFFE5E5EA).withValues(alpha: 0.75)
-                        : scheme.surfaceContainerLow,
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: SpineSpacing.base,
-                      vertical: 10,
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(SpineRadius.chip),
-                      borderSide: BorderSide.none,
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(SpineRadius.chip),
-                      borderSide: BorderSide.none,
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(SpineRadius.chip),
-                      borderSide: BorderSide(
-                        color: semantic.brass,
-                        width: 1.5,
-                      ),
-                    ),
-                  ),
-                  onChanged: (val) {
-                    setState(() => _searchQuery = val);
-                  },
-                ),
-                const SizedBox(height: SpineSpacing.md),
-
-                // Apple Pill Filter Chips
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: [
-                      _FilterChip(
-                        label: l10n?.filterAll ?? 'Tümü',
-                        isSelected: _selectedStatus == null,
-                        onTap: () => setState(() => _selectedStatus = null),
-                      ),
-                      const SizedBox(width: SpineSpacing.sm),
-                      _FilterChip(
-                        label: l10n?.filterUnread ?? 'Okunacak',
-                        isSelected: _selectedStatus == ReadingStatus.unread,
-                        onTap: () =>
-                            setState(() => _selectedStatus = ReadingStatus.unread),
-                      ),
-                      const SizedBox(width: SpineSpacing.sm),
-                      _FilterChip(
-                        label: l10n?.filterReading ?? 'Okunuyor',
-                        isSelected: _selectedStatus == ReadingStatus.reading,
-                        onTap: () => setState(
-                          () => _selectedStatus = ReadingStatus.reading,
-                        ),
-                      ),
-                      const SizedBox(width: SpineSpacing.sm),
-                      _FilterChip(
-                        label: l10n?.filterRead ?? 'Okundu',
-                        isSelected: _selectedStatus == ReadingStatus.read,
-                        onTap: () =>
-                            setState(() => _selectedStatus = ReadingStatus.read),
-                      ),
-                      const SizedBox(width: SpineSpacing.sm),
-                      _FilterChip(
-                        label: l10n?.filterOnLoan ?? 'Ödünçtekiler',
-                        isSelected: _isOnLoanFilter,
-                        onTap: () =>
-                            setState(() => _isOnLoanFilter = !_isOnLoanFilter),
-                      ),
-                    ],
+        if (isEmpty)
+          SliverToBoxAdapter(child: _buildEmpty(context, l10n))
+        else if (booksAsync.hasError)
+          SliverToBoxAdapter(
+            child: _buildError(context, l10n, booksAsync.error!, params),
+          )
+        else ...[
+          SliverToBoxAdapter(child: _buildTools(context, l10n, books, shelf)),
+          SliverToBoxAdapter(child: _buildFilters(l10n)),
+          if (booksAsync.hasValue && books.isEmpty)
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.all(SpineSpacing.xxl),
+                child: Text(
+                  l10n.noResults,
+                  textAlign: TextAlign.center,
+                  style: SpineTypography.bodyMedium.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
-              ],
+              ),
+            )
+          else
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(horizontal: 18),
+              sliver: SliverGrid.builder(
+                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                  maxCrossAxisExtent: 92,
+                  childAspectRatio: 2 / 3,
+                  crossAxisSpacing: 14,
+                  mainAxisSpacing: 18,
+                ),
+                itemCount: books.length,
+                itemBuilder: (context, index) => _CoverTile(
+                  key: ValueKey(books[index].id),
+                  book: books[index],
+                  onTap: () => _openBook(books[index]),
+                ),
+              ),
             ),
-          ),
-        ),
-
-        // 4. Responsive Books Grid (60fps lazy rendering via SliverPadding + SliverGrid)
+        ],
         SliverPadding(
-          padding: const EdgeInsets.symmetric(horizontal: SpineSpacing.pageMargin),
-          sliver: books.isEmpty
-              ? SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.all(SpineSpacing.xxl),
-                    child: Center(
-                      child: Text(
-                        l10n?.noResults ?? 'Aramanızla eşleşen kitap bulunamadı.',
-                        style: SpineTypography.bodyMedium.copyWith(
-                          color: scheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ),
-                  ),
-                )
-              : SliverGrid(
-                  gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                    maxCrossAxisExtent: 420,
-                    mainAxisExtent: 200,
-                    crossAxisSpacing: SpineSpacing.base,
-                    mainAxisSpacing: SpineSpacing.base,
-                  ),
-                  delegate: SliverChildBuilderDelegate(
-                    (context, index) {
-                      final book = books[index];
-                      return BookCard(
-                        title: book.title,
-                        author: book.author,
-                        level: switch (book.confidence) {
-                          MatchConfidence.matched => ConfidenceLevel.matched,
-                          MatchConfidence.review => ConfidenceLevel.review,
-                          MatchConfidence.unknown => ConfidenceLevel.unknown,
-                        },
-                        levelLabel: switch (book.confidence) {
-                          MatchConfidence.matched =>
-                            l10n?.matchedGroup ?? 'Eşleşti',
-                          MatchConfidence.review =>
-                            l10n?.needsReviewGroup ?? 'İncele',
-                          MatchConfidence.unknown =>
-                            l10n?.unrecognizedGroup ?? 'Tanınamadı',
-                        },
-                        crop: _buildCropWidget(book, scheme),
-                        footer: [
-                          if (book.shelfPosition != null) '#${book.shelfPosition} · ',
-                          book.publishYear != null
-                              ? (l10n?.editionYear(book.publishYear!) ??
-                                  '${book.publishYear} BASKISI')
-                              : (book.publisher ??
-                                  (l10n?.archiveRecord ?? 'ARŞİV KAYDI')),
-                        ].join(),
-                        trailingFooter: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (book.isOnLoan) ...[
-                              Icon(
-                                Icons.person_outline,
-                                size: 16,
-                                color: semantic.brass,
-                              ),
-                              const SizedBox(width: 4),
-                            ],
-                            Icon(
-                              switch (book.status) {
-                                ReadingStatus.read => Icons.bookmark,
-                                ReadingStatus.reading => Icons.bookmark_added,
-                                ReadingStatus.unread => Icons.bookmark_border,
-                              },
-                              size: 18,
-                              color: scheme.onSurfaceVariant,
-                            ),
-                          ],
-                        ),
-                        onTap: () => _openBookDetail(context, book.id),
-                        onMore: () => _openBookDetail(context, book.id),
-                        moreTooltip: l10n?.viewDetails ?? 'Detayları Görüntüle',
-                      );
-                    },
-                    childCount: books.length,
-                  ),
-                ),
-        ),
-
-        const SliverToBoxAdapter(
-          child: SizedBox(height: 120), // Bottom nav space
+          padding: EdgeInsets.only(
+            bottom: SpineSpacing.xxl + MediaQuery.paddingOf(context).bottom,
+          ),
         ),
       ],
     );
   }
 
-  Widget? _buildCropWidget(LibraryBook book, ColorScheme scheme) {
-    if (book.capturePath != null && File(book.capturePath!).existsSync()) {
-      return Image.file(
-        File(book.capturePath!),
-        fit: BoxFit.cover,
-      );
-    }
+  Widget _buildTools(
+    BuildContext context,
+    AppLocalizations l10n,
+    List<LibraryBook> books,
+    LibraryShelf? shelf,
+  ) {
+    final scheme = Theme.of(context).colorScheme;
+    final field = scheme.onSurface.withValues(alpha: .07);
 
-    final bgColor = _parseHex(book.spineColor);
-    final fgColor = bgColor.computeLuminance() > 0.45
-        ? Colors.black.withValues(alpha: 0.85)
-        : Colors.white.withValues(alpha: 0.9);
-    return Container(
-      color: bgColor,
-      alignment: Alignment.center,
-      child: Text(
-        book.title.characters.firstOrNull ?? '?',
-        style: SpineTypography.headlineMedium.copyWith(
-          color: fgColor,
-        ),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(18, 0, 10, SpineSpacing.md),
+      child: Row(
+        children: [
+          Expanded(
+            child: TextField(
+              controller: _searchController,
+              style: SpineTypography.bodyLarge,
+              textInputAction: TextInputAction.search,
+              onChanged: (value) => setState(() => _query = value),
+              decoration: InputDecoration(
+                hintText: l10n.searchPlaceholder,
+                hintMaxLines: 1,
+                hintStyle: SpineTypography.bodyLarge.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
+                prefixIcon:
+                    Icon(Icons.search_rounded, color: scheme.onSurfaceVariant),
+                suffixIcon: _query.isEmpty
+                    ? null
+                    : IconButton(
+                        icon: const Icon(Icons.cancel_rounded, size: 18),
+                        tooltip: l10n.close,
+                        onPressed: () => setState(() {
+                          _searchController.clear();
+                          _query = '';
+                        }),
+                      ),
+                filled: true,
+                fillColor: field,
+                contentPadding: const EdgeInsets.symmetric(vertical: 11),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(SpineRadius.chip),
+                  borderSide: BorderSide.none,
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(SpineRadius.chip),
+                  borderSide: BorderSide.none,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: SpineSpacing.xs),
+          IconButton(
+            icon: const Icon(Icons.view_carousel_outlined),
+            tooltip: l10n.browseCovers,
+            onPressed: books.isEmpty
+                ? null
+                : () async {
+                    await context.push(Routes.browse);
+                    widget.onReturned?.call(Routes.browse);
+                  },
+          ),
+          PopupMenuButton<Object>(
+            icon: const Icon(Icons.more_horiz_rounded),
+            tooltip: l10n.moreActions,
+            onSelected: (value) => switch (value) {
+              final BookSortOption option => setState(() => _sort = option),
+              _MoreAction.share => _share(l10n, books, shelf),
+              _MoreAction.wrapped => _showWrapped(books),
+              _MoreAction.barcode =>
+                context.push('${Routes.capture}?mode=barcode'),
+              _MoreAction.shelves => context.push(Routes.shelves),
+              _ => null,
+            },
+            itemBuilder: (context) => [
+              for (final (option, label) in [
+                (BookSortOption.addedAtDesc, l10n.sortAddedDate),
+                (BookSortOption.shelfPositionAsc, l10n.sortShelfPosition),
+                (BookSortOption.titleAsc, l10n.sortTitle),
+                (BookSortOption.authorAsc, l10n.sortAuthor),
+              ])
+                CheckedPopupMenuItem(
+                  value: option,
+                  checked: option == _sort,
+                  child: Text(label),
+                ),
+              const PopupMenuDivider(),
+              for (final (action, icon, label) in [
+                if (widget.onScan == null)
+                  (_MoreAction.barcode, Icons.qr_code_scanner_rounded, l10n.scanBarcode),
+                (_MoreAction.shelves, Icons.shelves, l10n.manageShelves),
+                (_MoreAction.share, Icons.ios_share_rounded, l10n.shareCollectionTitle),
+                (_MoreAction.wrapped, Icons.auto_stories_outlined, l10n.archivistWrappedTitle),
+              ])
+                PopupMenuItem(
+                  value: action,
+                  child: Row(
+                    children: [
+                      Icon(icon, size: 20),
+                      const SizedBox(width: SpineSpacing.md),
+                      Flexible(child: Text(label)),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ],
       ),
+    );
+  }
+
+  Widget _buildFilters(AppLocalizations l10n) {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.fromLTRB(18, 0, 18, SpineSpacing.lg),
+      child: Row(
+        spacing: SpineSpacing.sm,
+        children: [
+          for (final (status, label) in [
+            (null, l10n.filterAll),
+            (ReadingStatus.unread, l10n.filterUnread),
+            (ReadingStatus.reading, l10n.filterReading),
+            (ReadingStatus.read, l10n.filterRead),
+          ])
+            _FilterChip(
+              label: label,
+              isSelected: _status == status,
+              onTap: () => setState(() => _status = status),
+            ),
+          _FilterChip(
+            label: l10n.filterOnLoan,
+            isSelected: _onLoan,
+            onTap: () => setState(() => _onLoan = !_onLoan),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildEmpty(BuildContext context, AppLocalizations l10n) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(28, SpineSpacing.sm, 28, SpineSpacing.xl),
+      child: Column(
+        children: [
+          Text(l10n.emptyShelfTitle, style: SpineTypography.headlineSmall),
+          const SizedBox(height: SpineSpacing.sm),
+          Text(
+            l10n.emptyLibraryDesc,
+            textAlign: TextAlign.center,
+            style: SpineTypography.bodyMedium.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: SpineSpacing.lg),
+          PrimaryButton(
+            label: l10n.scanFirstShelf,
+            icon: Icons.photo_camera_rounded,
+            expand: false,
+            onPressed: widget.onScan ?? () => context.push(Routes.capture),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildError(
+    BuildContext context,
+    AppLocalizations l10n,
+    Object error,
+    LibraryFilterParams params,
+  ) {
+    return Padding(
+      padding: const EdgeInsets.all(SpineSpacing.xl),
+      child: Column(
+        children: [
+          Text(l10n.error, style: SpineTypography.headlineSmall),
+          const SizedBox(height: SpineSpacing.xs),
+          Text(
+            '$error',
+            textAlign: TextAlign.center,
+            maxLines: 6,
+            overflow: TextOverflow.ellipsis,
+            style: SpineTypography.bodySmall.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: SpineSpacing.lg),
+          PrimaryButton(
+            label: l10n.retry,
+            variant: SpineButtonVariant.secondary,
+            expand: false,
+            onPressed: () => ref.invalidate(libraryBooksProvider(params)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _openBook(LibraryBook book) async {
+    await context.push(
+      '${Routes.bookDetail}?id=${Uri.encodeQueryComponent(book.id)}',
+    );
+    widget.onReturned?.call(Routes.bookDetail);
+  }
+
+  void _share(AppLocalizations l10n, List<LibraryBook> books, LibraryShelf? shelf) {
+    ShareBottomSheet.show(
+      context,
+      data: ShareCollectionData(
+        title: shelf?.name ?? l10n.appName,
+        subtitle: shelf?.name ?? l10n.autumnCollection,
+        bookCount: books.length,
+        spineColors: [for (final b in books) b.spineColor ?? '#C9963F'],
+      ),
+    );
+  }
+
+  void _showWrapped(List<LibraryBook> books) {
+    ArchivistWrappedBottomSheet.show(
+      context,
+      analytics: ref.read(collectionAnalyticsServiceProvider).analyze(books),
     );
   }
 
@@ -727,21 +428,150 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
       );
     }
   }
+}
 
-  void _openBookDetail(BuildContext context, String userBookId) {
-    context.push(
-      '${Routes.bookDetail}?id=${Uri.encodeQueryComponent(userBookId)}',
+/// Grabber, shelf title with its menu, and the book count.
+class _Header extends StatelessWidget {
+  const _Header({
+    required this.title,
+    required this.count,
+    required this.shelves,
+    required this.onSelectShelf,
+    required this.onManageShelves,
+  });
+
+  final String title;
+  final int? count;
+  final List<LibraryShelf> shelves;
+  final ValueChanged<String?> onSelectShelf;
+  final VoidCallback onManageShelves;
+
+  static const _all = Object();
+  static const _manage = Object();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final scheme = Theme.of(context).colorScheme;
+    return Column(
+      children: [
+        Container(
+          width: 36,
+          height: 5,
+          margin: const EdgeInsets.only(top: SpineSpacing.sm),
+          decoration: BoxDecoration(
+            color: scheme.onSurface.withValues(alpha: .22),
+            borderRadius: BorderRadius.circular(3),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(18, SpineSpacing.sm, 18, SpineSpacing.sm),
+          child: Row(
+            children: [
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: PopupMenuButton<Object>(
+                    tooltip: l10n.shelvesTitle,
+                    position: PopupMenuPosition.under,
+                    onSelected: (value) {
+                      if (identical(value, _manage)) return onManageShelves();
+                      onSelectShelf(
+                        identical(value, _all) ? null : value as String,
+                      );
+                    },
+                    itemBuilder: (context) => [
+                      PopupMenuItem(value: _all, child: Text(l10n.allShelves)),
+                      for (final shelf in shelves)
+                        PopupMenuItem(
+                          value: shelf.id,
+                          child: Text('${shelf.name} (${shelf.bookCount})'),
+                        ),
+                      const PopupMenuDivider(),
+                      PopupMenuItem(
+                        value: _manage,
+                        child: Text(l10n.manageShelves),
+                      ),
+                    ],
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 44),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Flexible(
+                            child: Text(
+                              title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: SpineTypography.headlineMedium
+                                  .copyWith(fontSize: 28),
+                            ),
+                          ),
+                          Icon(
+                            Icons.keyboard_arrow_down_rounded,
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              if (count != null)
+                Text(
+                  l10n.bookCount(count!),
+                  style: SpineTypography.bodyMedium.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
     );
   }
+}
 
-  Color _parseHex(String? hex) {
-    if (hex == null || hex.isEmpty) return const Color(0xFFC9963F);
-    try {
-      final clean = hex.replaceAll('#', '');
-      return Color(int.parse('FF$clean', radix: 16));
-    } catch (_) {
-      return const Color(0xFFC9963F);
-    }
+class _CoverTile extends StatelessWidget {
+  const _CoverTile({required this.book, required this.onTap, super.key});
+
+  final LibraryBook book;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      child: ApplePressScale(
+        onTap: onTap,
+        child: LayoutBuilder(
+          builder: (context, constraints) => Stack(
+            children: [
+              BookCover(art: book.art, width: constraints.maxWidth),
+              if (book.isOnLoan)
+                Positioned(
+                  right: 4,
+                  bottom: 4,
+                  child: Container(
+                    padding: const EdgeInsets.all(3),
+                    decoration: const BoxDecoration(
+                      color: Color(0xCC1C1C1E),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.person_rounded,
+                      size: 13,
+                      color: Colors.white,
+                      semanticLabel:
+                          AppLocalizations.of(context)!.loanStatusActive,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 

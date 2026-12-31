@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rafca/design/components/book_card.dart';
 import 'package:rafca/design/components/confidence_badge.dart';
 import 'package:rafca/design/components/mono_label.dart';
 import 'package:rafca/design/components/primary_button.dart';
@@ -284,60 +283,6 @@ void main() {
         _host(const PrimaryButton(label: 'ekle', onPressed: null)),
       );
       expect(tester.widget<TextButton>(find.byType(TextButton)).enabled, false);
-    });
-  });
-
-  group('BookCard', () {
-    testWidgets('shows its confidence without being opened', (tester) async {
-      await tester.pumpWidget(
-        _host(
-          const BookCard(
-            title: 'The Secret History',
-            author: 'Donna Tartt',
-            level: ConfidenceLevel.review,
-            levelLabel: 'incele',
-            footer: '1992',
-          ),
-        ),
-      );
-
-      expect(find.byType(ConfidenceBadge), findsOneWidget);
-      expect(find.text('İNCELE'), findsOneWidget);
-      expect(find.text('The Secret History'), findsOneWidget);
-      expect(find.text('Donna Tartt'), findsOneWidget);
-      expect(find.text('1992'), findsOneWidget);
-    });
-
-    testWidgets('a card with no crop still renders', (tester) async {
-      await tester.pumpWidget(
-        _host(
-          const BookCard(
-            title: 'Scan Failed',
-            level: ConfidenceLevel.unknown,
-            levelLabel: 'bilinmiyor',
-          ),
-        ),
-      );
-
-      expect(tester.takeException(), isNull);
-      expect(find.text('Scan Failed'), findsOneWidget);
-    });
-
-    testWidgets('an overflow control without a name is a programming error', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        _host(
-          BookCard(
-            title: 'Dune',
-            level: ConfidenceLevel.matched,
-            levelLabel: 'eşleşti',
-            onMore: () {},
-          ),
-        ),
-      );
-
-      expect(tester.takeException(), isAssertionError);
     });
   });
 

@@ -1,3 +1,5 @@
+import 'dart:ui' show PointerDeviceKind;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -28,6 +30,10 @@ class RafcaApp extends ConsumerWidget {
       theme: SpineTheme.light,
       darkTheme: SpineTheme.dark,
       themeMode: ref.watch(themeModeControllerProvider),
+      // A mouse can drag the library sheet and the shelf like a finger does.
+      scrollBehavior: const MaterialScrollBehavior().copyWith(
+        dragDevices: PointerDeviceKind.values.toSet(),
+      ),
       routerConfig: ref.watch(appRouterProvider),
     );
   }

@@ -78,7 +78,7 @@ void main() {
       expect(find.text('Hikaye'), findsOneWidget);
       expect(find.text('Mesaj'), findsOneWidget);
       expect(find.text('Bağlantı'), findsOneWidget);
-      expect(find.text('GÖRSELİ KAYDET'), findsOneWidget);
+      expect(find.text('Görseli Kaydet'), findsOneWidget);
     });
 
     testWidgets('triggers text share on action tap', (tester) async {
@@ -114,7 +114,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('GÖRSELİ KAYDET'));
+      await tester.tap(find.text('Görseli Kaydet'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
       await tester.pumpAndSettle();
@@ -141,7 +141,7 @@ void main() {
       expect(find.text('Story'), findsOneWidget);
       expect(find.text('Message'), findsOneWidget);
       expect(find.text('Link'), findsOneWidget);
-      expect(find.text('SAVE IMAGE'), findsOneWidget);
+      expect(find.text('Save Image'), findsOneWidget);
     });
   });
 }
